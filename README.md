@@ -34,9 +34,11 @@ ai-learning/
 ├── programa/
 │   ├── Programa_IA_temas_v1.2.csv
 │   ├── Programa_IA_temas_v1.3.csv
+│   ├── catalogo_bibliografico.csv
 │   ├── correspondencias_curriculo_biblioteca.csv
 │   ├── resumen_cobertura_temas.csv
 │   ├── resumen_ejecutivo_t62.md
+│   ├── resumen_ejecutivo_t64.md
 │   └── itinerario/
 │       ├── etapas_y_modulos.csv
 │       ├── secuencia_temas.csv
@@ -154,7 +156,7 @@ This repository is **public**. It tracks approved curriculum CSVs, documentation
 
 ## Current Status
 
-- **Completed:** `T6.1` (library inventory), `T6.2` (curriculum-to-library mapping), `S1–S6` (pedagogical sequencing and curriculum `v1.3`), `W4.1` (technical base), `W4.2` (curriculum engine), `W4.3` (six approved visual views), and `W4.4` (pilot topic `A02-M09-T05 — Vectorización`).
+- **Completed:** `T6.1`–`T6.4` (29-book structural inventory and incremental curriculum-to-library mapping: **316 complete**, **109 partial**, **152 uncovered**, **1,103 real correspondences**), `S1–S6` (pedagogical sequencing and curriculum `v1.3`), and `W4` (`W4.1`–`W4.5`: Astro + Starlight platform, curriculum engine, six approved visual views, pilot topic `A02-M09-T05 — Vectorización`, and integral validation).
 - **Content availability:** `1 of 577` assessable topics published (`A02-M09-T05`). Approving educational content does **not** record learning completion; student progress remains independent and unregistered.
-- **In review (`W4.5`):** final platform validation, sustainable tests, portability fixes, and documentation updates prior to closing `W4`.
+- **In review (`T6.5`):** bibliographic update to **29 reference books** integrated from approved `T6.4` read-only exports (`catalogo_bibliografico.csv`, `correspondencias_curriculo_biblioteca.csv`, `resumen_cobertura_temas.csv`, `resumen_ejecutivo_t64.md`).
 - **Not yet started:** `W5` (progressive topic expansion and future learning-progress tracking) and GitHub Pages publication configuration.

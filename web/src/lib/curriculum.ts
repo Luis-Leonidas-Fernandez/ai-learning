@@ -107,6 +107,16 @@ export interface LibroReferenciado {
   titulo: string;
   correspondenciasCount: number;
   temasIds: string[];
+  tituloCompleto?: string;
+  autores?: string[];
+  anio?: number | null;
+  edicion?: string | null;
+  editorial?: string | null;
+  isbn?: string | null;
+  idioma?: string | null;
+  paginasFisicas?: number | null;
+  areaPrincipal?: string | null;
+  areasSecundarias?: string[];
 }
 
 export interface RegistroBase {
@@ -670,14 +680,43 @@ export function loadCurriculum(repoRoot: string = DEFAULT_REPO_ROOT): Curriculum
   });
   const etapasById = new Map(etapas.map((e) => [e.id, e]));
 
-  // Build libros
+  // Build libros (enriched optionally with read-only bibliographic metadata catalog)
+  const catalogPath = join(programaDir, 'catalogo_bibliografico.csv');
+  const catalogById = new Map<string, Record<string, string>>();
+  if (existsSync(catalogPath)) {
+    for (const row of readCsv(catalogPath)) {
+      if (row.libro_id) catalogById.set(row.libro_id, row);
+    }
+  }
+
   const libros: LibroReferenciado[] = [...booksAcc.entries()]
-    .map(([id, data]) => ({
-      id,
-      titulo: data.titulo,
-      correspondenciasCount: data.count,
-      temasIds: [...data.temas].sort(),
-    }))
+    .map(([id, data]) => {
+      const meta = catalogById.get(id);
+      if (!meta) {
+        return {
+          id,
+          titulo: data.titulo,
+          correspondenciasCount: data.count,
+          temasIds: [...data.temas].sort(),
+        };
+      }
+      return {
+        id,
+        titulo: data.titulo,
+        correspondenciasCount: data.count,
+        temasIds: [...data.temas].sort(),
+        tituloCompleto: meta.titulo_completo || data.titulo,
+        autores: splitPipeList(meta.autores),
+        anio: parseOptionalInt(meta.anio),
+        edicion: meta.edicion || null,
+        editorial: meta.editorial || null,
+        isbn: meta.isbn || null,
+        idioma: meta.idioma || null,
+        paginasFisicas: parseOptionalInt(meta.paginas_fisicas),
+        areaPrincipal: meta.area_principal || null,
+        areasSecundarias: splitPipeList(meta.areas_secundarias),
+      };
+    })
     .sort((a, b) => a.id.localeCompare(b.id));
   const librosById = new Map(libros.map((l) => [l.id, l]));
 
@@ -960,11 +999,13 @@ export function validateCurriculumIntegrity(
     ['temasDiferidos', 71],
     ['prerrequisitosObligatorios', 700],
     ['prerrequisitosRecomendados', 372],
-    ['correspondenciasBibliograficas', 999],
-    ['librosReferenciados', 20],
-    ['temasCoberturaCompleta', 291],
-    ['temasCoberturaParcial', 119],
-    ['temasSinCobertura', 167],
+    ['correspondenciasBibliograficas', 1255],
+    ['correspondenciasConLibro', 1103],
+    ['correspondenciasSinCobertura', 152],
+    ['librosReferenciados', 29],
+    ['temasCoberturaCompleta', 316],
+    ['temasCoberturaParcial', 109],
+    ['temasSinCobertura', 152],
   ];
 
   for (const [key, expected] of expectedCounts) {

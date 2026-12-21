@@ -57,12 +57,17 @@ describe('Curriculum Engine — Integrity & Official Metrics', () => {
     assert.equal(result.metrics.temasDiferidos, 71);
     assert.equal(result.metrics.prerrequisitosObligatorios, 700);
     assert.equal(result.metrics.prerrequisitosRecomendados, 372);
-    assert.equal(result.metrics.correspondenciasBibliograficas, 999);
-    assert.equal(result.metrics.correspondenciasSinCobertura, 167);
-    assert.equal(result.metrics.librosReferenciados, 20);
-    assert.equal(result.metrics.temasCoberturaCompleta, 291);
-    assert.equal(result.metrics.temasCoberturaParcial, 119);
-    assert.equal(result.metrics.temasSinCobertura, 167);
+    assert.equal(result.metrics.correspondenciasBibliograficas, 1255);
+    assert.equal(result.metrics.correspondenciasConLibro, 1103);
+    assert.equal(result.metrics.correspondenciasSinCobertura, 152);
+    assert.equal(result.metrics.librosReferenciados, 29);
+    assert.equal(result.metrics.temasCoberturaCompleta, 316);
+    assert.equal(result.metrics.temasCoberturaParcial, 109);
+    assert.equal(result.metrics.temasSinCobertura, 152);
+    assert.equal(
+      result.metrics.temasCoberturaCompleta + result.metrics.temasCoberturaParcial,
+      425
+    );
     assert.equal(result.metrics.relacionesTematicasValidadas, 22);
   });
 
@@ -150,7 +155,46 @@ describe('Curriculum Engine — Queries & Relationships', () => {
 
     assert.equal(getReferencias('A01-M01-T02', curriculum).length, 0);
     assert.equal(getCobertura('A01-M01-T02', curriculum)?.estadoConsolidado, 'sin_cobertura');
-    assert.equal(getLibros(curriculum).length, 20);
+    assert.equal(getLibros(curriculum).length, 29);
+  });
+
+  it('loads T6.4 bibliographic expansion (B021–B029) and metadata catalog accurately', () => {
+    const libros = getLibros(curriculum);
+    assert.equal(libros.length, 29);
+    assert.equal(
+      libros.reduce((sum, l) => sum + l.correspondenciasCount, 0),
+      1103
+    );
+
+    const expectedNewBooks: Record<string, number> = {
+      B021: 17,
+      B022: 33,
+      B023: 58,
+      B024: 20,
+      B025: 61,
+      B026: 13,
+      B027: 11,
+      B028: 27,
+      B029: 31,
+    };
+
+    for (const [id, expectedCount] of Object.entries(expectedNewBooks)) {
+      const book = libros.find((l) => l.id === id);
+      assert.ok(book, `Missing book ${id}`);
+      assert.equal(book.correspondenciasCount, expectedCount, `Mismatch count for ${id}`);
+      assert.ok(book.tituloCompleto && book.tituloCompleto.length > 0, `Missing tituloCompleto for ${id}`);
+      assert.ok(book.autores && book.autores.length > 0, `Missing autores for ${id}`);
+      assert.ok(book.paginasFisicas && book.paginasFisicas > 0, `Missing paginasFisicas for ${id}`);
+      assert.ok(book.anio && book.anio >= 2020, `Missing anio for ${id}`);
+    }
+
+    // Spot-check T6.4 transitions and preserved gap
+    assert.equal(getCobertura('A05-M35-T04', curriculum)?.estadoConsolidado, 'completa'); // RLVR (B022)
+    assert.equal(getCobertura('A06-M45-T05', curriculum)?.estadoConsolidado, 'completa'); // CUDA (B023)
+    assert.equal(getCobertura('A06-M48-T02', curriculum)?.estadoConsolidado, 'completa'); // Federated learning (B026/B027/B029)
+    assert.equal(getCobertura('A02-M19-X05', curriculum)?.estadoConsolidado, 'completa'); // System security (B028/B029)
+    assert.equal(getCobertura('A05-M35-T06', curriculum)?.estadoConsolidado, 'parcial'); // KTO (B025)
+    assert.equal(getCobertura('A07-M53-T04', curriculum)?.estadoConsolidado, 'sin_cobertura'); // Probabilistic calibration stays uncovered
   });
 
   it('uses curated validated relations and excludes S6 removed homonym pair', () => {
