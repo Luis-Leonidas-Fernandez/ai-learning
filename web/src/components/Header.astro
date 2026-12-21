@@ -1,0 +1,288 @@
+---
+import Search from '@astrojs/starlight/components/Search.astro';
+import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
+
+const pathname = Astro.url.pathname;
+
+const navItems = [
+  { label: 'Inicio', shortLabel: 'Inicio', href: '/', active: pathname === '/' },
+  {
+    label: 'Áreas académicas',
+    shortLabel: 'Áreas',
+    href: '/areas/',
+    active:
+      pathname.startsWith('/areas') ||
+      pathname.startsWith('/materias') ||
+      pathname.startsWith('/temas'),
+  },
+  {
+    label: 'Itinerario',
+    shortLabel: 'Itinerario',
+    href: '/itinerario/',
+    active: pathname.startsWith('/itinerario'),
+  },
+  {
+    label: 'Proyectos',
+    shortLabel: 'Proyectos',
+    href: '/proyectos/',
+    active: pathname.startsWith('/proyectos'),
+  },
+];
+---
+
+<div class="ai-header">
+  <div class="ai-top-row">
+    <a class="ai-brand" href="/">
+      <span class="ai-brand-dot" aria-hidden="true"></span>
+      <span>AI Learning</span>
+    </a>
+
+    <nav class="ai-nav" aria-label="Navegación principal">
+      {navItems.map((item) => (
+        <a
+          href={item.href}
+          class:list={[{ active: item.active }]}
+          aria-current={item.active ? 'page' : undefined}
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
+
+    <div class="ai-controls print:hidden">
+      <div class="ai-search-wrap"><Search /></div>
+      <div class="ai-theme-wrap"><ThemeSelect /></div>
+    </div>
+  </div>
+
+  <nav class="ai-mobile-nav print:hidden" aria-label="Navegación móvil">
+    {navItems.map((item) => (
+      <a
+        href={item.href}
+        class:list={[{ active: item.active }]}
+        aria-current={item.active ? 'page' : undefined}
+      >
+        {item.shortLabel}
+      </a>
+    ))}
+  </nav>
+</div>
+
+<style>
+  .ai-header {
+    width: 100%;
+    max-width: var(--max-w);
+    margin: 0 auto;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .ai-top-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .ai-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text);
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .ai-brand-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+    flex-shrink: 0;
+  }
+
+  .ai-nav {
+    display: flex;
+    align-items: center;
+    gap: 1.35rem;
+    font-size: 0.86rem;
+    font-weight: 500;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .ai-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ai-nav a {
+    color: var(--muted);
+    padding: 0.3rem 0;
+    border-bottom: 2px solid transparent;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .ai-nav a:hover {
+    color: var(--text);
+  }
+  .ai-nav a.active {
+    color: var(--text);
+    border-bottom-color: var(--accent);
+    font-weight: 600;
+  }
+
+  .ai-mobile-nav {
+    display: none;
+  }
+
+  .ai-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex-shrink: 0;
+  }
+
+  .ai-search-wrap {
+    display: flex;
+    align-items: center;
+  }
+  .ai-search-wrap :global(site-search button[data-open-modal]) {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    color: var(--subtle);
+    font-size: 0.8rem;
+    height: 2rem;
+    padding-inline: 0.65rem;
+    min-width: 196px;
+    justify-content: space-between;
+  }
+  .ai-search-wrap :global(site-search button[data-open-modal]:hover) {
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+
+  .ai-theme-wrap :global(starlight-theme-select label) {
+    color: var(--muted);
+  }
+  .ai-theme-wrap :global(starlight-theme-select label:hover) {
+    color: var(--text);
+  }
+  .ai-theme-wrap :global(starlight-theme-select select) {
+    width: auto;
+    min-width: 6.9rem;
+    height: 2rem;
+    padding-block: 0;
+    padding-inline: 1.85rem 1.55rem;
+    margin-inline: 0;
+    line-height: 2rem;
+    font-size: 0.78rem;
+    color: var(--text);
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+  }
+  .ai-theme-wrap :global(starlight-theme-select select:hover) {
+    border-color: var(--border-strong);
+  }
+  .ai-theme-wrap :global(starlight-theme-select .label-icon) {
+    inset-inline-start: 0.55rem;
+    z-index: 1;
+  }
+  .ai-theme-wrap :global(starlight-theme-select .caret) {
+    inset-inline-end: 0.45rem;
+    z-index: 1;
+  }
+
+  @media (max-width: 900px) {
+    .ai-top-row {
+      gap: 0.6rem;
+    }
+    .ai-nav {
+      gap: 0.9rem;
+      font-size: 0.81rem;
+    }
+    .ai-search-wrap :global(site-search button[data-open-modal]) {
+      min-width: 0;
+    }
+    :global(html[data-has-sidebar]) .ai-theme-wrap {
+      display: none;
+    }
+    :global(html:not([data-has-sidebar])) .ai-theme-wrap {
+      display: flex;
+      align-items: center;
+    }
+    :global(html:not([data-has-sidebar])) .ai-theme-wrap :global(starlight-theme-select select) {
+      min-width: 6.6rem;
+      font-size: 0.76rem;
+    }
+  }
+
+  @media (max-width: 680px) {
+    :global(:root) {
+      --sl-nav-height: 5.5rem;
+    }
+    .ai-nav {
+      display: none;
+    }
+    .ai-top-row {
+      padding-block: 0.45rem 0.25rem;
+    }
+    :global(html[data-has-sidebar]) .ai-controls {
+      padding-inline-end: 2.6rem;
+    }
+    :global(html:not([data-has-sidebar])) .ai-theme-wrap :global(starlight-theme-select) {
+      width: 2.8rem;
+    }
+    :global(html:not([data-has-sidebar])) .ai-theme-wrap :global(starlight-theme-select select) {
+      min-width: 2.8rem;
+      width: 2.8rem;
+      padding-inline: 1.5rem 0;
+      color: transparent;
+      cursor: pointer;
+    }
+    :global(html:not([data-has-sidebar])) .ai-theme-wrap :global(starlight-theme-select select option) {
+      color: var(--text);
+      background: var(--surface);
+    }
+    :global(html:not([data-has-sidebar])) .ai-theme-wrap :global(starlight-theme-select .caret) {
+      inset-inline-end: 0.32rem;
+    }
+    :global(html:not([data-has-sidebar])) .ai-theme-wrap :global(starlight-theme-select .label-icon) {
+      inset-inline-start: 0.48rem;
+    }
+    .ai-mobile-nav {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      border-top: 1px solid var(--border);
+      padding-block: 0.35rem 0.3rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+    .ai-mobile-nav::-webkit-scrollbar {
+      display: none;
+    }
+    .ai-mobile-nav a {
+      color: var(--muted);
+      padding: 0.15rem 0;
+      border-bottom: 2px solid transparent;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .ai-mobile-nav a.active {
+      color: var(--text);
+      border-bottom-color: var(--accent);
+      font-weight: 600;
+    }
+  }
+</style>

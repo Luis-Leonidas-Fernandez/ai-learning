@@ -1,0 +1,223 @@
+import assert from 'node:assert/strict';
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, it } from 'node:test';
+import {
+  areaUrl,
+  getAgrupadorById,
+  getAgrupadores,
+  getAreas,
+  getCobertura,
+  getDesbloqueos,
+  getDisponibilidadContenido,
+  getEtapas,
+  getLibros,
+  getMaterias,
+  getMateriasByArea,
+  getMateriasDivididas,
+  getModuloById,
+  getModulos,
+  getModulosByEtapa,
+  getModulosByMateria,
+  getPrerrequisitos,
+  getProgresoAprendizaje,
+  getReferencias,
+  getRegistroById,
+  getRelacionados,
+  getTemaById,
+  getTemas,
+  getTemasByModulo,
+  loadCurriculum,
+  materiaUrl,
+  scanContenidoDisponible,
+  temaUrl,
+  validateCurriculumIntegrity,
+} from '../src/lib/curriculum.ts';
+
+const curriculum = loadCurriculum();
+
+describe('Curriculum Engine — Integrity & Official Metrics', () => {
+  it('passes full integrity validation with zero errors', () => {
+    const result = validateCurriculumIntegrity(curriculum);
+    assert.deepEqual(result.errors, []);
+    assert.equal(result.ok, true);
+
+    assert.equal(result.metrics.areas, 8);
+    assert.equal(result.metrics.materias, 60);
+    assert.equal(result.metrics.materiasDivididas, 5);
+    assert.equal(result.metrics.modulos, 65);
+    assert.equal(result.metrics.temasEvaluables, 577);
+    assert.equal(result.metrics.agrupadores, 31);
+    assert.equal(result.metrics.registrosTotales, 608);
+    assert.equal(result.metrics.relacionesPadreHijo, 105);
+    assert.equal(result.metrics.temasRutaPrincipal, 434);
+    assert.equal(result.metrics.temasBajoDemanda, 72);
+    assert.equal(result.metrics.temasDiferidos, 71);
+    assert.equal(result.metrics.prerrequisitosObligatorios, 700);
+    assert.equal(result.metrics.prerrequisitosRecomendados, 372);
+    assert.equal(result.metrics.correspondenciasBibliograficas, 999);
+    assert.equal(result.metrics.correspondenciasSinCobertura, 167);
+    assert.equal(result.metrics.librosReferenciados, 20);
+    assert.equal(result.metrics.temasCoberturaCompleta, 291);
+    assert.equal(result.metrics.temasCoberturaParcial, 119);
+    assert.equal(result.metrics.temasSinCobertura, 167);
+    assert.equal(result.metrics.relacionesTematicasValidadas, 22);
+  });
+
+  it('maintains unique canonical URLs and excludes agrupadores from topic pages', () => {
+    const temas = getTemas(curriculum);
+    const agrupadores = getAgrupadores(curriculum);
+    assert.equal(temas.length, 577);
+    assert.equal(agrupadores.length, 31);
+
+    const urls = new Set(temas.map((t) => t.url));
+    assert.equal(urls.size, 577);
+
+    for (const agr of agrupadores) {
+      assert.equal(getTemaById(agr.id, curriculum), undefined);
+      assert.equal(getAgrupadorById(agr.id, curriculum)?.id, agr.id);
+      assert.equal(getRegistroById(agr.id, curriculum)?.tipo, 'agrupador');
+      assert.equal(urls.has(temaUrl(agr.id)), false);
+    }
+  });
+
+  it('verifies all 5 split materias have ordered -A/-B modules without losing topics', () => {
+    const split = getMateriasDivididas(curriculum);
+    assert.deepEqual(
+      split.map((m) => m.id),
+      ['A01-M08', 'A03-M25', 'A04-M29', 'A07-M53', 'A08-M60']
+    );
+
+    for (const mat of split) {
+      const mods = getModulosByMateria(mat.id, curriculum);
+      assert.equal(mods.length, 2, `${mat.id} should have 2 modules`);
+      assert.ok(mods[0].id.endsWith('-A'));
+      assert.ok(mods[1].id.endsWith('-B'));
+      assert.ok(mods[0].ordenModulo < mods[1].ordenModulo);
+
+      const modTemas = mods.flatMap((m) => m.temasIds);
+      assert.equal(modTemas.length, mat.temasIds.length);
+      assert.deepEqual(new Set(modTemas), new Set(mat.temasIds));
+    }
+  });
+});
+
+describe('Curriculum Engine — Queries & Relationships', () => {
+  it('queries areas, materias, modules, and stages accurately', () => {
+    const areas = getAreas(curriculum);
+    assert.equal(areas.length, 8);
+    assert.equal(areas[0].url, areaUrl('A01'));
+    assert.equal(
+      areas.reduce((s, a) => s + a.materiasIds.length, 0),
+      getMaterias(curriculum).length
+    );
+    assert.ok(getMateriasByArea('A01', curriculum).every((m) => m.areaId === 'A01'));
+    assert.equal(getMateriasByArea('A02', curriculum).find((m) => m.id === 'A02-M09')?.url, materiaUrl('A02-M09'));
+
+    const etapas = getEtapas(curriculum);
+    assert.equal(etapas.length, 12);
+    assert.equal(
+      etapas.reduce((s, e) => s + e.modulosIds.length, 0),
+      getModulos(curriculum).length
+    );
+    assert.ok(getModulosByEtapa('E0', curriculum).length === 4);
+    assert.equal(getModuloById('M-A02-M09', curriculum)?.ordenModulo, 1);
+    assert.equal(getTemasByModulo('M-A02-M09', curriculum).length, 10);
+  });
+
+  it('resolves prerequisites, unlocks, references, coverage, and books for sample topics', () => {
+    const vec = getTemaById('A02-M09-T05', curriculum);
+    assert.ok(vec);
+    assert.equal(vec.etapaId, 'E0');
+    assert.equal(vec.moduloId, 'M-A02-M09');
+    assert.equal(vec.ordenGlobal, 4);
+    assert.equal(vec.referencias.length, 3);
+    assert.ok(vec.referencias.every((r) => r.libroId === 'B016'));
+    assert.equal(getCobertura('A02-M09-T05', curriculum)?.estadoConsolidado, 'completa');
+
+    const gpt = getTemaById('A05-M34-T02', curriculum);
+    assert.ok(gpt);
+    const prereqs = getPrerrequisitos('A05-M34-T02', curriculum);
+    assert.deepEqual(
+      prereqs.obligatorios.map((t) => t.id).sort(),
+      ['A04-M29-T07.02', 'A05-M34-T03']
+    );
+
+    const unlocks = getDesbloqueos('A05-M34-T03', curriculum);
+    assert.ok(unlocks.obligatorios.some((t) => t.id === 'A05-M34-T02'));
+
+    assert.equal(getReferencias('A01-M01-T02', curriculum).length, 0);
+    assert.equal(getCobertura('A01-M01-T02', curriculum)?.estadoConsolidado, 'sin_cobertura');
+    assert.equal(getLibros(curriculum).length, 20);
+  });
+
+  it('uses curated validated relations and excludes S6 removed homonym pair', () => {
+    assert.deepEqual(getRelacionados('A02-M17-X06', curriculum), []);
+    assert.deepEqual(getRelacionados('A05-M33-T10.02', curriculum), []);
+  });
+});
+
+describe('Curriculum Engine — Content Availability vs Progress Separation', () => {
+  it('never infers completed progress from educational content files and ignores underscore dirs', () => {
+    const tmp = mkdtempSync(join(tmpdir(), 'ai-learning-content-test-'));
+    try {
+      mkdirSync(join(tmp, '_poc-ignored'), { recursive: true });
+      mkdirSync(join(tmp, 'A02-ciencias-computacion'), { recursive: true });
+      writeFileSync(
+        join(tmp, '_poc-ignored', 'fake.md'),
+        '---\ntema_id: "A02-M09-T01"\n---\nignored\n'
+      );
+      writeFileSync(
+        join(tmp, 'A02-ciencias-computacion', 'sample.md'),
+        '---\ntema_id: "A02-M09-T04"\n---\nhello\n'
+      );
+
+      const index = scanContenidoDisponible(tmp);
+      assert.equal(index.has('A02-M09-T01'), false);
+      assert.equal(index.has('A02-M09-T04'), true);
+
+      const customData = { ...curriculum, contenidoIndex: index };
+      assert.equal(getDisponibilidadContenido('A02-M09-T04', customData).estado, 'disponible');
+      assert.equal(getDisponibilidadContenido('A02-M09-T05', customData).estado, 'pendiente');
+
+      // Progress must remain decoupled even when content file exists
+      assert.equal(getProgresoAprendizaje('A02-M09-T04').estado, 'no_registrado');
+      assert.equal(getProgresoAprendizaje('A02-M09-T05').estado, 'no_registrado');
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('validates every detected available topic against the curriculum and real files without coupling progress', () => {
+    const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+    const temasRoot = join(repoRoot, 'temas');
+    const available = getTemas(curriculum).filter(
+      (t) => getDisponibilidadContenido(t.id, curriculum).estado === 'disponible'
+    );
+
+    assert.ok(available.length > 0, 'Expected at least one published educational topic');
+    assert.equal(available.length, curriculum.contenidoIndex.size);
+
+    for (const [temaId, relPath] of curriculum.contenidoIndex.entries()) {
+      const tema = getTemaById(temaId, curriculum);
+      assert.ok(tema, `Detected tema_id "${temaId}" must be a valid evaluable topic`);
+      assert.equal(getAgrupadorById(temaId, curriculum), undefined, `Agrupador "${temaId}" must not be published as a topic`);
+
+      const disp = getDisponibilidadContenido(temaId, curriculum);
+      assert.equal(disp.estado, 'disponible');
+      assert.equal(disp.rutaArchivo, relPath);
+
+      const fullPath = join(temasRoot, relPath);
+      assert.equal(existsSync(fullPath), true, `Missing content file: ${relPath}`);
+      const content = readFileSync(fullPath, 'utf-8');
+      assert.match(content, new RegExp(`^tema_id:\\s*["']?${temaId.replace(/\./g, '\\.')}["']?\\s*$`, 'm'));
+
+      // Progress API remains independent from content availability (may evolve in W5)
+      const progress = getProgresoAprendizaje(temaId);
+      assert.equal(progress.temaId, temaId);
+      assert.equal(typeof progress.estado, 'string');
+    }
+  });
+});

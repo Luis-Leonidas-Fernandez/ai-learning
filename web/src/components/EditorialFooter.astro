@@ -1,0 +1,18 @@
+---
+interface Props {
+  left?: string;
+  rightHref?: string;
+  rightLabel?: string;
+}
+
+const {
+  left = 'AI Learning · Estudio e investigación en Inteligencia Artificial',
+  rightHref = '/itinerario/',
+  rightLabel = 'Explorar el itinerario pedagógico →',
+} = Astro.props;
+---
+
+<footer class="site-footer not-content">
+  <span>{left}</span>
+  <span><a href={rightHref}>{rightLabel}</a></span>
+</footer>

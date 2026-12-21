@@ -1,0 +1,15 @@
+# Minimal Python dependencies for AI Learning topic practices and benchmarks.
+#
+# Recommended environment: a local virtual environment (.venv/, ignored by Git)
+# running a modern supported Python version (Python 3.11+ or 3.12+).
+#
+# Historical reference — W4.4 pilot experiment (A02-M09-T05, Vectorización):
+#   Python 3.9.6 (macOS system), numpy==2.0.2, pytest==8.4.2
+#
+# Setup example (no packages are installed automatically):
+#   python3 -m venv .venv
+#   source .venv/bin/activate        # Windows: .venv\Scripts\activate
+#   python -m pip install -r requirements-temas.txt
+
+numpy>=2.0,<3
+pytest>=8.0,<9

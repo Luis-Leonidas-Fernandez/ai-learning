@@ -1,0 +1,254 @@
+{
+  "tema_id": "A02-M09-T05",
+  "timestamp": "2026-12-21T13:01:16.577500+00:00",
+  "environment": {
+    "cpu": "Apple M4 Pro",
+    "ram_gb": 24.0,
+    "os": "Darwin 26.5.1",
+    "machine": "arm64",
+    "python": "3.9.6",
+    "numpy": "2.0.2"
+  },
+  "methodology": {
+    "timer": "time.perf_counter()",
+    "seed": 42,
+    "dtype": "float64",
+    "warmup_runs": 3,
+    "measured_runs": 11,
+    "statistic": "median_ms",
+    "sizes": [
+      100,
+      1000,
+      10000,
+      100000,
+      500000
+    ]
+  },
+  "relu": [
+    {
+      "n": 100,
+      "loop": {
+        "median_ms": 0.003,
+        "min_ms": 0.00296,
+        "max_ms": 0.00329,
+        "stdev_ms": 0.0001
+      },
+      "vectorized": {
+        "median_ms": 0.00058,
+        "min_ms": 0.00054,
+        "max_ms": 0.00067,
+        "stdev_ms": 5e-05
+      },
+      "vectorized_out": {
+        "median_ms": 0.00058,
+        "min_ms": 0.00054,
+        "max_ms": 0.00067,
+        "stdev_ms": 4e-05
+      },
+      "speedup_vec": 5.17,
+      "speedup_out": 5.17
+    },
+    {
+      "n": 1000,
+      "loop": {
+        "median_ms": 0.02842,
+        "min_ms": 0.0275,
+        "max_ms": 0.03125,
+        "stdev_ms": 0.00164
+      },
+      "vectorized": {
+        "median_ms": 0.00092,
+        "min_ms": 0.00087,
+        "max_ms": 0.001,
+        "stdev_ms": 4e-05
+      },
+      "vectorized_out": {
+        "median_ms": 0.00096,
+        "min_ms": 0.00092,
+        "max_ms": 0.001,
+        "stdev_ms": 3e-05
+      },
+      "speedup_vec": 30.89,
+      "speedup_out": 29.6
+    },
+    {
+      "n": 10000,
+      "loop": {
+        "median_ms": 0.295,
+        "min_ms": 0.28746,
+        "max_ms": 0.30554,
+        "stdev_ms": 0.00586
+      },
+      "vectorized": {
+        "median_ms": 0.00308,
+        "min_ms": 0.00304,
+        "max_ms": 0.00317,
+        "stdev_ms": 5e-05
+      },
+      "vectorized_out": {
+        "median_ms": 0.003,
+        "min_ms": 0.00296,
+        "max_ms": 0.00308,
+        "stdev_ms": 4e-05
+      },
+      "speedup_vec": 95.78,
+      "speedup_out": 98.33
+    },
+    {
+      "n": 100000,
+      "loop": {
+        "median_ms": 2.89404,
+        "min_ms": 2.83954,
+        "max_ms": 2.97071,
+        "stdev_ms": 0.04087
+      },
+      "vectorized": {
+        "median_ms": 0.02646,
+        "min_ms": 0.02471,
+        "max_ms": 0.02733,
+        "stdev_ms": 0.0012
+      },
+      "vectorized_out": {
+        "median_ms": 0.02725,
+        "min_ms": 0.02488,
+        "max_ms": 0.03288,
+        "stdev_ms": 0.00235
+      },
+      "speedup_vec": 109.37,
+      "speedup_out": 106.2
+    },
+    {
+      "n": 500000,
+      "loop": {
+        "median_ms": 14.21925,
+        "min_ms": 13.83833,
+        "max_ms": 14.517,
+        "stdev_ms": 0.20176
+      },
+      "vectorized": {
+        "median_ms": 0.13233,
+        "min_ms": 0.11975,
+        "max_ms": 0.13658,
+        "stdev_ms": 0.00597
+      },
+      "vectorized_out": {
+        "median_ms": 0.13354,
+        "min_ms": 0.12137,
+        "max_ms": 0.13621,
+        "stdev_ms": 0.00497
+      },
+      "speedup_vec": 107.45,
+      "speedup_out": 106.48
+    }
+  ],
+  "dot": [
+    {
+      "n": 100,
+      "loop": {
+        "median_ms": 0.0025,
+        "min_ms": 0.00233,
+        "max_ms": 0.00254,
+        "stdev_ms": 6e-05
+      },
+      "vectorized": {
+        "median_ms": 0.00062,
+        "min_ms": 0.00058,
+        "max_ms": 0.00067,
+        "stdev_ms": 2e-05
+      },
+      "speedup": 4.03
+    },
+    {
+      "n": 1000,
+      "loop": {
+        "median_ms": 0.02283,
+        "min_ms": 0.02275,
+        "max_ms": 0.02542,
+        "stdev_ms": 0.00116
+      },
+      "vectorized": {
+        "median_ms": 0.00108,
+        "min_ms": 0.00104,
+        "max_ms": 0.00117,
+        "stdev_ms": 4e-05
+      },
+      "speedup": 21.14
+    },
+    {
+      "n": 10000,
+      "loop": {
+        "median_ms": 0.24175,
+        "min_ms": 0.23592,
+        "max_ms": 0.24875,
+        "stdev_ms": 0.00442
+      },
+      "vectorized": {
+        "median_ms": 0.00133,
+        "min_ms": 0.00129,
+        "max_ms": 0.00137,
+        "stdev_ms": 3e-05
+      },
+      "speedup": 181.77
+    },
+    {
+      "n": 100000,
+      "loop": {
+        "median_ms": 2.35504,
+        "min_ms": 2.17262,
+        "max_ms": 2.38363,
+        "stdev_ms": 0.05816
+      },
+      "vectorized": {
+        "median_ms": 0.00333,
+        "min_ms": 0.00317,
+        "max_ms": 0.00346,
+        "stdev_ms": 9e-05
+      },
+      "speedup": 707.22
+    },
+    {
+      "n": 500000,
+      "loop": {
+        "median_ms": 11.222,
+        "min_ms": 11.0225,
+        "max_ms": 11.41913,
+        "stdev_ms": 0.11236
+      },
+      "vectorized": {
+        "median_ms": 0.01217,
+        "min_ms": 0.01067,
+        "max_ms": 0.01238,
+        "stdev_ms": 0.00051
+      },
+      "speedup": 922.1
+    }
+  ],
+  "contiguity_row_sum": {
+    "shape": [
+      200,
+      5000
+    ],
+    "dtype": "float64",
+    "c_contiguous": {
+      "median_ms": 0.12296,
+      "min_ms": 0.11121,
+      "max_ms": 0.12929,
+      "stdev_ms": 0.00545
+    },
+    "f_contiguous": {
+      "median_ms": 0.1385,
+      "min_ms": 0.12575,
+      "max_ms": 0.14221,
+      "stdev_ms": 0.00502
+    },
+    "ratio_f_over_c": 1.13
+  },
+  "memory_comparison_100k": {
+    "n": 100000,
+    "ndarray_nbytes": 800000,
+    "ndarray_total_bytes": 800112,
+    "list_container_bytes": 800984,
+    "list_plus_floats_bytes": 3200984,
+    "ratio_list_over_ndarray": 4.0
+  }
+}

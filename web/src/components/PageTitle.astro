@@ -1,0 +1,31 @@
+---
+const { starlightRoute } = Astro.locals;
+const fallbackTitle = (starlightRoute.entry as { data?: { title?: string } } | undefined)?.data?.title ?? '';
+const pathname = Astro.url.pathname;
+const isCustomView =
+  pathname === '/' ||
+  pathname.startsWith('/areas') ||
+  pathname.startsWith('/materias') ||
+  pathname.startsWith('/temas') ||
+  pathname.startsWith('/itinerario') ||
+  pathname.startsWith('/proyectos');
+---
+
+{isCustomView ? (
+  <span id="_top" class="sl-page-title-empty" aria-hidden="true"></span>
+) : (
+  <h1 id="_top">{fallbackTitle}</h1>
+)}
+
+<style>
+  .sl-page-title-empty {
+    display: none;
+  }
+  h1 {
+    margin-top: 1rem;
+    font-size: var(--sl-text-h1);
+    line-height: var(--sl-line-height-headings);
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+</style>

@@ -1,0 +1,346 @@
+---
+title: "Vectorización"
+tema_id: "A02-M09-T05"
+description: "Operaciones elemento a elemento, producto escalar, norma vectorial, memoria contigua, strides y evaluación de rendimiento en NumPy."
+---
+
+import vectorizacionCode from './practica/vectorizacion.py?raw';
+import testsCode from './tests/test_vectorizacion.py?raw';
+import benchmarkCode from './practica/benchmark.py?raw';
+import memoriaImg from './assets/memoria-python-vs-ndarray.svg';
+import benchmarkImg from './assets/benchmark-vectorizacion.svg';
+
+<section id="intro">
+  <h2><span class="h-mark">01</span>Introducción y objetivos</h2>
+  <p class="prose">
+    En computación científica con Python, escribir bucles explícitos sobre listas nativas resulta legible para conjuntos pequeños, pero introduce una sobrecarga considerable cuando los datos crecen a miles o millones de elementos. La <strong>vectorización</strong> reemplaza la iteración elemento a elemento en el intérprete por operaciones sobre bloques homogéneos contiguos delegadas a rutinas compiladas en C/BLAS mediante NumPy.
+  </p>
+  <p class="prose">
+    Este tema se enfoca en operaciones sobre arreglos de igual forma y reducciones básicas. La compatibilidad entre arreglos de formas distintas (<em>broadcasting</em>) se aborda específicamente en el siguiente tema del módulo.
+  </p>
+  <div class="panel" style="margin-top:1rem;">
+    <span class="badge b-accent">Objetivos de aprendizaje</span>
+    <ul style="margin:0.65rem 0 0; padding-left:1.25rem; font-size:0.9rem; color:var(--muted); display:grid; gap:0.35rem;">
+      <li>Distinguir entre una operación escalar iterativa y su formulación vectorizada con funciones universales (<em>ufuncs</em>).</li>
+      <li>Implementar y contrastar operaciones elemento a elemento (ReLU, combinación lineal), producto escalar y norma euclídea.</li>
+      <li>Interpretar <code>shape</code>, <code>dtype</code>, <code>strides</code> y las banderas de contigüidad C/Fortran de un <code>ndarray</code>.</li>
+      <li>Evaluar de forma empírica y honesta el rendimiento y las limitaciones de memoria frente a bucles explícitos.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="teoria">
+  <h2><span class="h-mark">02</span>Fundamentación teórica</h2>
+  <p class="prose">
+    <strong>Respaldado por la bibliografía (<code>B016</code>, §4.3 y Ap. A.9):</strong> una <em>universal function</em> (o <em>ufunc</em>) aplica una transformación escalar de forma vectorizada elemento a elemento sobre uno o más arreglos <code>ndarray</code>. Las <em>ufuncs</em> unarias (como <code>np.sqrt</code> o <code>np.exp</code>) transforman un arreglo, mientras que las binarias (como <code>np.add</code> o <code>np.maximum</code>) combinan dos arreglos de igual forma. Además, admiten el parámetro opcional <code>out</code> para escribir directamente sobre un buffer existente y evitar la reserva de un arreglo nuevo.
+  </p>
+  <p class="prose">
+    <strong>Explicación técnica complementaria:</strong> cuando Python ejecuta <code>for a, b in zip(x, y)</code>, en cada iteración debe seguir punteros, comprobar dinámicamente los tipos de ambos objetos, despachar el operador correspondiente y reservar nuevos objetos <code>float</code> en el <em>heap</em>. En cambio, un <code>ndarray</code> almacena valores de un único tipo (<code>dtype</code>) uno detrás de otro en memoria:
+  </p>
+
+  <figure style="margin:1.15rem 0; border:1px solid var(--border); border-radius:var(--r-lg); padding:1rem; background:var(--surface);">
+    <img src={memoriaImg.src} alt="Comparación entre la memoria indirecta de una lista Python y el bloque contiguo float64 de un ndarray de NumPy" style="width:100%; height:auto; display:block;" />
+    <figcaption style="font-size:0.8rem; color:var(--muted); margin-top:0.6rem;">
+      Figura 1 (diagrama original). Diferencia entre indirección por punteros en <code>list[float]</code> y almacenamiento contiguo homogéneo en un <code>ndarray</code> <code>float64</code> (<code>stride = 8 B</code>).
+    </figcaption>
+  </figure>
+
+  <p class="prose">
+    Esta organización habilita tres ventajas fundamentales: (1) eliminación de la sobrecarga de despacho del intérprete por elemento, (2) aprovechamiento de la localidad espacial de las líneas de caché L1/L2 del procesador y (3) uso de instrucciones vectoriales SIMD y rutinas numéricas optimizadas (como BLAS en <code>np.dot</code>).
+  </p>
+
+  <h3>Contigüidad, orden C/Fortran y <em>strides</em></h3>
+  <p class="prose">
+    Los <em>strides</em> indican cuántos bytes hay que avanzar en memoria para pasar al siguiente elemento a lo largo de cada eje. En un arreglo bidimensional de forma <span class="math-inline">(m, n)</span> con tipo <code>float64</code> (8 bytes por elemento):
+  </p>
+  <ul class="prose" style="padding-left:1.25rem; display:grid; gap:0.3rem;">
+    <li><strong>Orden C (por filas, predeterminado):</strong> <code>strides = (8n, 8)</code>. Los elementos de una misma fila son adyacentes en memoria.</li>
+    <li><strong>Orden Fortran (por columnas):</strong> <code>strides = (8, 8m)</code>. Los elementos de una misma columna son adyacentes en memoria.</li>
+    <li><strong>Vistas no contiguas:</strong> como señala <code>B016</code> (Ap. A.9), un recorte por columnas como <code>arr_c[:, :50]</code> crea una vista sin copiar datos, pero deja <code>c_contiguous = False</code> y <code>f_contiguous = False</code>. Si una ruta crítica requiere contigüidad, puede materializarse una copia con <code>.copy(order='C')</code> o <code>.copy(order='F')</code>.</li>
+  </ul>
+
+  <h3>Limitaciones y consumo de memoria</h3>
+  <div class="callout warn">
+    <strong>Vectorizar no equivale a acelerar siempre ni a usar menos memoria intermedia:</strong>
+    <ul style="margin:0.45rem 0 0; padding-left:1.2rem; display:grid; gap:0.25rem;">
+      <li>En tamaños muy pequeños, el costo fijo de validar argumentos y lanzar la <em>ufunc</em> puede acercarse al del bucle Python.</li>
+      <li>Cada expresión compuesta como <code>a + b * c</code> suele reservar arreglos temporales en memoria; cuando los arreglos superan el tamaño de la caché o de la RAM, el ancho de banda de memoria domina el tiempo total.</li>
+      <li>El uso de <code>out=</code> o de algoritmos por bloques reduce asignaciones intermedias cuando se controla el ciclo de vida del buffer.</li>
+      <li>Los algoritmos con dependencia secuencial estricta entre pasos (donde el elemento <code>i</code> depende del resultado <code>i-1</code>) no siempre se expresan de forma directa con <em>ufuncs</em> elemento a elemento.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="math">
+  <h2><span class="h-mark">03</span>Desarrollo matemático</h2>
+  <p class="prose">
+    Sean dos vectores reales de igual dimensión <span class="math-inline">x, y &in; &#x211D;<sup>n</sup></span> y un escalar <span class="math-inline">&alpha; &in; &#x211D;</span>. A continuación se formalizan las cuatro primitivas utilizadas en la práctica y la relación de aceleración empleada en el experimento.
+  </p>
+
+  <div class="eq-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem;">
+      <div>
+
+$$
+\text{ReLU}(x)_i = \max(0, x_i), \qquad i \in \{0, 1, \dots, n-1\}
+$$
+
+      </div>
+      <span class="t-id">EQ-01</span>
+    </div>
+  </div>
+
+  <div class="eq-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem;">
+      <div>
+
+$$
+z = x + \alpha y \iff z_i = x_i + \alpha y_i, \qquad \forall i \in \{0, \dots, n-1\}
+$$
+
+      </div>
+      <span class="t-id">EQ-02</span>
+    </div>
+  </div>
+
+  <div class="eq-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem;">
+      <div>
+
+$$
+\langle x, y \rangle = x^\top y = \sum_{i=0}^{n-1} x_i y_i
+$$
+
+      </div>
+      <span class="t-id">EQ-03</span>
+    </div>
+  </div>
+
+  <div class="eq-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem;">
+      <div>
+
+$$
+\|x\|_2 = \sqrt{\sum_{i=0}^{n-1} x_i^2} = \sqrt{\langle x, x \rangle}
+$$
+
+      </div>
+      <span class="t-id">EQ-04</span>
+    </div>
+  </div>
+
+  <div class="proof-note">
+    <strong>Aritmética de direcciones con <em>strides</em> (1D y 2D):</strong> para un arreglo 1D con dirección base <span class="math-inline">a<sub>0</sub></span> y salto <span class="math-inline">s</span> (en bytes), el elemento <span class="math-inline">i</span> reside en <span class="math-inline">a<sub>0</sub> + i &middot; s</span>. En 2D, con strides <span class="math-inline">(s<sub>0</sub>, s<sub>1</sub>)</span>, el elemento <span class="math-inline">(i, j)</span> reside en:
+
+$$
+\text{dir}(i, j) = a_0 + i \cdot s_0 + j \cdot s_1
+$$
+
+  </div>
+
+  <div class="eq-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem;">
+      <div>
+
+$$
+S(n) = \frac{T_{\text{loop}}(n)}{T_{\text{vec}}(n)}
+$$
+
+      </div>
+      <span class="t-id">EQ-05</span>
+    </div>
+  </div>
+  <p class="prose">
+    La aceleración relativa <span class="math-inline">S(n)</span> solo es comparable cuando ambas implementaciones operan sobre la misma entrada, mismo tipo numérico (<code>float64</code>), tras calentamiento previo y utilizando la mediana de múltiples repeticiones.
+  </p>
+</section>
+
+<section id="ejemplos">
+  <h2><span class="h-mark">04</span>Ejemplos y recursos gráficos</h2>
+  <p class="prose">
+    Equivalencia directa entre la forma escalar explícita y la forma vectorizada en NumPy (ejemplos demostrativos, separados de los ejercicios del estudiante):
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Operación</th>
+          <th>Bucle Python</th>
+          <th>Expresión NumPy</th>
+          <th>Shape de salida</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>ReLU elemento a elemento</td>
+          <td><code>[v if v &gt; 0 else 0.0 for v in x]</code></td>
+          <td><code>np.maximum(x, 0.0)</code></td>
+          <td><code>(n,)</code></td>
+        </tr>
+        <tr>
+          <td>ReLU sin nueva asignación</td>
+          <td>—</td>
+          <td><code>np.maximum(x, 0.0, out=buf)</code></td>
+          <td><code>(n,)</code> (en <code>buf</code>)</td>
+        </tr>
+        <tr>
+          <td>Combinación lineal</td>
+          <td><code>[a + alpha * b for a, b in zip(x, y)]</code></td>
+          <td><code>x + alpha * y</code></td>
+          <td><code>(n,)</code></td>
+        </tr>
+        <tr>
+          <td>Producto escalar</td>
+          <td><code>sum(a * b for a, b in zip(x, y))</code></td>
+          <td><code>np.dot(x, y)</code></td>
+          <td>escalar <code>float</code></td>
+        </tr>
+        <tr>
+          <td>Norma euclídea (L2)</td>
+          <td><code>math.sqrt(sum(v * v for v in x))</code></td>
+          <td><code>np.linalg.norm(x)</code></td>
+          <td>escalar <code>float</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="prose">
+    Nota práctica sobre <code>B016</code> (§4.4): además de las transformaciones aritméticas, expresiones condicionales como <code>np.where(cond, a, b)</code> y reducciones como <code>arr.sum(axis=1)</code> permiten evitar bucles explícitos manteniendo un código conciso y verificable.
+  </p>
+</section>
+
+<section id="impl">
+  <h2><span class="h-mark">05</span>Implementación en Python</h2>
+  <p class="prose">
+    Los bloques siguientes se cargan directamente desde los archivos reales del repositorio (sin copias manuales divergentes). Puedes editarlos y ejecutarlos localmente dentro de la carpeta del tema.
+  </p>
+  <Tabs>
+    <TabItem label="practica/vectorizacion.py">
+      <Code code={vectorizacionCode} lang="python" title="practica/vectorizacion.py" />
+    </TabItem>
+    <TabItem label="tests/test_vectorizacion.py">
+      <Code code={testsCode} lang="python" title="tests/test_vectorizacion.py" />
+    </TabItem>
+    <TabItem label="practica/benchmark.py">
+      <Code code={benchmarkCode} lang="python" title="practica/benchmark.py" />
+    </TabItem>
+  </Tabs>
+</section>
+
+<section id="ejercicios">
+  <h2><span class="h-mark">06</span>Ejercicios</h2>
+  <Aside type="note" title="Actividades autónomas sin resolver">
+    Estos seis ejercicios están pensados para que implementes y verifiques tus propias soluciones en local. El archivo fuente completo vive en <code>ejercicios.md</code> junto al código práctico.
+  </Aside>
+  <ol style="color:var(--muted); font-size:0.91rem; line-height:1.62; padding-left:1.35rem; display:grid; gap:0.55rem; margin-top:0.75rem;">
+    <li><strong>Normalización min-max vectorizada:</strong> implementa <code>minmax_loop</code> y <code>minmax_vectorized</code> para vectores 1D, documentando el caso <code>max == min</code> y el vector vacío. Verifica equivalencia con <code>np.allclose</code>.</li>
+    <li><strong>Reutilización de memoria con <code>out=</code>:</strong> calcula <code>np.exp(x)</code> sobre un buffer preasignado <code>buf</code>, comprueba <code>result is buf</code> y mide su tiempo en <code>n = 200_000</code>.</li>
+    <li><strong>Similitud coseno:</strong> implementa versiones iterativa y vectorizada y prueba vectores idénticos, opuestos, ortogonales, tamaños distintos y vector nulo.</li>
+    <li><strong>Lógica condicional (<em>clipping</em>):</strong> reemplaza un bucle de recorte al intervalo <code>[a, b]</code> por <code>np.where</code> y por <code>np.clip</code>; verifica shapes y equivalencia.</li>
+    <li><strong>Inspección de <code>strides</code> y contigüidad:</strong> analiza <code>flags</code> y <code>strides</code> en una matriz C-contigua <code>A</code> de <code>(100, 1000)</code>, su transpuesta <code>A.T</code>, la vista <code>A[:, ::2]</code> y su copia <code>.copy(order='C')</code>.</li>
+    <li><strong>Réplica del benchmark:</strong> ejecuta <code>python3 practica/benchmark.py</code> en tu equipo (o añade <code>np.sin</code> / <code>float32</code>) y analiza en qué tamaño <code>n</code> se reduce la ventaja de NumPy y qué impacto tienen los arreglos temporales.</li>
+  </ol>
+</section>
+
+<section id="tests">
+  <h2><span class="h-mark">07</span>Pruebas automatizadas</h2>
+  <p class="prose">
+    Las pruebas en <code>tests/test_vectorizacion.py</code> se ejecutaron localmente con <code>/usr/bin/python3 -m pytest -v tests/test_vectorizacion.py</code> (Python <code>3.9.6</code>, NumPy <code>2.0.2</code>, pytest <code>8.4.2</code>), cubriendo equivalencia numérica (<code>np.allclose</code>), preservación de <code>float32</code>/<code>float64</code>, casos especiales IEEE-754 (<code>NaN</code>, <code>&plusmn;inf</code>, <code>-0.0</code>), validación de <code>shape</code>/<code>dtype</code> y del buffer <code>out=</code>, casos límite y banderas de contigüidad/<code>strides</code>. En el contrato actual, <code>relu_loop</code> y <code>relu_vectorized</code> preservan <code>NaN</code> y <code>+inf</code>, y mapean <code>-inf</code> y valores &le; 0 a <code>+0.0</code>.
+  </p>
+  <div class="callout accent">
+    <strong>Resultado real observado (tras contrato IEEE-754 y dtype):</strong> <code>10 passed, 1 warning in 0.05s</code> (0 fallos; el único <code>RuntimeWarning</code> corresponde al caso esperado <code>-inf + inf &rarr; NaN</code> en <code>add_scaled_vectorized</code>).
+  </div>
+</section>
+
+<section id="experimentos">
+  <h2><span class="h-mark">08</span>Experimentos y resultados</h2>
+  <p class="prose">
+    Mediciones históricas reales de la ejecución base del piloto generadas mediante <code>practica/benchmark.py</code> (archivo preservado: <code>resultados/benchmark-resultados.json</code>). Ningún valor ha sido estimado ni inventado. Al ejecutar <code>practica/benchmark.py</code> nuevamente se escribe por defecto en un directorio temporal (o en el que indiques con <code>--output-dir</code>) sin sobrescribir esta evidencia histórica. La réplica posterior tras incorporar la paridad de <code>NaN</code> en <code>relu_loop</code> se conserva por separado en <code>resultados/replica-w45/</code>.
+  </p>
+
+  <div class="panel" style="margin-bottom:1rem;">
+    <span class="badge b-info">Condiciones experimentales</span>
+    <ul style="margin:0.55rem 0 0; padding-left:1.25rem; font-size:0.86rem; color:var(--muted); display:grid; gap:0.2rem;">
+      <li><strong>Hardware:</strong> Apple M4 Pro · 24.0 GB RAM · Darwin 26.5.1 (<code>arm64</code>).</li>
+      <li><strong>Software:</strong> Python <code>3.9.6</code> · NumPy <code>2.0.2</code>.</li>
+      <li><strong>Método:</strong> <code>time.perf_counter()</code> · semilla <code>42</code> · <code>float64</code> · <code>3</code> ejecuciones de calentamiento + <code>11</code> repeticiones medidas (mediana en ms).</li>
+    </ul>
+  </div>
+
+  <figure style="margin:1rem 0 1.25rem; border:1px solid var(--border); border-radius:var(--r-lg); padding:0.9rem; background:var(--surface);">
+    <img src={benchmarkImg.src} alt="Gráfico log-log de tiempos medianos reales de bucle Python vs NumPy para ReLU y producto escalar" style="width:100%; height:auto; display:block;" />
+    <figcaption style="font-size:0.8rem; color:var(--muted); margin-top:0.55rem;">
+      Figura 2 (datos reales). Tiempo mediano (ms) frente al tamaño de entrada <code>n</code> en escala log-log. Generado directamente desde <code>resultados/benchmark-resultados.json</code>.
+    </figcaption>
+  </figure>
+
+  <h3>ReLU elemento a elemento (<code>relu_loop</code> vs <code>relu_vectorized</code>)</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>n</th>
+          <th>Bucle Python (ms)</th>
+          <th>NumPy (ms)</th>
+          <th>NumPy <code>out=</code> (ms)</th>
+          <th>Aceleración</th>
+          <th>Aceleración <code>out=</code></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>100</code></td><td>0.00179</td><td>0.00075</td><td>0.00075</td><td><strong>2.39×</strong></td><td>2.39×</td></tr>
+        <tr><td><code>1 000</code></td><td>0.01712</td><td>0.00108</td><td>0.00104</td><td><strong>15.85×</strong></td><td>16.46×</td></tr>
+        <tr><td><code>10 000</code></td><td>0.17821</td><td>0.00333</td><td>0.00363</td><td><strong>53.52×</strong></td><td>49.09×</td></tr>
+        <tr><td><code>100 000</code></td><td>1.66529</td><td>0.02775</td><td>0.02487</td><td><strong>60.01×</strong></td><td>66.96×</td></tr>
+        <tr><td><code>500 000</code></td><td>8.61208</td><td>0.13221</td><td>0.12904</td><td><strong>65.14×</strong></td><td>66.74×</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Producto escalar (<code>dot_loop</code> vs <code>np.dot</code>)</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>n</th>
+          <th>Bucle Python (ms)</th>
+          <th><code>np.dot</code> (ms)</th>
+          <th>Aceleración relativa</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>100</code></td><td>0.00242</td><td>0.00050</td><td><strong>4.84×</strong></td></tr>
+        <tr><td><code>1 000</code></td><td>0.02350</td><td>0.00087</td><td><strong>27.01×</strong></td></tr>
+        <tr><td><code>10 000</code></td><td>0.22617</td><td>0.00108</td><td><strong>209.42×</strong></td></tr>
+        <tr><td><code>100 000</code></td><td>2.27592</td><td>0.00313</td><td><strong>727.13×</strong></td></tr>
+        <tr><td><code>500 000</code></td><td>11.31108</td><td>0.01158</td><td><strong>976.78×</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Contigüidad C vs Fortran y consumo de memoria</h3>
+  <div class="grid-2" style="margin-top:0.65rem;">
+    <div class="panel">
+      <span class="badge b-info">Suma por filas · shape (200, 5000) float64</span>
+      <p style="margin:0.55rem 0 0; font-size:0.86rem; color:var(--muted);">
+        25 repeticiones tras 5 de calentamiento (<code>arr.sum(axis=1)</code>):<br />
+        • <strong>C-contiguo:</strong> <code>0.12200 ms</code> (min <code>0.10963</code> / max <code>0.12825</code>)<br />
+        • <strong>F-contiguo:</strong> <code>0.13929 ms</code> (min <code>0.12692</code> / max <code>0.14629</code>)<br />
+        • <strong>Razón F/C:</strong> <strong>1.14×</strong> (coherente con <code>B016</code>, Ap. A.9).
+      </p>
+    </div>
+    <div class="panel">
+      <span class="badge b-accent">Memoria aproximada · n = 100 000 float64</span>
+      <p style="margin:0.55rem 0 0; font-size:0.86rem; color:var(--muted);">
+        Medido con <code>sys.getsizeof()</code> sobre objetos únicos:<br />
+        • <strong><code>ndarray</code> total:</strong> <code>800 112 B</code> (~0.76 MiB)<br />
+        • <strong><code>list</code> + floats:</strong> <code>3 200 984 B</code> (~3.05 MiB)<br />
+        • <strong>Relación:</strong> la lista consume <strong>4.0×</strong> más memoria.
+      </p>
+    </div>
+  </div>
+
+  <div class="proof-note" style="margin-top:1rem;">
+    <strong>Interpretación y limitaciones:</strong> la diferencia entre ReLU (~65× en <code>n = 500 000</code>) y <code>np.dot</code> (~977× en <code>n = 500 000</code>) muestra que ReLU escribe un arreglo completo de ~4 MB en memoria (limitado por ancho de banda), mientras que <code>np.dot</code> reduce a un escalar aprovechando rutinas BLAS/SIMD. Estos resultados <strong>no son universales</strong>: dependen del hardware, versión de Python/NumPy, biblioteca BLAS vinculada, carga del sistema operativo y si los datos caben en caché L1/L2/L3.
+  </div>
+</section>

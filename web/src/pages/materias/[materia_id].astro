@@ -1,0 +1,332 @@
+---
+import type { GetStaticPaths } from 'astro';
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import EditorialFooter from '../../components/EditorialFooter.astro';
+import {
+  getAgrupadorById,
+  getAreaById,
+  getDisponibilidadContenido,
+  getLibroById,
+  getMaterias,
+  getModulosByMateria,
+  getRegistroById,
+  getTemaById,
+  getTemasByModulo,
+  type Materia,
+} from '../../lib/curriculum';
+
+export const getStaticPaths: GetStaticPaths = () =>
+  getMaterias().map((materia) => ({
+    params: { materia_id: materia.id },
+    props: { materia },
+  }));
+
+interface Props {
+  materia: Materia;
+}
+
+const { materia } = Astro.props;
+const allMaterias = getMaterias();
+const mIdx = allMaterias.findIndex((m) => m.id === materia.id);
+const prevMat = mIdx > 0 ? allMaterias[mIdx - 1] : null;
+const nextMat = mIdx < allMaterias.length - 1 ? allMaterias[mIdx + 1] : null;
+
+const area = getAreaById(materia.areaId)!;
+const modulos = getModulosByMateria(materia.id);
+const agrupadores = materia.agrupadoresIds.map((id) => getAgrupadorById(id)!);
+const allMatTemas = materia.temasIds.map((id) => getTemaById(id)!);
+const availableCount = allMatTemas.filter(
+  (t) => getDisponibilidadContenido(t.id).estado === 'disponible'
+).length;
+
+const stageSummary = [...new Set(modulos.map((m) => m.etapaId))].join(' · ');
+const anchorBooks = [
+  ...new Set(modulos.map((m) => m.libroAnclaId).filter((x): x is string => x !== null)),
+].map((id) => getLibroById(id));
+
+const shortCode = (id: string) => id.replace(`${materia.id}-`, '');
+
+const sidebar = [
+  ...modulos.map((mod) => ({
+    label: `${mod.id} (${mod.etapaId})`,
+    items: getTemasByModulo(mod.id).map((t) => ({
+      label: `${t.ordenTema}. ${t.tituloNormalizado}`,
+      link: t.url,
+    })),
+  })),
+  {
+    label: 'Navegación',
+    items: [
+      { label: `← ${area.id} · ${area.nombre}`, link: area.url },
+      { label: 'Itinerario completo', link: '/itinerario/' },
+    ],
+  },
+];
+
+const headings = [
+  ...modulos.map((mod) => ({
+    depth: 2,
+    slug: mod.id.toLowerCase(),
+    text: `${mod.id} (${mod.etapaId})`,
+  })),
+  ...(agrupadores.length > 0
+    ? [{ depth: 2, slug: 'agrupadores', text: `Agrupadores (${agrupadores.length})` }]
+    : []),
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: `${materia.id} — ${materia.nombre}`,
+    description: `${materia.temasIds.length} temas de estudio en ${modulos.length} módulo(s).`,
+  }}
+  sidebar={sidebar}
+  headings={headings}
+>
+  <div class="w33-doc not-content">
+    <nav class="breadcrumb" aria-label="Ruta de navegación">
+      <a href="/">Inicio</a>
+      <span>/</span>
+      <a href={area.url}>{area.id}</a>
+      <span>/</span>
+      <span>{materia.id}</span>
+    </nav>
+
+    <div class="kicker">
+      Materia · {modulos.length === 1 ? `Módulo ${modulos[0].id} (orden ${modulos[0].ordenModulo})` : `Dividida en ${modulos.length} módulos`}
+    </div>
+    <h1>{materia.id} — {materia.nombre}</h1>
+    <p class="lead">
+      {modulos[0]?.alcanceResumen}
+      {anchorBooks.length > 0 && anchorBooks[0] && (
+        <> Libro de referencia principal: <strong>{anchorBooks[0].titulo}</strong> ({anchorBooks[0].id}).</>
+      )}
+    </p>
+
+    <div class="kv-strip">
+      <div class="kv-cell">
+        <small>Etapa / Módulo(s)</small>
+        <div class="kv-val">{stageSummary}</div>
+        <span class="kv-sub">{materia.esDividida ? 'Materia dividida' : 'Módulo único'}</span>
+      </div>
+      <div class="kv-cell">
+        <small>Temas de estudio</small>
+        <div class="kv-big">{materia.temasIds.length}</div>
+        <span class="kv-sub">{agrupadores.length} agrupadores</span>
+      </div>
+      <div class="kv-cell">
+        <small>Contenido</small>
+        <div class="kv-val">{availableCount} disp. · {materia.temasIds.length - availableCount} pend.</div>
+      </div>
+      <div class="kv-cell">
+        <small>Progreso real</small>
+        <div class="kv-val">Sin iniciar</div>
+        <span class="kv-sub">0 / {materia.temasIds.length} completados</span>
+      </div>
+    </div>
+
+    <div class="legend-inline">
+      <span><span class="badge b-oblig">OBL</span> Prerrequisito obligatorio</span>
+      <span><span class="badge b-rec">REC</span> Prerrequisito recomendado</span>
+      <span><span class="badge b-info">AGR</span> Agrupador (no evaluable)</span>
+    </div>
+
+    {modulos.map((mod) => {
+      const modTemas = getTemasByModulo(mod.id);
+      const book = mod.libroAnclaId ? getLibroById(mod.libroAnclaId) : null;
+      return (
+        <section>
+          <h2 id={mod.id.toLowerCase()}>
+            <span class="h-mark">#</span>
+            {materia.esDividida
+              ? `${mod.id} (${mod.etapaId})`
+              : 'Temas en orden pedagógico'}
+          </h2>
+          {materia.esDividida && (
+            <p class="prose">
+              {mod.alcanceResumen}
+              {book && <> · Referencia principal: <strong>{book.titulo}</strong> ({book.id}).</>}
+            </p>
+          )}
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ord.</th>
+                  <th>ID</th>
+                  <th>Tema</th>
+                  <th>Rol / Prio.</th>
+                  <th>Prerrequisitos</th>
+                  <th>Cobertura</th>
+                  <th>Contenido</th>
+                </tr>
+              </thead>
+              <tbody>
+                {modTemas.map((t) => {
+                  const disp = getDisponibilidadContenido(t.id);
+                  const covLabel =
+                    t.cobertura.estadoConsolidado === 'completa'
+                      ? 'completa'
+                      : t.cobertura.estadoConsolidado === 'parcial'
+                        ? 'parcial'
+                        : 'sin cob.';
+                  return (
+                    <tr style={disp.estado === 'disponible' ? 'background:var(--accent-soft);' : undefined}>
+                      <td><code>{t.ordenTema}</code></td>
+                      <td>
+                        <code class={disp.estado === 'disponible' ? 'id' : 'muted-id'}>
+                          {t.id}
+                        </code>
+                      </td>
+                      <td>
+                        <a href={t.url}><strong>{t.tituloNormalizado}</strong></a>
+                      </td>
+                      <td>{t.rolTema} · {t.prioridadPedagogica}</td>
+                      <td>
+                        {t.prerreqObligatoriosIds.length === 0 && t.prerreqRecomendadosIds.length === 0 ? (
+                          '—'
+                        ) : (
+                          <div class="prereq-wrap">
+                            {t.prerreqObligatoriosIds.map((pid) => (
+                              <a class="badge b-oblig" href={`/temas/${pid}/`}>
+                                OBL {shortCode(pid)}
+                              </a>
+                            ))}
+                            {t.prerreqRecomendadosIds.map((pid) => (
+                              <a class="badge b-rec" href={`/temas/${pid}/`}>
+                                REC {shortCode(pid)}
+                              </a>
+                            ))}
+                          </div>
+                        )}
+                      </td>
+                      <td>
+                        {covLabel}
+                        {t.referencias.length > 0 && ` (${t.referencias.length})`}
+                      </td>
+                      <td>
+                        <span class={`badge ${disp.estado === 'disponible' ? 'b-accent' : ''}`}>
+                          {disp.estado}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      );
+    })}
+
+    {agrupadores.length > 0 && (
+      <section>
+        <h2 id="agrupadores"><span class="h-mark">#</span>Agrupadores y jerarquía</h2>
+        <p class="prose">
+          Los agrupadores estructuran subtemas vinculados y no generan fichas individuales.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ord.</th>
+                <th>ID</th>
+                <th>Registro</th>
+                <th>Tipo</th>
+                <th>Evaluable</th>
+              </tr>
+            </thead>
+            <tbody>
+              {agrupadores.map((agr) => {
+                const children = agr.hijosIds
+                  .map((id) => getRegistroById(id))
+                  .filter((r) => r !== undefined);
+                return (
+                  <>
+                    <tr class="group-row">
+                      <td>—</td>
+                      <td><code class="muted-id">{agr.id}</code></td>
+                      <td>{agr.tituloNormalizado}</td>
+                      <td><span class="badge b-info">agrupador</span></td>
+                      <td>No</td>
+                    </tr>
+                    {children.map((ch) => (
+                      <tr>
+                        <td>↳</td>
+                        <td><code class="muted-id">{ch.id}</code></td>
+                        <td>
+                          {ch.tipo === 'tema' ? (
+                            <a href={ch.url}>{ch.tituloNormalizado}</a>
+                          ) : (
+                            ch.tituloNormalizado
+                          )}
+                        </td>
+                        <td>{ch.tipo}</td>
+                        <td>{ch.tipo === 'tema' ? 'Sí' : 'No'}</td>
+                      </tr>
+                    ))}
+                  </>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    )}
+
+    <nav class="pager" aria-label="Navegación entre materias">
+      {prevMat ? (
+        <a href={prevMat.url}>
+          <small>← Materia anterior</small>
+          <strong>{prevMat.id} — {prevMat.nombre}</strong>
+        </a>
+      ) : (
+        <a href={area.url}>
+          <small>← Área académica</small>
+          <strong>{area.id} — {area.nombre}</strong>
+        </a>
+      )}
+      {nextMat ? (
+        <a class="next" href={nextMat.url}>
+          <small>Materia siguiente →</small>
+          <strong>{nextMat.id} — {nextMat.nombre}</strong>
+        </a>
+      ) : (
+        <a class="next" href="/itinerario/">
+          <small>Continuar →</small>
+          <strong>Itinerario pedagógico</strong>
+        </a>
+      )}
+    </nav>
+
+    <EditorialFooter
+      left={`AI Learning · ${materia.id}`}
+      rightHref={area.url}
+      rightLabel={`Volver a ${area.id} — ${area.nombre} →`}
+    />
+  </div>
+</StarlightPage>
+
+<style>
+  .legend-inline {
+    display: flex;
+    gap: 0.9rem;
+    flex-wrap: wrap;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin: -0.5rem 0 0.75rem;
+  }
+  .legend-inline span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .prereq-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+  .prereq-wrap a {
+    text-decoration: none !important;
+  }
+</style>

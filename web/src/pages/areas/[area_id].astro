@@ -1,0 +1,285 @@
+---
+import type { GetStaticPaths } from 'astro';
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import EditorialFooter from '../../components/EditorialFooter.astro';
+import {
+  getAgrupadorById,
+  getAreas,
+  getDisponibilidadContenido,
+  getMateriasByArea,
+  getModulosByMateria,
+  getRegistroById,
+  getTemaById,
+  type Area,
+} from '../../lib/curriculum';
+
+export const getStaticPaths: GetStaticPaths = () =>
+  getAreas().map((area) => ({
+    params: { area_id: area.id },
+    props: { area },
+  }));
+
+interface Props {
+  area: Area;
+}
+
+const { area } = Astro.props;
+const allAreas = getAreas();
+const areaIdx = allAreas.findIndex((a) => a.id === area.id);
+const prevArea = areaIdx > 0 ? allAreas[areaIdx - 1] : null;
+const nextArea = areaIdx < allAreas.length - 1 ? allAreas[areaIdx + 1] : null;
+
+const materias = getMateriasByArea(area.id);
+const allAreaTemas = materias.flatMap((m) => m.temasIds.map((id) => getTemaById(id)!));
+
+const activeCount = allAreaTemas.filter((t) => t.enRutaPrincipal).length;
+const onDemandCount = allAreaTemas.filter((t) => t.etapaId === 'ON_DEMAND').length;
+const deferredCount = allAreaTemas.filter((t) => t.etapaId === 'DEFERRED').length;
+const availableCount = allAreaTemas.filter(
+  (t) => getDisponibilidadContenido(t.id).estado === 'disponible'
+).length;
+
+const covComp = allAreaTemas.filter((t) => t.cobertura.estadoConsolidado === 'completa').length;
+const covParc = allAreaTemas.filter((t) => t.cobertura.estadoConsolidado === 'parcial').length;
+const covNone = allAreaTemas.filter((t) => t.cobertura.estadoConsolidado === 'sin_cobertura').length;
+const totalRefs = allAreaTemas.reduce((sum, t) => sum + t.referencias.length, 0);
+
+const pct = (n: number) => (allAreaTemas.length > 0 ? ((n / allAreaTemas.length) * 100).toFixed(1) : '0');
+
+const areaAgrupadores = materias.flatMap((m) =>
+  m.agrupadoresIds.map((id) => ({ materia: m, agrupador: getAgrupadorById(id)! }))
+);
+
+const sidebar = [
+  {
+    label: 'Áreas académicas',
+    items: allAreas.map((a) => ({
+      label: `${a.id} · ${a.nombre}`,
+      link: a.url,
+    })),
+  },
+  {
+    label: `En esta área (${materias.length})`,
+    items: materias.map((m) => ({
+      label: `${m.id.replace(`${area.id}-`, '')} · ${m.nombre}`,
+      link: m.url,
+    })),
+  },
+];
+
+const headings = [
+  { depth: 2, slug: 'materias', text: `Materias (${materias.length})` },
+  ...(areaAgrupadores.length > 0
+    ? [{ depth: 2, slug: 'agrupadores', text: `Agrupadores (${areaAgrupadores.length})` }]
+    : []),
+  { depth: 2, slug: 'cobertura', text: 'Cobertura bibliográfica' },
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: `${area.id} — ${area.nombre}`,
+    description: `${materias.length} materias y ${area.temasCount} temas de estudio en ${area.nombre}.`,
+  }}
+  sidebar={sidebar}
+  headings={headings}
+>
+  <div class="w33-doc not-content">
+    <nav class="breadcrumb" aria-label="Ruta de navegación">
+      <a href="/">Inicio</a>
+      <span>/</span>
+      <a href="/areas/">Áreas</a>
+      <span>/</span>
+      <span>{area.id}</span>
+    </nav>
+
+    <div class="kicker">Área académica · {area.id}</div>
+    <h1>{area.id} — {area.nombre}</h1>
+    <p class="lead">
+      Organiza {materias.length} materias oficiales y {area.temasCount} temas de estudio dentro del programa académico.
+      {area.agrupadoresCount > 0 && ` Incluye ${area.agrupadoresCount} nodo(s) agrupador(es) no evaluables.`}
+    </p>
+
+    <div class="kv-strip">
+      <div class="kv-cell">
+        <small>Materias</small>
+        <div class="kv-big">{materias.length}</div>
+      </div>
+      <div class="kv-cell">
+        <small>Temas de estudio</small>
+        <div class="kv-big">{area.temasCount}</div>
+        {area.agrupadoresCount > 0 && (
+          <span class="kv-sub">+ {area.agrupadoresCount} agrupadores</span>
+        )}
+      </div>
+      <div class="kv-cell">
+        <small>Ruta principal / OD</small>
+        <div class="kv-big">{activeCount} / {onDemandCount}</div>
+        <span class="kv-sub">{deferredCount} diferidos</span>
+      </div>
+      <div class="kv-cell">
+        <small>Contenido / Progreso</small>
+        <div class="kv-val">{availableCount} / {area.temasCount}</div>
+        <span class="kv-sub">Sin iniciar</span>
+      </div>
+    </div>
+
+    <h2 id="materias"><span class="h-mark">#</span>Materias oficiales de {area.id}</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Materia</th>
+            <th>Módulo(s)</th>
+            <th>Temas</th>
+            <th>Etapa</th>
+            <th>Cobertura</th>
+            <th>Contenido</th>
+          </tr>
+        </thead>
+        <tbody>
+          {materias.map((mat) => {
+            const mods = getModulosByMateria(mat.id);
+            const mTemas = mat.temasIds.map((id) => getTemaById(id)!);
+            const mComp = mTemas.filter((t) => t.cobertura.estadoConsolidado === 'completa').length;
+            const mParc = mTemas.filter((t) => t.cobertura.estadoConsolidado === 'parcial').length;
+            const mNone = mTemas.filter((t) => t.cobertura.estadoConsolidado === 'sin_cobertura').length;
+            const mAvail = mTemas.filter((t) => getDisponibilidadContenido(t.id).estado === 'disponible').length;
+
+            const stageCounts = new Map<string, number>();
+            for (const t of mTemas) {
+              stageCounts.set(t.etapaId, (stageCounts.get(t.etapaId) ?? 0) + 1);
+            }
+            const covParts: string[] = [];
+            if (mComp) covParts.push(`${mComp} comp.`);
+            if (mParc) covParts.push(`${mParc} parc.`);
+            if (mNone) covParts.push(`${mNone} s/cob.`);
+
+            return (
+              <tr>
+                <td><code class="id">{mat.id}</code></td>
+                <td>
+                  <a href={mat.url}><strong>{mat.nombre}</strong></a>
+                  {mat.agrupadoresIds.length > 0 && (
+                    <> <span class="badge b-info">{mat.agrupadoresIds.length} agrup.</span></>
+                  )}
+                  {mat.esDividida && (
+                    <> <span class="badge b-info">dividida</span></>
+                  )}
+                </td>
+                <td>
+                  {mods.map((mod) => (
+                    <>
+                      <code class="muted-id">{mod.id}</code>{' '}
+                    </>
+                  ))}
+                </td>
+                <td>{mat.temasIds.length}</td>
+                <td>
+                  {[...stageCounts.entries()].map(([stage, count]) => {
+                    const cls =
+                      stage === 'ON_DEMAND'
+                        ? 'b-rec'
+                        : stage === 'DEFERRED'
+                          ? 'b-def'
+                          : 'b-accent';
+                    const label = stage === 'ON_DEMAND' ? 'OD' : stage === 'DEFERRED' ? 'DIF' : stage;
+                    return (
+                      <>
+                        <span class={`badge ${cls}`}>
+                          {stageCounts.size > 1 ? `${label} (${count})` : label}
+                        </span>{' '}
+                      </>
+                    );
+                  })}
+                </td>
+                <td>{covParts.join(' · ') || '—'}</td>
+                <td>
+                  <span class={`badge ${mAvail > 0 ? 'b-accent' : ''}`}>
+                    {mAvail > 0 ? `${mAvail} disp.` : 'pendiente'}
+                  </span>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+
+    {areaAgrupadores.length > 0 && (
+      <section>
+        <h2 id="agrupadores"><span class="h-mark">#</span>Agrupadores en esta área</h2>
+        <div class="callout">
+          Los agrupadores organizan subtemas relacionados sin generar fichas independientes.
+          <ul style="margin:0.5rem 0 0; padding-left:1.2rem;">
+            {areaAgrupadores.slice(0, 6).map(({ materia, agrupador }) => {
+              const children = agrupador.hijosIds
+                .map((id) => getRegistroById(id))
+                .filter((r) => r !== undefined);
+              return (
+                <li>
+                  En <a href={materia.url}><code>{materia.id}</code></a>,{' '}
+                  <code class="muted-id">{agrupador.id}</code> (<em>{agrupador.tituloNormalizado}</em>)
+                  {children.length > 0
+                    ? ` agrupa ${children.map((c) => c.id).join(', ')}.`
+                    : ' actúa como nodo de agrupación.'}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </section>
+    )}
+
+    <section>
+      <h2 id="cobertura"><span class="h-mark">#</span>Cobertura bibliográfica del área</h2>
+      <div class="panel">
+        <div style="font-size:0.86rem; color:var(--muted); margin-bottom:0.55rem;">
+          Resumen consolidado sobre los {allAreaTemas.length} temas de estudio de <code>{area.id}</code> ({totalRefs} referencias verificadas):
+        </div>
+        <div style="display:flex; gap:1rem; flex-wrap:wrap; font-family:var(--font-mono); font-size:0.78rem; color:var(--text);">
+          <span><span class="dot d-accent"></span> Completa: <strong>{covComp}</strong></span>
+          <span><span class="dot d-rec"></span> Parcial: <strong>{covParc}</strong></span>
+          <span><span class="dot d-muted"></span> Sin cobertura: <strong>{covNone}</strong></span>
+        </div>
+        <div class="dist-bar">
+          <span class="seg-act" style={`width:${pct(covComp)}%`}></span>
+          <span class="seg-ond" style={`width:${pct(covParc)}%`}></span>
+          <span class="seg-def" style={`width:${pct(covNone)}%`}></span>
+        </div>
+      </div>
+    </section>
+
+    <nav class="pager" aria-label="Navegación entre áreas">
+      {prevArea ? (
+        <a href={prevArea.url}>
+          <small>← Área anterior</small>
+          <strong>{prevArea.id} — {prevArea.nombre}</strong>
+        </a>
+      ) : (
+        <a href="/">
+          <small>← Inicio</small>
+          <strong>AI Learning — Portada</strong>
+        </a>
+      )}
+      {nextArea ? (
+        <a class="next" href={nextArea.url}>
+          <small>Área siguiente →</small>
+          <strong>{nextArea.id} — {nextArea.nombre}</strong>
+        </a>
+      ) : (
+        <a class="next" href="/itinerario/">
+          <small>Continuar →</small>
+          <strong>Itinerario pedagógico</strong>
+        </a>
+      )}
+    </nav>
+
+    <EditorialFooter
+      left={`AI Learning · Área ${area.id}`}
+      rightHref="/areas/"
+      rightLabel="Ver todas las áreas →"
+    />
+  </div>
+</StarlightPage>

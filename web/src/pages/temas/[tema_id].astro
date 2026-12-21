@@ -1,0 +1,477 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render } from 'astro:content';
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { Aside, Code, Tabs, TabItem } from '@astrojs/starlight/components';
+import EditorialFooter from '../../components/EditorialFooter.astro';
+import {
+  getAreaById,
+  getCurriculumMetrics,
+  getDesbloqueos,
+  getDisponibilidadContenido,
+  getMateriaById,
+  getModuloById,
+  getPrerrequisitos,
+  getProgresoAprendizaje,
+  getRegistroById,
+  getRelacionados,
+  getTemas,
+  getTemasByModulo,
+  type Tema,
+} from '../../lib/curriculum';
+
+export const getStaticPaths: GetStaticPaths = () =>
+  getTemas().map((tema) => ({
+    params: { tema_id: tema.id },
+    props: { tema },
+  }));
+
+interface Props {
+  tema: Tema;
+}
+
+const { tema } = Astro.props;
+const metrics = getCurriculumMetrics();
+const area = getAreaById(tema.areaId)!;
+const materia = getMateriaById(tema.materiaId)!;
+const modulo = getModuloById(tema.moduloId)!;
+const modTemas = getTemasByModulo(modulo.id);
+
+const padre = tema.padreId ? getRegistroById(tema.padreId) : null;
+const hijos = tema.hijosIds.map((id) => getRegistroById(id)).filter((r) => r !== undefined);
+const prereqs = getPrerrequisitos(tema.id);
+const desbloqueos = getDesbloqueos(tema.id);
+const relacionados = getRelacionados(tema.id);
+const disponibilidad = getDisponibilidadContenido(tema.id);
+const progreso = getProgresoAprendizaje(tema.id);
+
+// Pedagogical prev/next within module
+const modIdx = modTemas.findIndex((t) => t.id === tema.id);
+const prevTema = modIdx > 0 ? modTemas[modIdx - 1] : null;
+const nextTema = modIdx < modTemas.length - 1 ? modTemas[modIdx + 1] : null;
+
+// Load external Markdown/MDX only when real educational content exists
+let RenderedContent: Awaited<ReturnType<typeof render>>['Content'] | null = null;
+if (disponibilidad.estado === 'disponible') {
+  const entries = await getCollection('temas');
+  const match = entries.find((e) => e.data.tema_id === tema.id);
+  if (match) {
+    RenderedContent = (await render(match)).Content;
+  }
+}
+
+const sectionList = [
+  { slug: 'intro', num: '01', label: 'Introducción' },
+  { slug: 'teoria', num: '02', label: 'Teoría' },
+  { slug: 'math', num: '03', label: 'Matemática' },
+  { slug: 'ejemplos', num: '04', label: 'Ejemplos' },
+  { slug: 'impl', num: '05', label: 'Python' },
+  { slug: 'ejercicios', num: '06', label: 'Ejercicios' },
+  { slug: 'tests', num: '07', label: 'Tests' },
+  { slug: 'experimentos', num: '08', label: 'Experimentos' },
+  { slug: 'prerreq', num: '09', label: 'Prerrequisitos' },
+  { slug: 'refs', num: '10', label: 'Referencias' },
+];
+
+const sidebar = [
+  {
+    label: `${modulo.id} (${modulo.etapaId})`,
+    items: modTemas.map((t) => ({
+      label: `${t.ordenTema}. ${t.tituloNormalizado}`,
+      link: t.url,
+    })),
+  },
+  {
+    label: 'Secciones del tema',
+    items: sectionList.map((s) => ({
+      label: `${s.num} ${s.label}`,
+      link: `${tema.url}#${s.slug}`,
+    })),
+  },
+];
+
+const headings = sectionList.map((s) => ({
+  depth: 2,
+  slug: s.slug,
+  text: `${s.num} ${s.label}`,
+}));
+
+const etapaLabel =
+  tema.etapaId === 'ON_DEMAND'
+    ? 'Bajo demanda'
+    : tema.etapaId === 'DEFERRED'
+      ? 'Diferido'
+      : `${tema.etapaId} · Activo`;
+
+const estadoContenidoLabel =
+  disponibilidad.estado === 'disponible' ? 'Disponible' : 'Pendiente';
+const progresoLabel =
+  progreso.estado === 'no_registrado' ? 'Sin iniciar (0 eval.)' : progreso.estado;
+const covLabel =
+  tema.cobertura.estadoConsolidado === 'completa'
+    ? 'Completa'
+    : tema.cobertura.estadoConsolidado === 'parcial'
+      ? 'Parcial'
+      : 'Sin cobertura';
+
+const displayTitle =
+  tema.tituloNormalizado.charAt(0).toUpperCase() + tema.tituloNormalizado.slice(1);
+---
+
+<StarlightPage
+  frontmatter={{
+    title: `${tema.id} — ${displayTitle}`,
+    description: `${area.nombre} · ${materia.nombre} · ${etapaLabel}`,
+  }}
+  sidebar={sidebar}
+  headings={headings}
+>
+  <div class="w33-doc not-content">
+    <nav class="breadcrumb" aria-label="Ruta de navegación">
+      <a href="/">Inicio</a>
+      <span>/</span>
+      <a href={area.url}>{area.id}</a>
+      <span>/</span>
+      <a href={materia.url}>{materia.id}</a>
+      <span>/</span>
+      <span>{tema.id}</span>
+    </nav>
+
+    <div class="kicker">
+      Tema individual · {tema.ordenGlobal !== null
+        ? `Orden global ${tema.ordenGlobal} / ${metrics.temasRutaPrincipal}`
+        : `${etapaLabel} · orden en módulo ${tema.ordenTema}`}
+    </div>
+    <h1>{displayTitle}</h1>
+
+    {disponibilidad.estado === 'pendiente' && (
+      <div class="callout warn">
+        <strong>Contenido educativo pendiente:</strong> esta ficha muestra únicamente los metadatos oficiales, dependencias y referencias verificadas. El desarrollo teórico, matemático, práctico y experimental se incorporará progresivamente durante el estudio.
+      </div>
+    )}
+
+    <div class="kv-strip">
+      <div class="kv-cell">
+        <small>Contenido</small>
+        <div class="kv-val" style={disponibilidad.estado === 'disponible' ? 'color:var(--accent);' : ''}>
+          {estadoContenidoLabel}
+        </div>
+        <span class="kv-sub">Cobertura: {covLabel}</span>
+      </div>
+      <div class="kv-cell">
+        <small>Progreso real</small>
+        <div class="kv-val">{progresoLabel}</div>
+        <span class="kv-sub">Independiente del contenido</span>
+      </div>
+      <div class="kv-cell">
+        <small>Ruta / Prioridad</small>
+        <div class="kv-val">{etapaLabel}</div>
+        <span class="kv-sub">Prioridad {tema.prioridadPedagogica}</span>
+      </div>
+      <div class="kv-cell">
+        <small>Rol / Referencia</small>
+        <div class="kv-val">{tema.rolTema}</div>
+        <span class="kv-sub">
+          {tema.universidades.length > 0
+            ? `${tema.universidades.length} ref. universitarias`
+            : 'Programa propio'}
+        </span>
+      </div>
+    </div>
+
+    {(padre || hijos.length > 0) && (
+      <div class="callout" style="margin-top:-0.5rem;">
+        {padre && (
+          <div>
+            <strong>Nodo padre:</strong>{' '}
+            {padre.tipo === 'tema' ? (
+              <a href={padre.url}><code class="muted-id">{padre.id}</code> {padre.tituloNormalizado}</a>
+            ) : (
+              <><code class="muted-id">{padre.id}</code> {padre.tituloNormalizado} (agrupador)</>
+            )}
+          </div>
+        )}
+        {hijos.length > 0 && (
+          <div>
+            <strong>Subtemas:</strong>{' '}
+            {hijos.map((h, i) => (
+              <>
+                {i > 0 && ' · '}
+                {h.tipo === 'tema' ? (
+                  <a href={h.url}>{h.tituloNormalizado} <span class="t-id">{h.id}</span></a>
+                ) : (
+                  <>{h.tituloNormalizado} <span class="t-id">{h.id}</span></>
+                )}
+              </>
+            ))}
+          </div>
+        )}
+      </div>
+    )}
+
+    {RenderedContent ? (
+      <div class="sl-markdown-content topic-mdx">
+        <RenderedContent components={{ Aside, Code, Tabs, TabItem }} />
+      </div>
+    ) : (
+      <>
+        <section id="intro">
+          <h2><span class="h-mark">01</span>Introducción y objetivos</h2>
+          <div class="empty-slot">
+            <strong>Pendiente de redacción</strong>
+            Espacio destinado a situar el problema que aborda <em>{displayTitle}</em>, sus criterios de dominio y su vínculo con el módulo {modulo.id}.
+          </div>
+        </section>
+
+        <section id="teoria">
+          <h2><span class="h-mark">02</span>Teoría</h2>
+          <div class="empty-slot">
+            <strong>Pendiente de redacción</strong>
+            Aquí se presentarán los fundamentos conceptuales, supuestos y diagramas explicativos del tema.
+          </div>
+        </section>
+
+        <section id="math">
+          <h2><span class="h-mark">03</span>Fundamentos matemáticos</h2>
+          <div class="empty-slot">
+            <strong>Pendiente de redacción</strong>
+            Espacio reservado para definiciones formales, ecuaciones principales y derivaciones paso a paso.
+          </div>
+        </section>
+
+        <section id="ejemplos">
+          <h2><span class="h-mark">04</span>Ejemplos</h2>
+          <div class="empty-slot">
+            <strong>Pendiente de redacción</strong>
+            Aquí se incluirán ejemplos resueltos y comparaciones concretas para afianzar la comprensión.
+          </div>
+        </section>
+
+        <section id="impl">
+          <h2><span class="h-mark">05</span>Implementación Python</h2>
+          <div class="empty-slot">
+            <strong>Pendiente de implementación</strong>
+            En este espacio se mostrará el código fuente original vinculado directamente, sin duplicar archivos.
+          </div>
+        </section>
+
+        <section id="ejercicios">
+          <h2><span class="h-mark">06</span>Ejercicios</h2>
+          <div class="empty-slot">
+            <strong>Pendiente de elaboración</strong>
+            Ejercicios sin resolver orientados al aprendizaje activo, separados de las soluciones verificadas.
+          </div>
+        </section>
+
+        <section id="tests">
+          <h2><span class="h-mark">07</span>Tests</h2>
+          <div class="empty-slot">
+            <strong>Pendiente de ejecución</strong>
+            Cobertura y casos límite verificados localmente mediante pruebas automatizadas.
+          </div>
+        </section>
+
+        <section id="experimentos">
+          <h2><span class="h-mark">08</span>Experimentos y resultados</h2>
+          <div class="empty-slot">
+            <strong>Pendiente de experimentación</strong>
+            Espacio reservado para mediciones reales, comparaciones reproducibles y análisis de resultados (incluidos hallazgos negativos).
+          </div>
+        </section>
+      </>
+    )}
+
+    <section id="prerreq">
+      <h2><span class="h-mark">09</span>Prerrequisitos y desbloqueos</h2>
+      <div class="grid-3">
+        <div class="panel">
+          <span class="badge b-oblig">Obligatorios ({prereqs.obligatorios.length})</span>
+          {prereqs.obligatorios.length > 0 ? (
+            <ul class="rel-list">
+              {prereqs.obligatorios.map((p) => (
+                <li>
+                  <a href={p.url}>
+                    <strong>{p.tituloNormalizado}</strong>
+                    <span class="t-id">{p.id}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="rel-empty">Sin prerrequisitos obligatorios.</p>
+          )}
+        </div>
+
+        <div class="panel">
+          <span class="badge b-rec">Recomendados ({prereqs.recomendados.length})</span>
+          {prereqs.recomendados.length > 0 ? (
+            <ul class="rel-list">
+              {prereqs.recomendados.map((p) => (
+                <li>
+                  <a href={p.url}>
+                    <strong>{p.tituloNormalizado}</strong>
+                    <span class="t-id">{p.id}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="rel-empty">Sin prerrequisitos recomendados.</p>
+          )}
+        </div>
+
+        <div class="panel">
+          <span class="badge b-accent">Desbloquea ({desbloqueos.obligatorios.length + desbloqueos.recomendados.length})</span>
+          {desbloqueos.obligatorios.length + desbloqueos.recomendados.length > 0 ? (
+            <ul class="rel-list">
+              {desbloqueos.obligatorios.map((d) => (
+                <li>
+                  <a href={d.url}>
+                    <strong>{d.tituloNormalizado}</strong>
+                    <span class="t-id">{d.id} · obl.</span>
+                  </a>
+                </li>
+              ))}
+              {desbloqueos.recomendados.map((d) => (
+                <li>
+                  <a href={d.url}>
+                    <strong>{d.tituloNormalizado}</strong>
+                    <span class="t-id">{d.id} · rec.</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="rel-empty">No desbloquea temas posteriores registrados.</p>
+          )}
+        </div>
+      </div>
+
+      {relacionados.length > 0 && (
+        <div class="panel" style="margin-top:0.85rem;">
+          <span class="badge b-info">Temas relacionados ({relacionados.length})</span>
+          <div style="display:flex; flex-wrap:wrap; gap:0.45rem; margin-top:0.65rem;">
+            {relacionados.map((r) => (
+              <a class="btn" href={r.url}>
+                <span>{r.tituloNormalizado}</span>
+                <span class="t-id">{r.id}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
+
+    <section id="refs">
+      <h2><span class="h-mark">10</span>Referencias bibliográficas verificadas</h2>
+      {tema.referencias.length > 0 ? (
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Libro</th>
+                <th>Capítulo / Sección</th>
+                <th>Páginas</th>
+                <th>Tipo</th>
+              </tr>
+            </thead>
+            <tbody>
+              {tema.referencias.map((ref) => (
+                <tr>
+                  <td>
+                    <code class="id">{ref.libroId}</code> {ref.libroTitulo}
+                  </td>
+                  <td>
+                    Cap. {ref.capituloNumero || '—'} · {ref.capituloTitulo}
+                    {ref.seccionTitulo && <> — {ref.seccionTitulo}</>}
+                  </td>
+                  <td style="white-space:nowrap;">
+                    {ref.paginaFisicaInicio !== null
+                      ? `pp. ${ref.paginaFisicaInicio}${
+                          ref.paginaFisicaFin !== null && ref.paginaFisicaFin !== ref.paginaFisicaInicio
+                            ? `–${ref.paginaFisicaFin}`
+                            : ''
+                        }`
+                      : '—'}
+                  </td>
+                  <td>
+                    <span class={`badge ${ref.tipoLectura === 'principal' ? 'b-accent' : ''}`}>
+                      {ref.tipoLectura}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div class="empty-slot">
+          <strong>Sin referencias bibliográficas registradas</strong>
+          Este tema aún no cuenta con correspondencias verificadas en la biblioteca actual.
+        </div>
+      )}
+    </section>
+
+    <nav class="pager" aria-label="Navegación entre temas">
+      {prevTema ? (
+        <a href={prevTema.url}>
+          <small>← Tema anterior ({modulo.id} · ord. {prevTema.ordenTema})</small>
+          <strong><code>{prevTema.id}</code> — {prevTema.tituloNormalizado}</strong>
+          <span class="kv-sub">{getDisponibilidadContenido(prevTema.id).estado}</span>
+        </a>
+      ) : (
+        <a href={materia.url}>
+          <small>← Volver a la materia</small>
+          <strong>{materia.id} — {materia.nombre}</strong>
+        </a>
+      )}
+      {nextTema ? (
+        <a class="next" href={nextTema.url}>
+          <small>Tema siguiente ({modulo.id} · ord. {nextTema.ordenTema}) →</small>
+          <strong><code>{nextTema.id}</code> — {nextTema.tituloNormalizado}</strong>
+          <span class="kv-sub">{getDisponibilidadContenido(nextTema.id).estado}</span>
+        </a>
+      ) : (
+        <a class="next" href={materia.url}>
+          <small>Fin del módulo →</small>
+          <strong>{materia.id} — {materia.nombre}</strong>
+        </a>
+      )}
+    </nav>
+
+    <EditorialFooter
+      left={`AI Learning · ${tema.id}`}
+      rightHref={materia.url}
+      rightLabel={`Volver a ${materia.id} →`}
+    />
+  </div>
+</StarlightPage>
+
+<style>
+  .rel-list {
+    list-style: none;
+    margin: 0.65rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.45rem;
+    font-size: 0.83rem;
+  }
+  .rel-list a {
+    display: flex;
+    flex-direction: column;
+    color: var(--text) !important;
+    text-decoration: none !important;
+    padding: 0.35rem 0.5rem;
+    border-radius: var(--r-sm);
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+  .rel-list a:hover {
+    border-color: var(--accent-border);
+  }
+  .rel-empty {
+    margin: 0.65rem 0 0;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+</style>

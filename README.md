@@ -45,10 +45,21 @@ ai-learning/
 │       └── s2..s6_decisiones_y_metricas.md
 ├── temas/
 │   └── A01-matematicas/ ... A08-ia-aplicada/
+│       └── A02-ciencias-computacion/A02-M09-programacion-computacion-cientifica/A02-M09-T05-vectorizacion/
 ├── proyectos/
 │   ├── machine-learning/
 │   └── deeplearning/
 ├── web/
+│   ├── astro.config.mjs
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── src/
+│   │   ├── components/
+│   │   ├── lib/curriculum.ts
+│   │   ├── pages/
+│   │   └── styles/custom.css
+│   └── tests/curriculum.test.ts
+├── requirements-temas.txt
 ├── AGENTS.md
 ├── README.md
 └── .gitignore
@@ -63,7 +74,56 @@ The S1–S6 sequencing organizes the **577 assessable topics** into a spiral iti
 - **434 active-path topics** across stages `E0–E5` (modules `1–39`, `orden_global 1..434`).
 - **72 `ON_DEMAND` topics** activated as needed by projects or tracks.
 - **71 `DEFERRED` topics** preserved for later expansion.
-- **700 obligatory dependencies** (**0 cycles**), **372 recommended dependencies**, and **105 hierarchical relations** (`padre_id`).
+- **700 obligatory dependencies** (**0 cycles**), **372 recommended dependencies**, **105 hierarchical relations** (`padre_id`), and **22 validated topic relations**.
+
+## Web Platform Architecture
+
+AI Learning includes a static hybrid web platform under `web/` built with **Astro**, **Starlight**, **TypeScript**, **MDX**, **KaTeX**, and **Pagefind**:
+
+- **Single source of truth:** `web/src/lib/curriculum.ts` reads the five official CSV artifacts in `programa/` directly at build time. No database or duplicated curriculum JSON is maintained.
+- **Six implemented views:** Home (`/`), Academic Areas (`/areas/`, `/areas/[area_id]/`), Subjects (`/materias/[materia_id]/`), Individual Topics (`/temas/[tema_id]/` — 577 canonical URLs, excluding the 31 grouping nodes), Pedagogical Itinerary (`/itinerario/`), and Projects (`/proyectos/`).
+- **Content availability vs. learning progress:** educational files under `temas/` are detected automatically from YAML `tema_id` frontmatter; file existence never marks a topic as learned or mastered.
+- **Offline search and math:** static Pagefind search index across all generated routes and build-time KaTeX rendering with zero runtime math JS.
+- **Code without duplication:** topic MDX files embed real Python source, test, and benchmark files directly via Vite `?raw` imports.
+
+### Prerequisites
+
+- **Node.js** `>= 22.23.4` and **npm** `>= 9.6.5` (for `web/`).
+- **Python** `3.11+` or `3.12+` recommended for topic practices (the historical W4.4 pilot benchmark was executed on macOS system Python `3.9.6` with `numpy 2.0.2` and `pytest 8.4.2`).
+
+### Install, Run, Build, and Test (Web)
+
+```bash
+cd web
+npm ci              # Reproducible install from package-lock.json
+npm run dev         # Local development server
+npm test            # Curriculum integrity and availability/progress tests
+npm run check       # Astro and TypeScript diagnostics
+npm run build       # Static build in web/dist/ + Pagefind search index
+npm run preview     # Local preview of the production build
+```
+
+### Python Virtual Environment and Topic Practice
+
+Dependencies for topic practices are listed in `requirements-temas.txt` (`numpy` and `pytest`). Use a local virtual environment (`.venv/` is ignored by Git):
+
+```bash
+# From repository root
+python3 -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+python -m pip install -r requirements-temas.txt
+
+# Pilot topic tests (A02-M09-T05: Vectorización)
+cd temas/A02-ciencias-computacion/A02-M09-programacion-computacion-cientifica/A02-M09-T05-vectorizacion
+python -m pytest -v tests/test_vectorizacion.py
+
+# Reproducible benchmark (writes to a temporary directory by default;
+# does NOT overwrite historical W4.4 artifacts in resultados/ or assets/)
+python practica/benchmark.py
+
+# Or choose an explicit output directory
+python practica/benchmark.py --output-dir /tmp/vectorizacion-replica
+```
 
 ## Learning and Research Methodology
 
@@ -82,22 +142,19 @@ Automation supports experimentation and workflow discipline without replacing hu
 
 ## Relationship with LLM Wiki
 
-**LLM Wiki** is an independent project serving strictly as an external bibliographic knowledge provider via MCP (`biblioteca-ia`). LLM Wiki handles book processing, inventories, search, and chapter/section retrieval. AI Learning owns the curriculum, itinerary, educational content, code, experiments, projects, and web platform. Books, databases, and agent memories are never copied or mixed across projects.
+**LLM Wiki** is an independent project serving strictly as an external read-only bibliographic knowledge provider via MCP (`biblioteca-ia`). LLM Wiki handles book processing, inventories, search, and chapter/section retrieval; it is **not** a build or runtime dependency of AI Learning. AI Learning owns the curriculum, itinerary, educational content, code, experiments, projects, and web platform. Books, databases, and agent memories are never copied or mixed across projects.
 
 ## Engineering Principles
 
 All decisions follow **KISS** (keep solutions simple), **YAGNI** (avoid speculative infrastructure and unused scaffolds), and **DRY** (reuse source code and structured CSVs without manual duplication).
 
-## Planned Web Platform
-
-A single multi-section website is planned to present the curriculum, references, topic content, and source code directly from this repository. Candidate technologies—**Astro**, **Starlight**, **TypeScript**, **Markdown/MDX**, and **KaTeX**—will be evaluated during **W2** and are **not yet implemented**.
-
 ## Version Control
 
-This repository is **public**. It tracks approved curriculum CSVs, documentation, original notes, code, tests, and legitimate project assets. It excludes credentials, virtual environments, installed dependencies, large datasets, model weights, local IDE/agent configuration, independent nested repositories, and restricted third-party books.
+This repository is **public**. It tracks approved curriculum CSVs, documentation, original notes, code, tests, lockfiles, and legitimate project assets. It excludes credentials, virtual environments, installed dependencies (`node_modules/`), build outputs (`dist/`), caches, large datasets, model weights, local IDE/agent configuration, independent nested repositories, and restricted third-party books.
 
 ## Current Status
 
-- **Completed:** T6.1 (library inventory), T6.2 (curriculum-to-library mapping), and S1–S6 (pedagogical sequencing and curriculum `v1.3`).
-- **In progress (W1/W1.1):** repository initialization, `.gitignore`, documentation, and isolated Engram setup.
-- **Pending:** W2 web stack evaluation and progressive topic implementation. No web framework or runtime dependencies are installed yet.
+- **Completed:** `T6.1` (library inventory), `T6.2` (curriculum-to-library mapping), `S1–S6` (pedagogical sequencing and curriculum `v1.3`), `W4.1` (technical base), `W4.2` (curriculum engine), `W4.3` (six approved visual views), and `W4.4` (pilot topic `A02-M09-T05 — Vectorización`).
+- **Content availability:** `1 of 577` assessable topics published (`A02-M09-T05`). Approving educational content does **not** record learning completion; student progress remains independent and unregistered.
+- **In review (`W4.5`):** final platform validation, sustainable tests, portability fixes, and documentation updates prior to closing `W4`.
+- **Not yet started:** `W5` (progressive topic expansion and future learning-progress tracking) and GitHub Pages publication configuration.

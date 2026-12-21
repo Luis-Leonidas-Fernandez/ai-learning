@@ -1,0 +1,75 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import AreaCard from '../../components/AreaCard.astro';
+import EditorialFooter from '../../components/EditorialFooter.astro';
+import { getAreas, getCurriculumMetrics } from '../../lib/curriculum';
+
+const areas = getAreas();
+const metrics = getCurriculumMetrics();
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Áreas académicas — AI Learning',
+    description: 'Recorrido por las ocho áreas académicas del programa de estudio.',
+    template: 'splash',
+  }}
+>
+  <div class="w33-wrap not-content">
+    <div class="areas-head">
+      <h1>Áreas académicas</h1>
+      <p>
+        Estructura completa del programa en <strong>{metrics.areas}</strong> áreas, <strong>{metrics.materias}</strong> materias, <strong>{metrics.temasEvaluables}</strong> temas de estudio y <strong>{metrics.librosReferenciados}</strong> libros de referencia.
+      </p>
+    </div>
+
+    <div class="areas-grid">
+      {areas.map((area) => (
+        <AreaCard area={area} />
+      ))}
+    </div>
+
+    <EditorialFooter
+      left="AI Learning · Estructura académica completa"
+      rightHref="/itinerario/"
+      rightLabel="Ver el itinerario pedagógico →"
+    />
+  </div>
+</StarlightPage>
+
+<style>
+  .areas-head {
+    max-width: 720px;
+    margin-bottom: 1.75rem;
+    padding-top: 0.5rem;
+  }
+  .areas-head h1 {
+    margin: 0 0 0.5rem;
+    font-size: clamp(1.75rem, 3.2vw, 2.35rem);
+    line-height: 1.16;
+    letter-spacing: -0.03em;
+    color: var(--text);
+  }
+  .areas-head p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 1rem;
+    line-height: 1.62;
+  }
+  .areas-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  @media (max-width: 1024px) {
+    .areas-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 540px) {
+    .areas-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

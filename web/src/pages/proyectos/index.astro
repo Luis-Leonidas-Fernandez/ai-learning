@@ -1,0 +1,258 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import EditorialFooter from '../../components/EditorialFooter.astro';
+import { materiaUrl, temaUrl } from '../../lib/curriculum';
+import mnistPreview from '../../assets/mnist-preview.png';
+
+const mnistKnowledge = [
+  { label: 'Vectorización', id: 'A02-M09-T05', href: temaUrl('A02-M09-T05') },
+  { label: 'NumPy', id: 'A02-M09-T02', href: temaUrl('A02-M09-T02') },
+  { label: 'Álgebra lineal y computacional', id: 'A01-M02', href: materiaUrl('A01-M02') },
+  { label: 'Cálculo diferencial y matricial', id: 'A01-M03', href: materiaUrl('A01-M03') },
+  { label: 'Fundamentos de Deep Learning', id: 'A04-M26', href: materiaUrl('A04-M26') },
+  { label: 'Evaluación y análisis de errores', id: 'A07-M53', href: materiaUrl('A07-M53') },
+];
+
+const futureSections = [
+  { num: '01', title: 'Arquitectura', desc: 'Diseño de módulos, flujo de datos y decisiones técnicas justificadas.' },
+  { num: '02', title: 'Documentación', desc: 'Problema, objetivos de aprendizaje, supuestos y alcance.' },
+  { num: '03', title: 'Código', desc: 'Enlace directo a los módulos reales y pruebas verificables.' },
+  { num: '04', title: 'Experimentos', desc: 'Configuraciones, ablaciones, semillas y condiciones controladas.' },
+  { num: '05', title: 'Resultados', desc: 'Métricas reales, gráficos y análisis de errores, incluidos hallazgos negativos.' },
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Proyectos — AI Learning',
+    description:
+      'Catálogo de implementaciones integradoras de Machine Learning y Deep Learning vinculadas al currículo.',
+    template: 'splash',
+  }}
+>
+  <div class="w33-wrap not-content">
+    <div class="page-head">
+      <h1>Proyectos de ingeniería</h1>
+      <p>
+        Implementaciones integradoras que combinan matemáticas, programación y evaluación experimental. Cada proyecto vive separado de las prácticas individuales y se enlaza con los conocimientos que pone en juego.
+      </p>
+    </div>
+
+    <div class="catalog-controls">
+      <div class="f-group" role="group" aria-label="Filtrar proyectos por disciplina">
+        <button class="f-btn on" type="button" data-cat="ALL">Todos (1)</button>
+        <button class="f-btn" type="button" data-cat="ML">Machine Learning (0)</button>
+        <button class="f-btn" type="button" data-cat="DL">Deep Learning (1)</button>
+      </div>
+      <span class="catalog-hint">Un proyecto externo vinculado · Sin resultados simulados</span>
+    </div>
+
+    <div class="projects-grid">
+      <ProjectCard
+        category="DL"
+        disciplineLabel="Deep Learning"
+        originLabel="Repositorio independiente"
+        title="MNIST Neural Network from Scratch"
+        description="Red neuronal multicapa para clasificar dígitos manuscritos implementada desde cero sin frameworks de Deep Learning. Desarrolla manualmente propagación hacia adelante, ReLU, Softmax, entropía cruzada, backpropagation, descenso de gradiente con mini-batches, matriz de confusión y verificación numérica de gradientes bajo una arquitectura Vertical Slice liviana."
+        image={mnistPreview}
+        imageAlt="Ilustración de MNIST Neural Network from Scratch con NumPy"
+        architectureSteps={['28×28 px', '784', 'Capa densa', 'ReLU', 'Capa oculta', 'Softmax', '10 clases']}
+        technologies={['Python ≥3.11', 'NumPy ≥1.26', 'pandas ≥2.1', 'Matplotlib ≥3.8', 'pytest ≥8']}
+        knowledge={mnistKnowledge}
+        repoUrl="https://github.com/Luis-Leonidas-Fernandez/mnist-neural-network-numpy"
+        modulesNote="Módulos: entrenamiento, evaluación, errores y gradcheck"
+      />
+
+      <div class="empty-catalog hidden" id="emptyML">
+        <h3>Todavía no hay proyectos de Machine Learning</h3>
+        <p>
+          Los proyectos integradores de esta categoría se incorporarán progresivamente al avanzar por los fundamentos de estadística, optimización y aprendizaje clásico.
+        </p>
+      </div>
+    </div>
+
+    <section class="sections-preview" aria-labelledby="ficha-heading">
+      <h2 id="ficha-heading">Qué incluirá la ficha individual de cada proyecto</h2>
+      <p>
+        Cada proyecto integrador contará con una vista dedicada para documentar el proceso completo con rigor y reproducibilidad.
+      </p>
+      <div class="slots-grid">
+        {futureSections.map((slot) => (
+          <div class="slot-card">
+            <div class="slot-num">{slot.num}</div>
+            <h3>{slot.title}</h3>
+            <p>{slot.desc}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <EditorialFooter
+      left="AI Learning · Catálogo de proyectos de ingeniería"
+      rightHref="/itinerario/"
+      rightLabel="Explorar el itinerario pedagógico →"
+    />
+  </div>
+
+  <script>
+    const cards = document.querySelectorAll<HTMLElement>('.proj-card');
+    const emptyML = document.getElementById('emptyML');
+    const buttons = document.querySelectorAll<HTMLButtonElement>('.f-btn');
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        buttons.forEach((other) => other.classList.remove('on'));
+        btn.classList.add('on');
+        const cat = btn.dataset.cat ?? 'ALL';
+        let visible = 0;
+        cards.forEach((card) => {
+          const show = cat === 'ALL' || card.dataset.cat === cat;
+          card.classList.toggle('hidden', !show);
+          if (show) visible += 1;
+        });
+        emptyML?.classList.toggle('hidden', !(cat === 'ML' && visible === 0));
+      });
+    });
+  </script>
+</StarlightPage>
+
+<style>
+  .page-head {
+    max-width: 720px;
+    margin-bottom: 1.75rem;
+    padding-top: 0.5rem;
+  }
+  .page-head h1 {
+    margin: 0 0 0.5rem;
+    font-size: clamp(1.75rem, 3.2vw, 2.35rem);
+    line-height: 1.16;
+    letter-spacing: -0.03em;
+    color: var(--text);
+  }
+  .page-head p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 1rem;
+    line-height: 1.62;
+  }
+
+  .catalog-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 1.75rem;
+  }
+  .f-group {
+    display: flex;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+  .f-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    border-radius: var(--r-full);
+    padding: 0.36rem 0.85rem;
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .f-btn:hover {
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+  .f-btn.on {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent-border);
+    font-weight: 600;
+  }
+  .catalog-hint {
+    font-size: 0.82rem;
+    color: var(--subtle);
+  }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .empty-catalog {
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--r-lg);
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    background: var(--surface);
+  }
+  .empty-catalog h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1.05rem;
+    color: var(--text);
+  }
+  .empty-catalog p {
+    margin: 0 auto;
+    color: var(--muted);
+    font-size: 0.9rem;
+    max-width: 48ch;
+  }
+
+  .sections-preview {
+    margin-top: 2.75rem;
+  }
+  .sections-preview h2 {
+    margin: 0 0 0.35rem;
+    font-size: 1.2rem;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .sections-preview > p {
+    margin: 0 0 1rem;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  .slots-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.75rem;
+  }
+  .slot-card {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: var(--r-md);
+    padding: 0.95rem;
+  }
+  .slot-num {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .slot-card h3 {
+    margin: 0.25rem 0 0.3rem;
+    font-size: 0.9rem;
+    color: var(--text);
+  }
+  .slot-card p {
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.48;
+  }
+
+  @media (max-width: 980px) {
+    .slots-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 540px) {
+    .slots-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

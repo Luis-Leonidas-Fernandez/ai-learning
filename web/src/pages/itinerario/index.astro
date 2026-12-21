@@ -1,0 +1,780 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import EditorialFooter from '../../components/EditorialFooter.astro';
+import {
+  getCurriculumMetrics,
+  getEtapas,
+  getLibroById,
+  getMateriaById,
+  getModuloById,
+  getModulos,
+  getModulosByEtapa,
+  getTemasByModulo,
+  type Etapa,
+} from '../../lib/curriculum';
+
+const metrics = getCurriculumMetrics();
+const etapas = getEtapas();
+const allModulos = getModulos();
+
+const stageKind = (etapa: Etapa): 'active' | 'spec' | 'ond' | 'def' => {
+  if (etapa.grupo === 'especializacion') return 'spec';
+  if (etapa.grupo === 'bajo_demanda') return 'ond';
+  if (etapa.grupo === 'diferido') return 'def';
+  return 'active';
+};
+
+const stageBadgeCls = (kind: string) =>
+  kind === 'active' ? 'b-accent' : kind === 'spec' ? 'b-info' : kind === 'ond' ? 'b-rec' : 'b-def';
+
+const stageDescriptions: Record<string, string> = {
+  E0: 'Cómputo científico y matemática instrumental mínima para empezar a implementar.',
+  E1: 'Machine Learning clásico, optimización base, evaluación y lectura científica.',
+  E2: 'Redes multicapa, backpropagation, autograd, entrenamiento profundo y arquitecturas CNN/RNN.',
+  E3: 'Transformers núcleo, aprendizaje de representaciones, grafos, adaptación y arquitecturas de secuencia.',
+  'E4-RLB': 'Inferencia bayesiana, modelos gráficos probabilísticos y aprendizaje por refuerzo.',
+  'E4-CVM': 'Visión por computador, video, representaciones 3D y modelos multimodales.',
+  'E4-GEN': 'Modelos generativos, VAE, flujos, GAN y difusión moderna.',
+  'E4-LLM': 'Tokenización, pre-entrenamiento, post-entrenamiento y agentes basados en lenguaje.',
+  'E4-SYS': 'Perfilado, MLOps, entrenamiento distribuido, cuantización y optimización de inferencia.',
+  E5: 'Causalidad, interpretabilidad, calibración, detección OOD, ablaciones y proyecto integrador.',
+  ON_DEMAND: 'Módulos opcionales que se activan cuando un proyecto o especialización lo requiere.',
+  DEFERRED: 'Ciencias de la computación formales, semiconductores y dominios especializados para ampliación futura.',
+};
+
+const activeModCount = etapas
+  .filter((e) => e.grupo === 'principal' || e.grupo === 'especializacion')
+  .reduce((sum, e) => sum + e.modulosIds.length, 0);
+const ondModCount = etapas.find((e) => e.id === 'ON_DEMAND')?.modulosIds.length ?? 0;
+const defModCount = etapas.find((e) => e.id === 'DEFERRED')?.modulosIds.length ?? 0;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Itinerario pedagógico — AI Learning',
+    description: `Secuencia en espiral de ${metrics.modulos} módulos y ${metrics.temasEvaluables} temas de estudio.`,
+    template: 'splash',
+  }}
+>
+  <div class="w33-wrap not-content">
+    <div class="page-head">
+      <h1>Itinerario pedagógico</h1>
+      <p>
+        Ruta de aprendizaje en espiral que ordena los {metrics.modulos} módulos desde los fundamentos operativos hasta la investigación aplicada. Las especializaciones de E4 pueden recorrerse en paralelo, y los temas bajo demanda o diferidos se activan cuando un proyecto los requiere.
+      </p>
+    </div>
+
+    <section class="summary-strip" aria-label="Resumen del itinerario">
+      <div class="sum-item">
+        <div class="sum-num">{metrics.temasRutaPrincipal}</div>
+        <div class="sum-label">Temas ruta principal ({activeModCount} mód.)</div>
+      </div>
+      <div class="sum-item">
+        <div class="sum-num">{metrics.temasBajoDemanda}</div>
+        <div class="sum-label">Bajo demanda ({ondModCount} mód.)</div>
+      </div>
+      <div class="sum-item">
+        <div class="sum-num">{metrics.temasDiferidos}</div>
+        <div class="sum-label">Diferidos ({defModCount} mód.)</div>
+      </div>
+      <div class="sum-item">
+        <div class="sum-num">{metrics.modulos}</div>
+        <div class="sum-label">Módulos ordenados</div>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <div class="mode-switch" role="tablist" aria-label="Modo de visualización">
+        <button class="mode-btn on" type="button" role="tab" aria-selected="true" data-mode="path">
+          Ruta de aprendizaje
+        </button>
+        <button class="mode-btn" type="button" role="tab" aria-selected="false" data-mode="table">
+          Vista detallada
+        </button>
+      </div>
+      <div class="ctrl-right" id="expandControls">
+        <button class="btn" type="button" id="expandAll">Expandir todo</button>
+        <button class="btn" type="button" id="collapseAll">Contraer todo</button>
+      </div>
+    </div>
+
+    <div class="filter-pills" role="group" aria-label="Filtrar etapas">
+      <button class="fp-btn on" type="button" data-filter="ALL">Todas ({metrics.modulos} módulos)</button>
+      <button class="fp-btn" type="button" data-filter="ACTIVE">Ruta principal E0–E5 ({activeModCount})</button>
+      <button class="fp-btn" type="button" data-filter="E4">Especializaciones E4</button>
+      <button class="fp-btn" type="button" data-filter="ON_DEMAND">Bajo demanda ({ondModCount})</button>
+      <button class="fp-btn" type="button" data-filter="DEFERRED">Diferidos ({defModCount})</button>
+    </div>
+
+    <div class="legend">
+      <span><span class="badge b-oblig">Obligatorio</span> requisito previo</span>
+      <span><span class="badge b-rec">Recomendado</span> refuerzo sugerido</span>
+      <span><span class="dot d-muted"></span> progreso: sin iniciar</span>
+    </div>
+
+    <div id="pathView" class="timeline">
+      {etapas.map((etapa) => {
+        const kind = stageKind(etapa);
+        const modulos = getModulosByEtapa(etapa.id);
+        return (
+          <details
+            class="stage"
+            data-stage={etapa.id}
+            data-kind={kind}
+            open={etapa.id === 'E0'}
+          >
+            <summary>
+              <div class="stage-title-wrap">
+                <span class="chev" aria-hidden="true">▸</span>
+                <h2 class="stage-h">{etapa.nombre}</h2>
+              </div>
+              <span class={`badge ${stageBadgeCls(kind)}`}>
+                {modulos.length} mód. · {etapa.temasCount} temas
+              </span>
+            </summary>
+            <p class="stage-desc">{stageDescriptions[etapa.id] ?? ''}</p>
+            <div class="stage-body">
+              {modulos.map((mod) => {
+                const materia = getMateriaById(mod.materiaId)!;
+                const book = mod.libroAnclaId ? getLibroById(mod.libroAnclaId) : null;
+                const temas = getTemasByModulo(mod.id);
+                return (
+                  <details
+                    class="mod"
+                    id={mod.id.toLowerCase()}
+                    open={mod.id === 'M-A02-M09'}
+                  >
+                    <summary>
+                      <span class="mod-num">{mod.ordenModulo}</span>
+                      <div class="mod-info">
+                        <div class="mod-title">
+                          {materia.nombre} <span class="t-id">{mod.id}</span>
+                        </div>
+                        <div class="mod-sub">
+                          {book ? (
+                            <span>Libro: <strong>{book.titulo}</strong></span>
+                          ) : (
+                            <span>Lectura complementaria / artículos</span>
+                          )}
+                        </div>
+                      </div>
+                      <div class="mod-meta-right">
+                        {mod.prerreqModulosObligatoriosIds.length > 0 && (
+                          <span class="badge b-oblig">{mod.prerreqModulosObligatoriosIds.length} obl.</span>
+                        )}
+                        {mod.prerreqModulosRecomendadosIds.length > 0 && (
+                          <span class="badge b-rec">{mod.prerreqModulosRecomendadosIds.length} rec.</span>
+                        )}
+                        <span class="badge">{temas.length} temas</span>
+                      </div>
+                    </summary>
+                    <div class="mod-body">
+                      <div class="mod-scope">
+                        {mod.alcanceResumen} · <a href={materia.url}>Ver materia</a>
+                      </div>
+                      {mod.prerreqModulosObligatoriosIds.length > 0 && (
+                        <div class="dep-line">
+                          <span class="badge b-oblig">Obligatorio:</span>
+                          {mod.prerreqModulosObligatoriosIds.map((pid, idx) => {
+                            const pm = getModuloById(pid);
+                            const pMat = pm ? getMateriaById(pm.materiaId) : null;
+                            return (
+                              <>
+                                {idx > 0 && ' · '}
+                                <span>
+                                  {pMat?.nombre ?? pid} <span class="t-id">{pid}</span>
+                                </span>
+                              </>
+                            );
+                          })}
+                        </div>
+                      )}
+                      {mod.prerreqModulosRecomendadosIds.length > 0 && (
+                        <div class="dep-line">
+                          <span class="badge b-rec">Recomendado:</span>
+                          {mod.prerreqModulosRecomendadosIds.map((pid, idx) => {
+                            const pm = getModuloById(pid);
+                            const pMat = pm ? getMateriaById(pm.materiaId) : null;
+                            return (
+                              <>
+                                {idx > 0 && ' · '}
+                                <span>
+                                  {pMat?.nombre ?? pid} <span class="t-id">{pid}</span>
+                                </span>
+                              </>
+                            );
+                          })}
+                        </div>
+                      )}
+                      <ul class="topic-list">
+                        {temas.map((t) => (
+                          <li class="topic-item">
+                            <div class="t-left">
+                              <span class="t-ord">{t.ordenTema}</span>
+                              <a href={t.url}>{t.tituloNormalizado}</a>
+                              <span class="t-id">{t.id}</span>
+                            </div>
+                            <div class="t-right">
+                              {t.prerreqObligatoriosIds.length > 0 && (
+                                <span class="badge b-oblig">OBL {t.prerreqObligatoriosIds.length}</span>
+                              )}
+                              {t.prerreqRecomendadosIds.length > 0 && (
+                                <span class="badge b-rec">REC {t.prerreqRecomendadosIds.length}</span>
+                              )}
+                              <span class="badge">sin iniciar</span>
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </details>
+                );
+              })}
+            </div>
+          </details>
+        );
+      })}
+    </div>
+
+    <div id="tableView" class="hidden">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ord.</th>
+              <th>Etapa</th>
+              <th>Módulo y materia</th>
+              <th>Temas</th>
+              <th>Bibliografía principal</th>
+              <th>Obligatorios</th>
+              <th>Recomendados</th>
+            </tr>
+          </thead>
+          <tbody>
+            {allModulos.map((mod) => {
+              const materia = getMateriaById(mod.materiaId)!;
+              const book = mod.libroAnclaId ? getLibroById(mod.libroAnclaId) : null;
+              const stageObj = etapas.find((e) => e.id === mod.etapaId)!;
+              return (
+                <tr data-stage={mod.etapaId} data-kind={stageKind(stageObj)}>
+                  <td><code>{mod.ordenModulo}</code></td>
+                  <td><span class={`badge ${stageBadgeCls(stageKind(stageObj))}`}>{mod.etapaId}</span></td>
+                  <td>
+                    <a href={materia.url}><strong>{materia.nombre}</strong></a>
+                    <div class="t-id">{mod.id}</div>
+                  </td>
+                  <td>{mod.temasIds.length}</td>
+                  <td style="font-size:0.8rem; color:var(--muted);">{book ? book.titulo : '—'}</td>
+                  <td>
+                    {mod.prerreqModulosObligatoriosIds.length > 0
+                      ? mod.prerreqModulosObligatoriosIds.map((id) => (
+                          <>
+                            <span class="badge b-oblig">{id}</span>{' '}
+                          </>
+                        ))
+                      : '—'}
+                  </td>
+                  <td>
+                    {mod.prerreqModulosRecomendadosIds.length > 0
+                      ? mod.prerreqModulosRecomendadosIds.map((id) => (
+                          <>
+                            <span class="badge b-rec">{id}</span>{' '}
+                          </>
+                        ))
+                      : '—'}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="status-foot">
+      <span>
+        Progreso de aprendizaje: sin iniciar · Contenido publicado: {metrics.temasConContenidoDisponible} de {metrics.temasEvaluables} temas
+      </span>
+      <span><a href="/proyectos/">Ver proyectos integradores →</a></span>
+    </div>
+
+    <EditorialFooter
+      left="AI Learning · Itinerario pedagógico"
+      rightHref="/areas/"
+      rightLabel="Explorar áreas académicas →"
+    />
+  </div>
+
+  <script>
+    const pathView = document.getElementById('pathView');
+    const tableView = document.getElementById('tableView');
+    const expandControls = document.getElementById('expandControls');
+    const modeBtns = document.querySelectorAll<HTMLButtonElement>('.mode-btn');
+    const filterBtns = document.querySelectorAll<HTMLButtonElement>('.fp-btn');
+
+    let activeMode = 'path';
+    let activeFilter = 'ALL';
+
+    const matchesFilter = (stage: string, kind: string): boolean => {
+      if (activeFilter === 'ALL') return true;
+      if (activeFilter === 'ACTIVE') return kind === 'active' || kind === 'spec';
+      if (activeFilter === 'E4') return stage.startsWith('E4-');
+      return stage === activeFilter;
+    };
+
+    const applyFilters = () => {
+      document.querySelectorAll<HTMLElement>('#pathView details.stage').forEach((el) => {
+        const show = matchesFilter(el.dataset.stage ?? '', el.dataset.kind ?? '');
+        el.classList.toggle('hidden', !show);
+      });
+      document.querySelectorAll<HTMLElement>('#tableView tbody tr').forEach((tr) => {
+        const show = matchesFilter(tr.dataset.stage ?? '', tr.dataset.kind ?? '');
+        tr.classList.toggle('hidden', !show);
+      });
+      pathView?.classList.toggle('hidden', activeMode !== 'path');
+      tableView?.classList.toggle('hidden', activeMode !== 'table');
+      expandControls?.classList.toggle('hidden', activeMode !== 'path');
+    };
+
+    modeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        modeBtns.forEach((b) => {
+          b.classList.remove('on');
+          b.setAttribute('aria-selected', 'false');
+        });
+        btn.classList.add('on');
+        btn.setAttribute('aria-selected', 'true');
+        activeMode = btn.dataset.mode ?? 'path';
+        applyFilters();
+      });
+    });
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach((b) => b.classList.remove('on'));
+        btn.classList.add('on');
+        activeFilter = btn.dataset.filter ?? 'ALL';
+        applyFilters();
+      });
+    });
+
+    document.getElementById('expandAll')?.addEventListener('click', () => {
+      document.querySelectorAll<HTMLDetailsElement>('#pathView details').forEach((d) => {
+        d.open = true;
+      });
+    });
+    document.getElementById('collapseAll')?.addEventListener('click', () => {
+      document.querySelectorAll<HTMLDetailsElement>('#pathView details').forEach((d) => {
+        d.open = false;
+      });
+    });
+
+    // Open target module when linked via URL hash
+    const hash = window.location.hash.replace('#', '');
+    if (hash) {
+      const target = document.getElementById(hash);
+      if (target instanceof HTMLDetailsElement) {
+        target.open = true;
+        const parentStage = target.closest('details.stage');
+        if (parentStage instanceof HTMLDetailsElement) parentStage.open = true;
+      }
+    }
+  </script>
+</StarlightPage>
+
+<style>
+  .page-head {
+    max-width: 740px;
+    margin-bottom: 1.5rem;
+    padding-top: 0.5rem;
+  }
+  .page-head h1 {
+    margin: 0 0 0.5rem;
+    font-size: clamp(1.75rem, 3.2vw, 2.35rem);
+    line-height: 1.16;
+    letter-spacing: -0.03em;
+    color: var(--text);
+  }
+  .page-head p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 1rem;
+    line-height: 1.62;
+  }
+
+  .summary-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    margin: 1.5rem 0;
+    overflow: hidden;
+  }
+  .sum-item {
+    padding: 1rem;
+    text-align: center;
+    border-right: 1px solid var(--border);
+  }
+  .sum-item:last-child {
+    border-right: 0;
+  }
+  .sum-num {
+    font-size: 1.55rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--text);
+  }
+  .sum-label {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 0.15rem;
+  }
+
+  .toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+    padding: 0.85rem 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 1.25rem;
+  }
+  .mode-switch {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    padding: 0.18rem;
+    gap: 0.18rem;
+  }
+  .mode-btn {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    border-radius: 5px;
+    padding: 0.36rem 0.8rem;
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .mode-btn.on {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .ctrl-right {
+    display: flex;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 1.25rem;
+  }
+  .fp-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    border-radius: var(--r-full);
+    padding: 0.3rem 0.78rem;
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .fp-btn.on {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent-border);
+    font-weight: 600;
+  }
+
+  .legend {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-bottom: 1.25rem;
+  }
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .timeline {
+    position: relative;
+    padding-left: 1.5rem;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 6px;
+    top: 0.6rem;
+    bottom: 0.6rem;
+    width: 2px;
+    background: var(--border);
+  }
+
+  details.stage {
+    position: relative;
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    margin-bottom: 1rem;
+    overflow: visible;
+  }
+  details.stage::before {
+    content: '';
+    position: absolute;
+    left: -1.46rem;
+    top: 1.28rem;
+    width: 11px;
+    height: 11px;
+    border-radius: 999px;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 0 1px var(--accent-border);
+    z-index: 2;
+  }
+  details.stage[data-kind='spec']::before {
+    background: var(--info);
+    box-shadow: 0 0 0 1px var(--info-border);
+  }
+  details.stage[data-kind='ond']::before {
+    background: var(--rec);
+    box-shadow: 0 0 0 1px var(--rec-border);
+  }
+  details.stage[data-kind='def']::before {
+    background: var(--subtle);
+    box-shadow: 0 0 0 1px var(--border-strong);
+  }
+  details.stage > summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 1rem 1.25rem;
+    border-radius: var(--r-lg);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    user-select: none;
+  }
+  details.stage[open] > summary {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  details.stage > summary::-webkit-details-marker {
+    display: none;
+  }
+  details.stage > summary:hover {
+    background: var(--surface-2);
+  }
+  .stage-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-width: 0;
+  }
+  .chev {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--subtle);
+    transition: transform 0.15s ease;
+    display: inline-block;
+    width: 1rem;
+    text-align: center;
+  }
+  details.stage[open] > summary > .stage-title-wrap > .chev {
+    transform: rotate(90deg);
+    color: var(--accent);
+  }
+  .stage-h {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    color: var(--text);
+  }
+  .stage-desc {
+    margin: 0 0 0.85rem;
+    padding: 0 1.25rem;
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+  .stage-body {
+    padding: 0.9rem 1.25rem 1.1rem;
+    display: grid;
+    gap: 0.6rem;
+    border-top: 1px solid var(--border);
+  }
+
+  details.mod {
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    background: var(--bg);
+    overflow: hidden;
+  }
+  details.mod > summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 0.78rem 1rem;
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    gap: 0.75rem;
+    align-items: center;
+    user-select: none;
+  }
+  details.mod > summary::-webkit-details-marker {
+    display: none;
+  }
+  details.mod > summary:hover {
+    background: var(--surface-2);
+  }
+  .mod-num {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--subtle);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    text-align: center;
+    padding: 0.18rem 0;
+  }
+  .mod-info {
+    min-width: 0;
+  }
+  .mod-title {
+    font-weight: 600;
+    font-size: 0.94rem;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .mod-sub {
+    font-size: 0.79rem;
+    color: var(--muted);
+    margin-top: 0.15rem;
+  }
+  .mod-meta-right {
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .mod-body {
+    border-top: 1px solid var(--border);
+    padding: 0.9rem 1rem;
+    background: var(--surface);
+    display: grid;
+    gap: 0.75rem;
+  }
+  .mod-scope {
+    font-size: 0.83rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .dep-line {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    align-items: center;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .topic-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.32rem;
+  }
+  .topic-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    padding: 0.42rem 0.65rem;
+    border-radius: var(--r-sm);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    font-size: 0.83rem;
+  }
+  .topic-item a {
+    color: var(--text) !important;
+    font-weight: 500;
+  }
+  .topic-item a:hover {
+    color: var(--accent) !important;
+  }
+  .t-left {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem 0.55rem;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .t-ord {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--subtle);
+    min-width: 1.4rem;
+  }
+  .t-right {
+    display: flex;
+    gap: 0.35rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .status-foot {
+    margin-top: 2rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    font-size: 0.8rem;
+    color: var(--subtle);
+  }
+
+  @media (max-width: 820px) {
+    .summary-strip {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .sum-item:nth-child(2) {
+      border-right: 0;
+    }
+    .sum-item:nth-child(1),
+    .sum-item:nth-child(2) {
+      border-bottom: 1px solid var(--border);
+    }
+  }
+  @media (max-width: 600px) {
+    .timeline {
+      padding-left: 0;
+    }
+    .timeline::before,
+    details.stage::before {
+      display: none;
+    }
+    details.mod > summary {
+      grid-template-columns: 28px minmax(0, 1fr);
+    }
+    .mod-meta-right {
+      grid-column: 1 / -1;
+      justify-content: flex-start;
+    }
+  }
+</style>
