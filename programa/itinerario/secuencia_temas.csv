@@ -1,0 +1,609 @@
+﻿tema_id,tipo,padre_id,etapa_id,modulo_id,orden_en_modulo,prioridad_pedagogica,rol_tema,prerreq_obligatorios_ids,prerreq_recomendados_ids,relacionados_validados_ids,estado_recurso,evidencia_orden,justificacion_breve
+A02-M09-T04,tema,,E0,M-A02-M09,1,critica,practica,,,,cubierto,B016 Ch.2 p.38-40,Entorno interactivo base antes de ejecutar ejercicios de Python y NumPy.
+A02-M09-T01,tema,,E0,M-A02-M09,2,critica,practica,,A02-M09-T04,,cubierto,B016 Ch.2 p.44-62,Sintaxis y estructuras básicas de Python necesarias para cómputo científico.
+A02-M09-T02,tema,,E0,M-A02-M09,3,critica,practica,A02-M09-T01,,,cubierto,B016 Ch.4 p.101-140,Base numérica de todo el itinerario ML/DL (arreglos multidimensionales).
+A02-M09-T05,tema,,E0,M-A02-M09,4,critica,practica,A02-M09-T02,,,cubierto,B016 Ch.4 p.123-125,Operaciones element-wise vectorizadas sobre ndarray.
+A02-M09-T06,tema,,E0,M-A02-M09,5,critica,practica,A02-M09-T02,A02-M09-T05,,cubierto,B016 Ch.A p.502-507,Adelantado desde apéndice A.3: esencial para shapes y pérdidas sin bucles.
+A02-M09-T03,tema,,E0,M-A02-M09,6,alta,practica,A02-M09-T02,,,cubierto,B016 Ch.5 p.141-192,Manipulación tabular que habilita EDA y preparación de datos en E1.
+A02-M09-T08,tema,,E0,M-A02-M09,7,alta,practica,A02-M09-T02,A02-M09-T03,A03-M21-T02,cubierto,B016 Ch.9 p.300-315,"Gráficos básicos para diagnosticar datos, gradientes y curvas de pérdida."
+A02-M09-T07,tema,,E0,M-A02-M09,8,critica,teoria,A02-M09-T02,,,cubierto,B010 Ch.4 p.100-101,"Overflow/underflow numérico antes de implementar softmax, log-prob o matrices."
+A02-M09-T10,tema,,E0,M-A02-M09,9,media,practica,A02-M09-T05,A02-M09-T06|A01-M02-T02,,parcial,B016 Ch.4 p.134-135,Cómputo matricial eficiente (MIT) tras vectorización y broadcasting.
+A02-M09-T09,tema,,E0,M-A02-M09,10,alta,practica,A02-M09-T02,A01-M03-T02|A01-M03-T07,,cubierto,B015 Ch.5 p.153-168,Puente didáctico hacia autograd en E2; opcional estudiar en paralelo al cierre de M03.
+A01-M02-T01,tema,,E0,M-A01-M02,1,critica,teoria,,A02-M09-T02,,cubierto,B001 Ch.3 p.77-78 + B001 Ch.2,Unidad base (vectores y normas) antes de matrices y geometría.
+A01-M02-T02,tema,,E0,M-A01-M02,2,critica,teoria,A01-M02-T01,A02-M09-T02,,cubierto,B001 Ch.2 p.28-32,Operaciones matriciales esenciales para modelos lineales y redes neuronales.
+A01-M02-T04,tema,,E0,M-A01-M02,3,alta,teoria,A01-M02-T01,A01-M02-T02,,cubierto,B001 Ch.2 p.41-45,"Estructura algebraica que sustenta subespacios, bases y proyecciones."
+A01-M02-T05,tema,,E0,M-A01-M02,4,alta,teoria,A01-M02-T04,,,cubierto,B001 Ch.2 p.50-52,"Dependencia lineal, generadores y bases."
+A01-M02-T06,tema,,E0,M-A01-M02,5,alta,teoria,A01-M02-T02,A01-M02-T05,,cubierto,B001 Ch.2 p.53-54,Rango y dimensionalidad efectiva de transformaciones lineales.
+A01-M02-T12,tema,,E0,M-A01-M02,6,alta,teoria,A01-M02-T01,A01-M02-T04,,cubierto,B001 Ch.3 p.76-103,"Reubicado antes de factorizaciones: productos internos, distancias y proyecciones."
+A01-M02-T07,tema,,E0,M-A01-M02,7,alta,teoria,A01-M02-T01,A01-M02-T12,,cubierto,B001 Ch.3 p.82-84,"Ángulos, ortogonalidad y proyecciones ortogonales (clave para PCA y atención)."
+A01-M02-T10,tema,,E0,M-A01-M02,8,media,teoria,A01-M02-T02,A01-M02-T06,,cubierto,B001 Ch.4 p.104-144,Panorama de factorizaciones adelantado antes de autovalores y SVD.
+A01-M02-T08,tema,,E0,M-A01-M02,9,alta,teoria,A01-M02-T02,A01-M02-T06|A01-M02-T10,,cubierto,B001 Ch.4 p.111-120,Autovalores y autovectores como base de descomposición espectral y PCA.
+A01-M02-T09,tema,,E0,M-A01-M02,10,alta,teoria,A01-M02-T08,A01-M02-T07,,cubierto,B001 Ch.4 p.125-134,"SVD para aproximación de bajo rango, PCA y base conceptual de LoRA."
+A01-M02-T11,tema,,E0,M-A01-M02,11,media,teoria,A01-M02-T02,A01-M02-T07|A01-M02-T09,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Mínimos cuadrados ponderados ubicado tras ortogonalidad/SVD; sin cobertura T6.2.
+A01-M02-T13,tema,,E0,M-A01-M02,12,alta,practica,A01-M02-T02|A02-M09-T02,A02-M09-T05|A02-M09-T06,,parcial,B016 Ch.4 p.101-140,Cierre práctico vectorizando álgebra lineal y factorizaciones en NumPy.
+A01-M02-T03,tema,,E0,M-A01-M02,13,critica,practica,A01-M02-T02,A02-M09-T06|A01-M02-T13,,cubierto,B015 Ch.3 p.69-99,Reubicado al final de M02: tensores multidimensionales como puente a PyTorch en E2.
+A01-M03-T01,tema,,E0,M-A01-M03,1,critica,teoria,,A01-M02-T01,,cubierto,B001 Ch.5 p.145-177,Panorama de cálculo multivariable para orientar derivadas y optimización.
+A01-M03-T02,tema,,E0,M-A01-M03,2,critica,teoria,,A01-M03-T01,,cubierto,B001 Ch.5 p.152-155,"Base para gradientes, optimización de primer orden y diferenciación."
+A01-M03-T04,tema,,E0,M-A01-M03,3,critica,teoria,A01-M03-T02,A01-M02-T01,,cubierto,B001 Ch.5 p.152-155,Vector gradiente y dirección de máximo ascenso/descenso.
+A01-M03-T07,tema,,E0,M-A01-M03,4,critica,teoria,A01-M03-T02,A01-M03-T04,,cubierto,B001 Ch.5 p.154-155,"Obligatorio luego para backprop en E2, no para GD escalar básico."
+A01-M03-T03,tema,,E0,M-A01-M03,5,alta,teoria,,A01-M03-T01,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Integrales instrumentales para probabilidad continua/esperanza; sin cobertura T6.2.
+A01-M03-T05,tema,,E0,M-A01-M03,6,alta,teoria,A01-M03-T02|A01-M02-T02,A01-M03-T04,,cubierto,B010 Ch.4 p.106-111,Jacobianos para funciones vectoriales (clave en autodiff y flujos).
+A01-M03-T06,tema,,E0,M-A01-M03,7,media,teoria,A01-M03-T02|A01-M02-T02,A01-M03-T05,,cubierto,B010 Ch.4 p.106-111,Hessianos y curvatura de segundo orden (puente a M08-B bajo demanda).
+A01-M03-T08,tema,,E0,M-A01-M03,8,alta,teoria,A01-M03-T05|A01-M02-T02,A01-M03-T07,,cubierto,B001 Ch.5 p.161-164,Derivadas respecto a matrices para capas lineales y pérdidas vectorizadas.
+A01-M03-T09,tema,,E0,M-A01-M03,9,alta,teoria,A01-M03-T07|A01-M03-T05,A01-M03-T08,,parcial,B001 Ch.5 p.167-170,Vector-Jacobian Product: puente conceptual directo a reverse-mode autodiff (E2).
+A01-M03-T10,tema,,E0,M-A01-M03,10,media,practica,A01-M03-T04|A01-M03-T07,A01-M03-T08|A02-M09-T02,,parcial,B001 Ch.5 p.145-177,Síntesis aplicada de cálculo vectorial (UNIST) verificando gradientes en NumPy.
+A01-M05-T01,tema,,E0,M-A01-M05,1,critica,teoria,,,,cubierto,B001 Ch.6 p.180-183,Base conceptual de probabilidad y variables aleatorias.
+A01-M05-T02,tema,,E0,M-A01-M05,2,critica,teoria,A01-M05-T01,A01-M03-T03,,cubierto,B001 Ch.6 p.184-189,Distribuciones discretas y continuas; integrales solo recomendadas para densidad.
+A01-M05-T03,tema,,E0,M-A01-M05,3,critica,teoria,A01-M05-T01,A01-M05-T02,,cubierto,B001 Ch.6 p.189-192,Reglas de suma/producto y probabilidad condicional.
+A01-M05-T04,tema,,E0,M-A01-M05,4,critica,teoria,A01-M05-T03,,,cubierto,B001 Ch.6 p.189-192,"Teorema de Bayes: base de MAP, Naive Bayes e inferencia probabilística."
+A01-M05-T05,tema,,E0,M-A01-M05,5,critica,teoria,A01-M05-T02,A01-M03-T03,,cubierto,B001 Ch.6 p.193-197,"Valor esperado como base de riesgo esperado, entropía y estimadores."
+A01-M05-T06,tema,,E0,M-A01-M05,6,critica,teoria,A01-M05-T05,,,cubierto,B001 Ch.6 p.198-199,Varianza y dispersión (necesaria para sesgo-varianza y normalización).
+A01-M05-T07,tema,,E0,M-A01-M05,7,alta,teoria,A01-M05-T05,A01-M05-T06|A01-M02-T02,,cubierto,B001 Ch.6 p.193-197,"Covarianza matricial para gaussianas multivariadas, PCA y GMM."
+A01-M05-T09,tema,,E0,M-A01-M05,8,media,teoria,A01-M05-T03,A01-M02-T02,,parcial,B010 Ch.17 p.609-612,Extensión espiral (no bloquea E1): base de MCMC y procesos de Markov en RL.
+A01-M05-T08,tema,,E0,M-A01-M05,9,media,teoria,A01-M05-T02,A01-M05-T09,,parcial,B006 Ch.5 p.133-140,Extensión espiral (no bloquea E1): procesos estocásticos rumbo a difusión/RL.
+A01-M06-T05.01,tema,A01-M06-T05,E1,M-A01-M06,1,critica,teoria,A01-M05-T05|A01-M05-T06,A01-M05-T07,,parcial,B001 Ch.6 p.192-203,Adelantado respecto del CSV: estadística descriptiva e independencia primero.
+A01-M06-T02,tema,,E1,M-A01-M06,2,critica,teoria,A01-M05-T05|A01-M05-T06,A01-M06-T05.01,,cubierto,B010 Ch.5 p.142-150,"Estimadores, sesgo y varianza antes de MLE/MAP y teoría de aprendizaje."
+A01-M06-T03,tema,,E1,M-A01-M06,3,critica,teoria,A01-M05-T02,A01-M06-T02|A01-M03-T02,,cubierto,B001 Ch.8 p.271-274,Máxima verosimilitud (MLE) como puente entre probabilidad y pérdidas.
+A01-M06-T04,tema,,E1,M-A01-M06,4,alta,teoria,A01-M05-T04|A01-M06-T03,,,cubierto,B001 Ch.8 p.274-276,MAP conecta Bayes con regularización L2/L1 en regresión.
+A01-M06-T01,tema,,E1,M-A01-M06,5,alta,teoria,A01-M05-T04,A01-M06-T03|A01-M06-T04,,parcial,B001 Ch.8 p.278-284,Reubicado tras MLE/MAP siguiendo B001 Ch.8 (modelado e inferencia).
+A01-M06-T05.02,tema,A01-M06-T05,E1,M-A01-M06,6,alta,teoria,A01-M06-T01,A01-M06-T04,,parcial,B001 Ch.9 p.314-318,Incertidumbre predictiva (posterior predictive) como cierre probabilístico de M06.
+A01-M07-T01,tema,,E1,M-A01-M07,1,alta,teoria,A01-M05-T02|A01-M05-T05,,,cubierto,B010 Ch.3 p.93-96,Base de teoría de la información (incertidumbre promedio).
+A01-M07-T04,tema,,E1,M-A01-M07,2,alta,teoria,A01-M07-T01,,,cubierto,B010 Ch.3 p.93-96,Divergencia KL adelantada antes de cross-entropy para entender su descomposición.
+A01-M07-T02,tema,,E1,M-A01-M07,3,alta,teoria,A01-M07-T01,A01-M07-T04,A04-M26-T07,cubierto,B010 Ch.3 p.93-96,Cross-entropy para clasificación probabilística (no obligatoria para pérdidas MSE).
+A01-M07-T03,tema,,E1,M-A01-M07,4,media,teoria,A01-M07-T01,A01-M07-T04,,parcial,B004 Ch.7 p.448-462,Información mutua como cierre de M07 (útil en representación e interpretabilidad).
+A01-M08-T06,tema,,E1,M-A01-M08-A,1,critica,teoria,A01-M03-T02,A01-M03-T04|A02-M09-T02,A04-M27-T06,cubierto,B001 Ch.7 p.233-238,Invertido respecto del CSV (iba tras convexidad/dualidad): base operativa de GD.
+A01-M08-T05.01,tema,A01-M08-T05,E1,M-A01-M08-A,2,critica,teoria,A01-M08-T06,A01-M03-T04,,cubierto,B009 Ch.5 p.91-106,"Métodos de primer orden generales (tasa de paso, dirección, parada)."
+A01-M08-T07,tema,,E1,M-A01-M08-A,3,critica,practica,A01-M08-T06,A01-M05-T05|A02-M09-T02,,cubierto,B009 Ch.8 p.147-172,Optimización estocástica/minibatch con implementación y curvas de pérdida.
+A01-M08-T08,tema,,E1,M-A01-M08-A,4,alta,evaluacion,A01-M08-T06,A01-M08-T05.01|A01-M08-T07,,parcial,B014 Ch.4 p.336-336,"Diagnóstico práctico de tasa de convergencia, oscilación y divergencia."
+A03-M21-T01,tema,,E1,M-A03-M21,1,critica,practica,A02-M09-T03,A02-M09-T02,,cubierto,B016 Ch.7 p.221-264,Limpieza y preparación reproducible de datasets antes de modelar.
+A03-M21-T04.01,tema,A03-M21-T04,E1,M-A03-M21,2,alta,practica,A03-M21-T01,A01-M06-T05.01,,cubierto,B016 Ch.5 p.183-190,Estadísticas descriptivas y exploración sobre datos preparados.
+A03-M21-T02,tema,,E1,M-A03-M21,3,alta,practica,A03-M21-T01,A02-M09-T08,A02-M09-T08,cubierto,B016 Ch.9 p.299-336,Visualización orientada a EDA y detección de anomalías/sesgos.
+A03-M21-T03,tema,,E1,M-A03-M21,4,alta,practica,A03-M21-T01,A03-M21-T04.01,,parcial,B014 Ch.1 p.95-101,Selección de características evitando data leakage.
+A03-M21-T04.02,tema,A03-M21-T04,E1,M-A03-M21,5,baja_diferida,teoria,,A03-M21-T04.01,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),"Minería clásica de patrones frecuentes; prioridad baja para DL moderno, sin cobertura T6.2."
+A03-M21-T05,tema,,E1,M-A03-M21,6,media,teoria,,A03-M21-T01,,parcial,B020 Ch.11 p.475-510,Panorama batch/Big Data al cierre de M21; no bloquea ML clásico local.
+A03-M22-T01.01,tema,A03-M22-T01,E1,M-A03-M22,1,critica,teoria,A01-M02-T02|A01-M08-T06,A01-M06-T03|A03-M21-T01,,cubierto,B001 Ch.9 p.295-322,Primer modelo supervisado completo (forma cerrada y por GD).
+A03-M22-T19,tema,,E1,M-A03-M22,2,alta,teoria,A03-M22-T01.01,A01-M06-T04,,cubierto,B014 Ch.4 p.356-358,Adelantado junto a regresión lineal: regularización L2 (vínculo con MAP).
+A03-M22-T20,tema,,E1,M-A03-M22,3,alta,teoria,A03-M22-T01.01,A03-M22-T19,,cubierto,B014 Ch.4 p.359-363,Regularización L1 y esparsidad junto a ridge.
+A03-M22-T01.02,tema,A03-M22-T01,E1,M-A03-M22,4,critica,teoria,A03-M22-T01.01,A01-M07-T02|A02-M09-T07,,cubierto,B013 Ch.4 p.232-242,Transición de regresión a clasificación probabilística (log-loss/sigmoide).
+A03-M22-T02,tema,,E1,M-A03-M22,5,critica,practica,A03-M22-T01.02,A03-M21-T01,,cubierto,B013 Ch.3 p.156-194,Pipeline de clasificación binaria/multiclase.
+A03-M22-T22,tema,,E1,M-A03-M22,6,critica,evaluacion,A03-M22-T02,A07-M53-T02,,cubierto,B013 Ch.3 p.167-167,"Adelantado desde #22: precisión, recall, F1, ROC justo tras primer clasificador."
+A03-M22-T21,tema,,E1,M-A03-M22,7,critica,evaluacion,A03-M22-T01.01,A03-M22-T22|A07-M53-T03,,cubierto,B001 Ch.8 p.269-270,Adelantado desde #21: cross-validation para comparar todos los modelos siguientes.
+A03-M22-T03,tema,,E1,M-A03-M22,8,media,teoria,A01-M05-T04,A03-M22-T02,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Clasificador generativo Bayesiano simple; sin cobertura T6.2.
+A03-M22-T04.01,tema,A03-M22-T04,E1,M-A03-M22,9,media,teoria,A01-M05-T04|A01-M05-T07,A03-M22-T02|A01-M02-T08,,parcial,B013 Ch.8 p.324-324,LDA tras covarianza y Bayes; puente entre clasificación y reducción lineal.
+A03-M22-T04.02,tema,A03-M22-T04,E1,M-A03-M22,10,media,teoria,A03-M22-T04.01,,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Generalización cuadrática de LDA; sin cobertura T6.2.
+A03-M22-T05,tema,,E1,M-A03-M22,11,media,practica,A01-M02-T01,A03-M22-T02,,parcial,B010 Ch.5 p.162-164,Modelo no paramétrico basado en distancias y normas.
+A03-M22-T23,tema,,E1,M-A03-M22,12,critica,practica,A02-M09-T02|A03-M22-T01.02,A03-M22-T19|A03-M22-T22,,parcial,reubicado_checkpoint_didactico (B016 Ch.4),Hito intermedio Yonsei: implementar ML lineal/logístico desde cero en NumPy con tests.
+A03-M22-T08,tema,,E1,M-A03-M22,13,alta,teoria,A03-M22-T02,A01-M07-T01,,cubierto,B013 Ch.6 p.258-271,Árboles de decisión; entropía/Gini como criterio de partición.
+A03-M22-T10,tema,,E1,M-A03-M22,14,alta,teoria,A03-M22-T08,A03-M22-T21,,cubierto,B014 Ch.6 p.421-426,Bagging/pasting antes de Random Forest (corrige orden del CSV).
+A03-M22-T09,tema,,E1,M-A03-M22,15,alta,practica,A03-M22-T10,,,cubierto,B014 Ch.6 p.428-431,Random Forest como caso concreto de bagging sobre árboles.
+A03-M22-T11,tema,,E1,M-A03-M22,16,alta,teoria,A03-M22-T08,A03-M22-T10|A03-M22-T21,,cubierto,B014 Ch.6 p.432-446,Boosting (AdaBoost/Gradient Boosting) sobre datos tabulares.
+A03-M22-T06,tema,,E1,M-A03-M22,17,alta,teoria,A01-M02-T01|A03-M22-T02,A01-M08-T04,,cubierto,B001 Ch.12 p.376-399,SVM tras bases lineales; dualidad/Lagrange en M08-B es solo recomendada.
+A03-M22-T07,tema,,E1,M-A03-M22,18,alta,teoria,A03-M22-T06,A01-M02-T07,,cubierto,B001 Ch.12 p.394-396,Truco del kernel y similitud en espacios implícitos.
+A03-M22-T12,tema,,E1,M-A03-M22,19,alta,teoria,A01-M02-T01,A03-M21-T01,,cubierto,B014 Ch.8 p.507-559,Panorama no supervisado antes de algoritmos concretos.
+A03-M22-T13,tema,,E1,M-A03-M22,20,alta,practica,A03-M22-T12,A02-M09-T02,,cubierto,B014 Ch.8 p.512-536,K-means implementable en NumPy como base de clustering.
+A03-M22-T16,tema,,E1,M-A03-M22,21,alta,teoria,A01-M02-T08|A01-M05-T07,A01-M02-T09,,cubierto,B001 Ch.10 p.323-353,PCA une autovalores/SVD con covarianza empírica.
+A03-M22-T17,tema,,E1,M-A03-M22,22,media,teoria,A03-M22-T16,A01-M05-T02,,cubierto,B010 Ch.13 p.504-506,ICA como extensión no gaussiana de PCA.
+A03-M22-T14,tema,,E1,M-A03-M22,23,alta,teoria,A01-M05-T02|A01-M05-T07,A03-M22-T13,,cubierto,B001 Ch.11 p.354-375,Modelos de mezcla gaussiana como versión probabilística suave de K-means.
+A03-M22-T15,tema,,E1,M-A03-M22,24,alta,teoria,A03-M22-T14|A01-M06-T03,,,cubierto,B001 Ch.11 p.366-369,Algoritmo EM para variables latentes (útil también en VAE/RL).
+A03-M22-T18,tema,,E1,M-A03-M22,25,media,practica,A03-M22-T14,A03-M22-T22,,cubierto,B014 Ch.8 p.571-573,Detección de anomalías usando densidad/GMM como caso aplicado.
+A03-M23-T07,tema,,E1,M-A03-M23,1,critica,teoria,A01-M05-T05,A03-M22-T21|A01-M06-T02,,cubierto,B001 Ch.8 p.264-271,Riesgo empírico vs. esperado como marco central de generalización.
+A03-M23-T04,tema,,E1,M-A03-M23,2,alta,teoria,A03-M23-T07,,,parcial,B001 Ch.8 p.265-266,Clases de hipótesis antes de medir capacidad.
+A03-M23-T03,tema,,E1,M-A03-M23,3,critica,teoria,A03-M23-T04,A03-M22-T21,,cubierto,B010 Ch.5 p.130-139,"Capacidad, overfitting y underfitting."
+A03-M23-T06,tema,,E1,M-A03-M23,4,critica,evaluacion,A01-M06-T02|A03-M23-T03,A03-M22-T19,,cubierto,B010 Ch.5 p.149-149,Descomposición sesgo-varianza verificable con curvas experimentales.
+A03-M23-T02,tema,,E1,M-A03-M23,5,alta,teoria,A03-M23-T04,A03-M23-T06,,parcial,B002 Ch.20 p.433-433,Sesgo inductivo como puente directo hacia CNN/RNN/Transformers en E2–E3.
+A03-M23-T05,tema,,E1,M-A03-M23,6,media,teoria,A03-M23-T03,A01-M06-T04,,parcial,B001 Ch.8 p.291-292,Navaja de Occam y selección bayesiana de modelos.
+A03-M23-T01,tema,,E1,M-A03-M23,7,media,teoria,A03-M23-T04|A03-M23-T07,,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Aprendizaje PAC; teoría formal complementaria sin cobertura T6.2.
+A03-M23-T08,tema,,E1,M-A03-M23,8,alta,teoria,A03-M23-T04,A03-M23-T03,,cubierto,B002 Ch.3 p.43-44,Teorema de aproximación universal: cierre natural que abre E2 (redes neuronales).
+A07-M53-T02,tema,,E1,M-A07-M53-A,1,critica,evaluacion,,A02-M09-T02|A03-M22-T02,,cubierto,B007 Ch.3 p.142-149,Criterios de evaluación y métricas desde las primeras implementaciones.
+A07-M53-T03,tema,,E1,M-A07-M53-A,2,critica,evaluacion,A07-M53-T02,A03-M22-T21,,cubierto,B005 Ch.6 p.198-207,"Protocolos de validación offline, separación de splits y prevención de fuga."
+A07-M53-T01,tema,,E1,M-A07-M53-A,3,critica,evaluacion,A07-M53-T03,A03-M22-T22,,cubierto,B014 Ch.3 p.296-305,Análisis sistemático de errores para guiar iteraciones experimentales.
+A08-M60-T01,tema,,E1,M-A08-M60-A,1,critica,investigacion,,,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Lectura crítica de papers cortos desde E1; sin cobertura T6.2.
+A08-M60-T02,tema,,E1,M-A08-M60-A,2,critica,investigacion,,A08-M60-T01|A07-M53-T03,,parcial,B005 Ch.6 p.182-187,"Hipótesis falsables, variables controladas y seguimiento de experimentos."
+A08-M60-T03,tema,,E1,M-A08-M60-A,3,critica,practica,,A08-M60-T02|A02-M09-T04,,cubierto,B008 p.502-503,"Semillas, versiones, entorno y reproducibilidad desde el primer proyecto."
+A08-M60-T06,tema,,E1,M-A08-M60-A,4,alta,practica,,A08-M60-T03,,parcial,B019 Ch.4 p.90-94,"Documentación concisa de hipótesis, código, resultados y errores negativos."
+A01-M06-T05,agrupador,,no_aplica,no_aplica,,no_aplica,agrupador,,,,no_aplica,estructura_original_csv,Agrupador curricular preservado para jerarquía padre_id (no evaluable).
+A03-M21-T04,agrupador,,no_aplica,no_aplica,,no_aplica,agrupador,,,,no_aplica,estructura_original_csv,Agrupador curricular preservado para jerarquía padre_id (no evaluable).
+A03-M22-T01,agrupador,,no_aplica,no_aplica,,no_aplica,agrupador,,,,no_aplica,estructura_original_csv,Agrupador curricular preservado para jerarquía padre_id (no evaluable).
+A03-M22-T04,agrupador,,no_aplica,no_aplica,,no_aplica,agrupador,,,,no_aplica,estructura_original_csv,Agrupador curricular preservado para jerarquía padre_id (no evaluable).
+A04-M26-T01,tema,,E2,M-A04-M26,1,critica,teoria,A01-M02-T01,A03-M22-T01.02,,cubierto,B014 Ch.9 p.601-607,Unidad neuronal básica y frontera de decisión lineal.
+A04-M26-T03.01,tema,A04-M26-T03,E2,M-A04-M26,2,critica,teoria,A04-M26-T01,A03-M23-T08,,cubierto,B002 Ch.3 p.39-54,Redes superficiales (1 capa oculta) antes del caso multicapa.
+A04-M26-T02,tema,,E2,M-A04-M26,3,critica,teoria,A04-M26-T03.01|A01-M02-T02,,,cubierto,B014 Ch.9 p.608-617,MLP generalizando redes superficiales con operaciones matriciales.
+A04-M26-T03.02,tema,A04-M26-T03,E2,M-A04-M26,4,critica,teoria,A04-M26-T02,,,cubierto,B002 Ch.4 p.55-69,Composición de capas y expresividad de redes profundas.
+A04-M26-T04,tema,,E2,M-A04-M26,5,critica,teoria,A04-M26-T03.01,,,cubierto,B014 Ch.11 p.746-759,"No linealidades (ReLU, SiLU, GELU) antes de salidas y backprop."
+A04-M26-T08,tema,,E2,M-A04-M26,6,critica,teoria,A04-M26-T04|A02-M09-T07,A01-M05-T02,,cubierto,B010 Ch.6 p.198-207,Salidas probabilísticas estables (log-sum-exp) antes de pérdidas de clasificación.
+A04-M26-T07,tema,,E2,M-A04-M26,7,critica,teoria,A04-M26-T03.01,A01-M07-T02|A01-M06-T03|A04-M26-T08,A06-M44-T10|A01-M07-T02,cubierto,B002 Ch.5 p.70-90,Adelantado antes de backprop; cross-entropy es solo recomendada (no obligatoria para MSE).
+A04-M26-T05,tema,,E2,M-A04-M26,8,critica,practica,A04-M26-T02|A04-M26-T07,A04-M26-T04,,cubierto,B002 Ch.7 p.117-121,Paso hacia adelante completo con verificación explícita de shapes y pérdida.
+A04-M26-T06,tema,,E2,M-A04-M26,9,critica,practica,A04-M26-T05|A01-M03-T07|A01-M08-T06,A01-M03-T09,A06-M44-T02,cubierto,B002 Ch.7 p.117-121,Regla de la cadena y gradiente reverso aplicados a la red multicapa.
+A04-M26-T09,tema,,E2,M-A04-M26,10,critica,practica,A04-M26-T06|A02-M09-T02,A01-M02-T03|A02-M09-T09,,cubierto,B015 Ch.3 p.69-99,Transición didáctica a PyTorch tras implementar forward/backprop explícitos.
+A06-M44-T06,tema,,E2,M-A06-M44,1,alta,practica,A02-M09-T02,A01-M02-T03,,cubierto,B016 Ch.4 p.103-120,Abstracción base NDArray y representación de arreglos multidimensionales.
+A06-M44-T07,tema,,E2,M-A06-M44,2,alta,teoria,A06-M44-T06,,,cubierto,B015 Ch.3 p.85-91,"Metadatos de tensores: size, offset y strides sin copiar memoria."
+A06-M44-T08,tema,,E2,M-A06-M44,3,alta,teoria,A06-M44-T07,,,parcial,B015 Ch.3 p.90-91,Layouts contiguos vs. no contiguos y costo de acceso a memoria.
+A06-M44-T01,tema,,E2,M-A06-M44,4,critica,teoria,A01-M03-T07,A06-M44-T06,,cubierto,B010 Ch.6 p.221-221,Grafos computacionales como representación de expresiones diferenciables.
+A06-M44-T03,tema,,E2,M-A06-M44,5,critica,teoria,A06-M44-T01|A01-M03-T07,A01-M03-T09,,cubierto,B014 Ch.A p.1515-1518,Diferenciación en modo reverso (base de frameworks neuronales modernos).
+A06-M44-T02,tema,,E2,M-A06-M44,6,critica,practica,A06-M44-T03,A04-M26-T06|A02-M09-T09,A04-M26-T06,cubierto,B015 Ch.5 p.153-168,Motor autograd didáctico y comparación con PyTorch autograd.
+A06-M44-T05,tema,,E2,M-A06-M44,7,alta,practica,A06-M44-T02,,,parcial,B002 Ch.7 p.120-120,Definición de operadores diferenciables (forward + regla backward).
+A06-M44-T04,tema,,E2,M-A06-M44,8,critica,evaluacion,A06-M44-T02|A01-M03-T02,A06-M44-T05,,parcial,B001 Ch.5 p.155-160,Gradient checking numérico para validar operadores propios sin errores silenciosos.
+A06-M44-T09,tema,,E2,M-A06-M44,9,alta,practica,A06-M44-T02,A04-M26-T09,,cubierto,B013 Ch.12 p.539-541,Abstracción de capas/módulos reutilizables.
+A06-M44-T10,tema,,E2,M-A06-M44,10,alta,practica,A06-M44-T02,A04-M26-T07,A04-M26-T07,cubierto,B013 Ch.12 p.530-530,Implementación de pérdidas personalizadas diferenciables.
+A06-M44-T11,tema,,E2,M-A06-M44,11,alta,practica,A06-M44-T09|A01-M08-T06,A04-M27-T06,,cubierto,B015 Ch.5 p.157-160,Encapsulación de optimizadores desacoplados del modelo.
+A06-M44-T12,tema,,E2,M-A06-M44,12,media,teoria,A06-M44-T08|A06-M44-T09,,,parcial,B015 Ch.15 p.490-490,Separación interfaz Python vs. backends CPU/MPS/CUDA.
+A06-M44-T13,tema,,E2,M-A06-M44,13,media,practica,A06-M44-T09|A06-M44-T10|A06-M44-T11,A06-M44-T12,,parcial,B013 Ch.12 p.530-556,"Extensión limpia de frameworks existentes (hooks, módulos custom)."
+A06-M44-T14,tema,,E2,M-A06-M44,14,media,practica,A06-M44-T07|A06-M44-T05,A06-M44-T04,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Proyecto UNIST de operadores tensoriales a bajo nivel; sin cobertura T6.2.
+A04-M27-T06,tema,,E2,M-A04-M27,1,critica,teoria,A04-M26-T06|A01-M08-T07,,A01-M08-T06|A06-M48-T04,cubierto,B002 Ch.6 p.97-99,SGD en redes profundas (base de B002 Ch.6).
+A04-M27-T07,tema,,E2,M-A04-M27,2,critica,teoria,A04-M27-T06,,,cubierto,B002 Ch.6 p.100-101,Momentum para suavizar oscilaciones de gradiente.
+A04-M27-T08,tema,,E2,M-A04-M27,3,critica,teoria,A04-M27-T07,,,cubierto,B002 Ch.6 p.102-104,Adam y momentos adaptativos.
+A04-M27-T02,tema,,E2,M-A04-M27,4,critica,teoria,A04-M26-T03.02,A01-M05-T06,,cubierto,B002 Ch.7 p.121-125,Inicialización (Xavier/He) para preservar varianzas al inicio.
+A04-M27-T04.01,tema,A04-M27-T04,E2,M-A04-M27,5,alta,teoria,A04-M26-T03.02,A04-M27-T02,,cubierto,B014 Ch.11 p.760-769,Batch Normalization y dinámica de estadísticas train vs. eval.
+A04-M27-T04.02,tema,A04-M27-T04,E2,M-A04-M27,6,critica,teoria,A04-M26-T03.02,A04-M27-T04.01,,cubierto,B014 Ch.11 p.770-771,Layer Normalization (indispensable para secuencias y Transformers en E3).
+A04-M27-T10,tema,,E2,M-A04-M27,7,alta,practica,A04-M27-T06,A01-M02-T01,,cubierto,B014 Ch.11 p.772-773,Gradient clipping para estabilizar gradientes explosivos.
+A04-M27-T12,tema,,E2,M-A04-M27,8,alta,practica,A04-M27-T06,A04-M27-T08,,cubierto,B014 Ch.11 p.813-827,Warmup y decaimiento de tasa de aprendizaje.
+A04-M27-T03.01,tema,A04-M27-T03,E2,M-A04-M27,9,critica,teoria,A04-M26-T07,A03-M22-T19|A03-M22-T20,,cubierto,B002 Ch.9 p.152-154,"Regularización explícita (weight decay, penalizaciones)."
+A04-M27-T03.02,tema,A04-M27-T03,E2,M-A04-M27,10,alta,teoria,A04-M27-T06,A04-M27-T03.01,,cubierto,B002 Ch.9 p.155-157,Regularización implícita del optimizador y sobreparametrización.
+A04-M27-T05,tema,,E2,M-A04-M27,11,alta,practica,A04-M26-T03.02,A04-M27-T03.01,,cubierto,B010 Ch.7 p.274-283,Dropout y contraste train vs. inference.
+A04-M27-T13,tema,,E2,M-A04-M27,12,alta,evaluacion,A04-M26-T09,A03-M22-T21|A07-M53-T03,,cubierto,B010 Ch.7 p.262-268,Early stopping guiado por validación independiente.
+A04-M27-T14,tema,,E2,M-A04-M27,13,alta,practica,A04-M26-T09,A04-M27-T03.01,,cubierto,B010 Ch.7 p.256-257,Data augmentation preservando invarianzas de la tarea.
+A04-M27-T01,tema,,E2,M-A04-M27,14,alta,evaluacion,A04-M27-T03.02,A03-M23-T06|A08-M60-T02,,cubierto,B002 Ch.20 p.416-434,Reubicado al final de base DL: double descent y generalización en alta dimensión.
+A04-M27-T15,tema,,E2,M-A04-M27,15,alta,teoria,A04-M26-T03.02,A03-M23-T02,,parcial,B012 Ch.26 p.611-611,Sesgo inductivo arquitectónico (MIT): puente directo hacia M28 y M29.
+A04-M27-T09,tema,,E2,M-A04-M27,16,media,investigacion,A04-M27-T08,A01-M02-T09,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),"Optimizador Muon (frontera reciente); sin cobertura T6.2, leer paper/nota externa."
+A04-M27-T11,tema,,E2,M-A04-M27,17,media,investigacion,A04-M27-T02|A04-M27-T08,A04-M27-T01,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Maximal Update Parameterization (μP) para escalado; sin cobertura T6.2.
+A04-M28-T04,tema,,E2,M-A04-M28,1,critica,teoria,A04-M26-T03.02,A01-M02-T02,,cubierto,B010 Ch.9 p.345-346,Operación de convolución antes de la arquitectura CNN completa.
+A04-M28-T05,tema,,E2,M-A04-M28,2,alta,teoria,A04-M28-T04,,,cubierto,B010 Ch.9 p.353-356,"Pooling, stride y campo receptivo."
+A04-M28-T01,tema,,E2,M-A04-M28,3,critica,practica,A04-M28-T04|A04-M28-T05|A04-M26-T09,A04-M27-T04.01,,cubierto,B002 Ch.10 p.175-199,CNN baseline en PyTorch verificando shapes y mapas de características.
+A04-M28-T02,tema,,E2,M-A04-M28,4,critica,practica,A04-M28-T01,A04-M27-T02|A04-M27-T04.01,,cubierto,B002 Ch.11 p.200-220,Conexiones residuales (ResNet) para entrenar redes profundas estables.
+A04-M28-T03,tema,,E2,M-A04-M28,5,alta,practica,A04-M28-T01,A04-M28-T02,,cubierto,B014 Ch.12 p.930-933,FCN y predicción densa como puente hacia segmentación en E4-CVM.
+A04-M28-T06,tema,,E2,M-A04-M28,6,critica,practica,A04-M26-T06|A04-M26-T09,A04-M27-T10,,cubierto,B010 Ch.10 p.386-431,RNN y BPTT para modelado secuencial (motiva gating y atención).
+A04-M28-T07,tema,,E2,M-A04-M28,7,alta,practica,A04-M28-T06,A04-M27-T10,,cubierto,B010 Ch.10 p.420-422,LSTM para mitigar desvanecimiento de gradientes en secuencias.
+A04-M28-T08,tema,,E2,M-A04-M28,8,alta,teoria,A04-M28-T07,,,cubierto,B014 Ch.13 p.1023-1025,GRU como simplificación eficiente de LSTM.
+A04-M28-T09,tema,,E2,M-A04-M28,9,baja_diferida,teoria,A04-M28-T07,,,parcial,B010 Ch.10 p.428-431,Memoria explícita histórica; contextualiza evolución hacia atención.
+A04-M28-T10,tema,,E2,M-A04-M28,10,baja_diferida,investigacion,A04-M28-T09,,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Neural Turing Machines; lectura histórica opcional sin cobertura T6.2.
+A04-M29-T01,tema,,E3,M-A04-M29-A,1,critica,teoria,A04-M26-T02|A01-M02-T01,A04-M28-T07,,cubierto,B002 Ch.12 p.221-253,Motivación y formulación general de atención.
+A04-M29-T02.01,tema,A04-M29-T02,E3,M-A04-M29-A,2,critica,teoria,A04-M29-T01|A04-M26-T08|A01-M02-T02,A01-M02-T07,,cubierto,B002 Ch.12 p.222-227,Scaled dot-product self-attention (núcleo Q/K/V).
+A04-M29-T02.02,tema,A04-M29-T02,E3,M-A04-M29-A,3,critica,teoria,A04-M29-T02.01,,,cubierto,B003 Ch.4 p.132-133,Multi-head attention y subespacios paralelos.
+A04-M29-T05,tema,,E3,M-A04-M29-A,4,critica,teoria,A04-M29-T02.01,A01-M02-T07,,cubierto,B002 Ch.12 p.227-228,Codificación posicional para romper invariancia a permutación.
+A04-M29-T06,tema,,E3,M-A04-M29-A,5,alta,teoria,A04-M29-T05,A01-M02-T02,,cubierto,B003 Ch.4 p.125-131,"RoPE (Rotary Position Embedding), estándar en LLMs modernos."
+A04-M29-T04,tema,,E3,M-A04-M29-A,6,alta,practica,A04-M29-T02.01,,,parcial,B006 Ch.2 p.65-66,Máscaras de padding para batches de longitud variable.
+A04-M29-T03,tema,,E3,M-A04-M29-A,7,critica,practica,A04-M29-T02.01,A04-M29-T04,,cubierto,B002 Ch.12 p.237-237,Máscaras causales para evitar fuga de información futura.
+A04-M29-T07.01,tema,A04-M29-T07,E3,M-A04-M29-A,8,critica,teoria,A04-M29-T02.02|A04-M29-T05,A04-M27-T04.02|A04-M29-T04,,cubierto,B002 Ch.12 p.233-236,Bloque Transformer encoder (estilo BERT) con residuales y LayerNorm.
+A04-M29-T07.02,tema,A04-M29-T07,E3,M-A04-M29-A,9,critica,teoria,A04-M29-T02.02|A04-M29-T03|A04-M29-T05,A04-M27-T04.02|A04-M29-T06,A05-M34-T04,cubierto,B002 Ch.12 p.236-239,Bloque Transformer decoder (estilo GPT).
+A04-M29-T19,tema,,E3,M-A04-M29-A,10,critica,practica,A04-M29-T07.02|A04-M26-T09,A04-M29-T06,,cubierto,B003 Ch.4 p.140-147,Implementación didáctica completa de Transformer Decoder en PyTorch.
+A04-M29-T20,tema,,E3,M-A04-M29-A,11,critica,evaluacion,A04-M29-T03|A04-M29-T19,A04-M29-T04,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Verificación de máscaras (CMU): tests unitarios contra fuga causal; sin cobertura T6.2.
+A04-M29-T09,tema,,E3,M-A04-M29-A,12,alta,teoria,A04-M29-T07.01,A04-M28-T01,,cubierto,B014 Ch.16 p.1240-1249,Vision Transformer (ViT): puente hacia visión/multimodal en E4-CVM.
+A04-M29-T12,tema,,E3,M-A04-M29-B,1,alta,teoria,A04-M29-T02.01,A04-M28-T06,,cubierto,B010 Ch.8 p.304-304,Dependencias largas y costo cuadrático que motivan arquitecturas alternativas.
+A04-M29-T08,tema,,E3,M-A04-M29-B,2,alta,teoria,A04-M29-T12,A04-M29-T07.02,,cubierto,B017 Ch.3 p.144-150,"Atención eficiente (MQA, GQA, lineal, FlashAttention conceptual)."
+A04-M29-T10,tema,,E3,M-A04-M29-B,3,media,teoria,A04-M29-T12,A01-M04-T01,A05-M41-T03,parcial,B007 Ch.2 p.82-90,Modelos de espacio de estados (SSM) para contexto largo.
+A04-M29-T11,tema,,E3,M-A04-M29-B,4,media,teoria,A04-M29-T10,A01-M04-T01,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Dinámica de estados continuos/discretos (ZOH/HiPPO); sin cobertura T6.2.
+A04-M29-T13,tema,,E3,M-A04-M29-B,5,media,teoria,A04-M29-T10,A04-M29-T11,,parcial,B007 Ch.2 p.82-90,Mamba y selectividad dependiente de la entrada.
+A04-M29-T14,tema,,E3,M-A04-M29-B,6,media,investigacion,A04-M29-T13|A04-M29-T09,,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Visual Mamba (SSM aplicado a visión); sin cobertura T6.2.
+A04-M29-T15,tema,,E3,M-A04-M29-B,7,media,investigacion,A04-M29-T13|A04-M29-T07.02,,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Híbridos Transformer/SSM (p. ej. Jamba); sin cobertura T6.2.
+A04-M29-T16,tema,,E3,M-A04-M29-B,8,alta,teoria,A04-M29-T07.02,A04-M29-T08,,cubierto,B003 Ch.6 p.196-196,Mixture of Experts (MoE) para capacidad dispersa.
+A04-M29-T17,tema,,E3,M-A04-M29-B,9,media,teoria,A04-M29-T16,,,parcial,B003 Ch.6 p.196-196,Routing de expertos y balanceo de carga en MoE.
+A04-M29-T18,tema,,E3,M-A04-M29-B,10,media,investigacion,A04-M29-T13|A04-M29-T07.02,A04-M29-T15|A08-M60-T02,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Comparación sistemática SSM/Transformer (Berkeley); sin cobertura T6.2.
+A04-M30-T01,tema,,E3,M-A04-M30,1,media,teoria,A01-M02-T02,A01-M01-T06,,cubierto,B002 Ch.13 p.258-258,Matriz de adyacencia y representación de grafos.
+A04-M30-T02,tema,,E3,M-A04-M30,2,media,teoria,A04-M30-T01|A04-M26-T02,,,cubierto,B011 Ch.11 p.754-762,Paradigma de message passing invariante a permutaciones.
+A04-M30-T03,tema,,E3,M-A04-M30,3,media,teoria,A04-M30-T02,,,cubierto,B002 Ch.13 p.254-282,Arquitecturas GNN generales.
+A04-M30-T04,tema,,E3,M-A04-M30,4,media,practica,A04-M30-T03|A04-M26-T09,,,cubierto,B002 Ch.13 p.267-269,Implementación mínima de clasificación de nodos en PyTorch.
+A04-M30-T05,tema,,E3,M-A04-M30,5,baja_diferida,practica,A04-M30-T03,A04-M30-T04,,parcial,B011 Ch.11 p.730-809,Minería sobre grafos como cierre aplicado opcional de M30.
+A04-M31-T05,tema,,E3,M-A04-M31,1,alta,teoria,A04-M26-T03.02,,,cubierto,B010 Ch.15 p.540-570,Panorama de aprendizaje de características/representaciones.
+A04-M31-T01,tema,,E3,M-A04-M31,2,critica,teoria,A04-M31-T05|A01-M02-T01,,,cubierto,B017 Ch.2 p.67-115,"Embeddings densos para texto, visión y modalidades."
+A04-M31-T02,tema,,E3,M-A04-M31,3,alta,teoria,A04-M31-T01,,,cubierto,B010 Ch.14 p.529-532,Espacios latentes y variedades (manifolds).
+A04-M31-T03,tema,,E3,M-A04-M31,4,alta,practica,A04-M31-T02|A04-M26-T09,,,cubierto,B010 Ch.14 p.516-539,Autoencoders clásicos (puente directo hacia VAE en E4-GEN).
+A04-M31-T04,tema,,E3,M-A04-M31,5,alta,practica,A04-M31-T03,,,cubierto,B012 Ch.30 p.698-702,Objetivo de reconstrucción y diagnóstico de representaciones.
+A04-M31-T16,tema,,E3,M-A04-M31,6,media,teoria,A04-M31-T03,,,parcial,B010 Ch.15 p.542-548,Preentrenamiento y conocimiento previo incorporado.
+A04-M31-T14,tema,,E3,M-A04-M31,7,alta,teoria,A04-M31-T05,A04-M28-T04,,cubierto,B002 Ch.10 p.175-176,Invariancia y equivariancia geométrica.
+A04-M31-T13,tema,,E3,M-A04-M31,8,alta,evaluacion,A04-M31-T02,A04-M31-T14,,parcial,B012 Ch.30 p.695-697,Criterios de calidad y geometría de representaciones.
+A04-M31-T12,tema,,E3,M-A04-M31,9,media,teoria,A04-M31-T02,A04-M31-T13,,cubierto,B010 Ch.15 p.555-558,Disentanglement de factores de variación.
+A04-M31-T06,tema,,E3,M-A04-M31,10,alta,teoria,A04-M31-T05,A04-M27-T14,,cubierto,B011 Ch.6 p.399-439,Aprendizaje autosupervisado (SSL) como base de modelos fundacionales.
+A04-M31-T07,tema,,E3,M-A04-M31,11,alta,practica,A04-M31-T06,A04-M27-T14|A01-M07-T02,,cubierto,B012 Ch.30 p.716-723,Contrastive learning (InfoNCE / SimCLR; base de CLIP en E4-CVM).
+A04-M31-T15,tema,,E3,M-A04-M31,12,alta,evaluacion,A04-M31-T07,A04-M31-T13,,parcial,B011 Ch.4 p.288-288,Colapso de representaciones (reubicado junto a SSL/contrastivo).
+A04-M31-T08,tema,,E3,M-A04-M31,13,alta,teoria,A04-M31-T06,A04-M29-T07.01,,cubierto,B014 Ch.16 p.1266-1270,Masked modeling general (texto e imagen).
+A04-M31-T09,tema,,E3,M-A04-M31,14,media,investigacion,A04-M31-T08,A04-M29-T09,,parcial,B014 Ch.16 p.1266-1270,Masked Autoencoders (MAE) sobre parches visuales.
+A04-M31-T10,tema,,E3,M-A04-M31,15,alta,investigacion,A04-M31-T06,A04-M29-T09|A04-M31-T15,,cubierto,B014 Ch.16 p.1261-1265,DINO (auto-destilación visual autosupervisada).
+A04-M31-T11,tema,,E3,M-A04-M31,16,media,investigacion,A04-M31-T06,A04-M31-T15|A04-M31-T08,,parcial,B014 Ch.16 p.1266-1270,"JEPA (predicción en espacio latente, frontera actual)."
+A04-M32-T01,tema,,E3,M-A04-M32,1,critica,practica,A04-M27-T03.01,A04-M31-T05,,cubierto,B012 Ch.37 p.848-865,Transfer learning y fine-tuning como base de adaptación.
+A04-M32-T05,tema,,E3,M-A04-M32,2,alta,teoria,A04-M32-T01,,,cubierto,B010 Ch.7 p.260-261,Multitask learning y transferencia inductiva compartida.
+A04-M32-T02,tema,,E3,M-A04-M32,3,alta,teoria,A04-M32-T01,A07-M53-T03,,cubierto,B012 Ch.37 p.860-861,Domain adaptation bajo cambio de distribución.
+A04-M32-T03,tema,,E3,M-A04-M32,4,alta,teoria,A04-M32-T01,A04-M29-T07.02,,cubierto,B017 Ch.11 p.459-474,Few-shot learning / aprendizaje con pocos ejemplos.
+A04-M32-T04,tema,,E3,M-A04-M32,5,media,investigacion,A04-M32-T03,,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Meta-learning (p. ej. MAML/Reptile); sin cobertura T6.2.
+A04-M32-T06,tema,,E3,M-A04-M32,6,alta,teoria,A04-M32-T01,A07-M53-T01,,cubierto,B005 Ch.9 p.284-300,Continual learning en entornos no estacionarios.
+A04-M32-T08,tema,,E3,M-A04-M32,7,alta,evaluacion,A04-M32-T06,,,parcial,B005 Ch.9 p.284-300,Olvido catastrófico y medición de retención vs. plasticidad.
+A04-M32-T07,tema,,E3,M-A04-M32,8,media,investigacion,A04-M32-T02,,,parcial,B012 Ch.37 p.860-861,Test-time adaptation (adaptación sin etiquetas en inferencia).
+A04-M32-T09,tema,,E3,M-A04-M32,9,media,investigacion,A04-M32-T07,A04-M29-T09,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Test-time prompt tuning; sin cobertura T6.2.
+A04-M32-T10,tema,,E3,M-A04-M32,10,baja_diferida,investigacion,A04-M32-T09,,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Dynamic prefix weighting; tema específico de frontera sin cobertura T6.2.
+A04-M32-T11,tema,,E3,M-A04-M32,11,baja_diferida,investigacion,A04-M32-T07,A01-M06-T01,,externo_registrado,hueco_pedagogico (R042),Probabilistic prompting; recurso externo R042 pendiente de verificación.
+A04-M32-T12,tema,,E3,M-A04-M32,12,media,teoria,A04-M32-T01,A04-M32-T06,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Personalización de modelos; sin cobertura T6.2.
+A04-M26-T03,agrupador,,no_aplica,no_aplica,,no_aplica,agrupador,,,,no_aplica,estructura_original_csv,Agrupador curricular preservado para jerarquía padre_id (no evaluable).
+A04-M27-T03,agrupador,,no_aplica,no_aplica,,no_aplica,agrupador,,,,no_aplica,estructura_original_csv,Agrupador curricular preservado para jerarquía padre_id (no evaluable).
+A04-M27-T04,agrupador,,no_aplica,no_aplica,,no_aplica,agrupador,,,,no_aplica,estructura_original_csv,Agrupador curricular preservado para jerarquía padre_id (no evaluable).
+A04-M29-T02,agrupador,,no_aplica,no_aplica,,no_aplica,agrupador,,,,no_aplica,estructura_original_csv,Agrupador curricular preservado para jerarquía padre_id (no evaluable).
+A04-M29-T07,agrupador,,no_aplica,no_aplica,,no_aplica,agrupador,,,,no_aplica,estructura_original_csv,Agrupador curricular preservado para jerarquía padre_id (no evaluable).
+A03-M24-T01,tema,,E4-RLB,M-A03-M24,1,alta,teoria,A01-M05-T04|A01-M06-T01,,,cubierto,B010 Ch.16 p.572-602,Modelos gráficos probabilísticos como marco general de dependencias condicionales.
+A03-M24-T02,tema,,E4-RLB,M-A03-M24,2,alta,teoria,A03-M24-T01,,,cubierto,B001 Ch.8 p.284-289,Redes bayesianas (DAGs dirigidos) y factorización conjunta.
+A03-M24-T07,tema,,E4-RLB,M-A03-M24,3,media,teoria,A01-M05-T04|A01-M06-T04,,,parcial,B001 Ch.6 p.214-216,Distribuciones conjugadas (Dirichlet) para inferencia analítica discreta.
+A03-M24-T04,tema,,E4-RLB,M-A03-M24,4,alta,practica,A01-M05-T02|A01-M05-T05,A01-M05-T09,,cubierto,B010 Ch.17 p.604-618,Muestreo Monte Carlo y MCMC cuando la posterior es intratable.
+A03-M24-T03,tema,,E4-RLB,M-A03-M24,5,alta,teoria,A01-M06-T01|A01-M07-T04,A03-M22-T15,,cubierto,B010 Ch.19 p.652-664,"Inferencia variacional (ELBO/KL), puente directo hacia VAE."
+A03-M24-T08,tema,,E4-RLB,M-A03-M24,6,media,teoria,A01-M06-T01,A03-M22-T05,,parcial,B010 Ch.5 p.162-164,Modelos no paramétricos como base conceptual previa a GPs.
+A03-M24-T05,tema,,E4-RLB,M-A03-M24,7,alta,teoria,A01-M05-T07|A03-M24-T08,A03-M22-T07,,cubierto,B009 Ch.18 p.397-399,Procesos Gaussianos (núcleo de covarianza e incertidumbre predictiva).
+A03-M24-T09,tema,,E4-RLB,M-A03-M24,8,media,practica,A03-M24-T05,,,cubierto,B009 Ch.19 p.417-432 (R028),Optimización bayesiana con modelos subrogados (R028 pendiente verificar).
+A03-M24-T06,tema,,E4-RLB,M-A03-M24,9,media,investigacion,A03-M24-T03,A04-M26-T02|A03-M24-T04,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Bayesian Neural Networks; sin cobertura dedicada T6.2.
+A03-M25-T01,tema,,E4-RLB,M-A03-M25-A,1,critica,teoria,A01-M05-T03,A01-M05-T09,,cubierto,B002 Ch.19 p.388-392,"Procesos de decisión de Markov (estados, acciones, transiciones)."
+A03-M25-T02,tema,,E4-RLB,M-A03-M25-A,2,critica,teoria,A03-M25-T01,A01-M05-T05,,cubierto,B002 Ch.19 p.389-391,"Función de recompensa, retorno descontado y MRP."
+A03-M25-T03,tema,,E4-RLB,M-A03-M25-A,3,critica,teoria,A03-M25-T01,,,cubierto,B002 Ch.19 p.392-392,Políticas deterministas y estocásticas (base para LLM como política).
+A03-M25-T04,tema,,E4-RLB,M-A03-M25-A,4,critica,teoria,A03-M25-T02|A03-M25-T03,,,cubierto,B002 Ch.19 p.394-395,"Funciones de valor V(s) y acción-valor Q(s,a)."
+A03-M25-T05,tema,,E4-RLB,M-A03-M25-A,5,critica,teoria,A03-M25-T04,,,cubierto,B002 Ch.19 p.394-395,Ecuaciones de Bellman de expectativa y optimalidad.
+A03-M25-T07,tema,,E4-RLB,M-A03-M25-A,6,alta,practica,A03-M25-T05,,,cubierto,B002 Ch.19 p.397-397,Programación dinámica (iteración de política/valor) con modelo conocido.
+A03-M25-T15,tema,,E4-RLB,M-A03-M25-A,7,alta,teoria,A03-M25-T02|A03-M25-T03,,,cubierto,B013 Ch.18 p.877-877,"Balance exploración-explotación (epsilon-greedy, entropía)."
+A03-M25-T08,tema,,E4-RLB,M-A03-M25-A,8,alta,practica,A03-M25-T05|A03-M25-T15|A02-M09-T02,,,cubierto,B013 Ch.18 p.876-880,Q-learning tabular en entorno discreto sintético.
+A03-M25-T10,tema,,E4-RLB,M-A03-M25-A,9,critica,practica,A03-M25-T03|A03-M25-T04|A01-M08-T06,A01-M03-T07|A04-M26-T06,,cubierto,B002 Ch.19 p.403-408,Policy gradient (REINFORCE): puente directo hacia RLHF/RLVR en A05-M35.
+A03-M25-T06,tema,,E4-RLB,M-A03-M25-B,1,media,teoria,A03-M25-T05,,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Teoría de punto fijo/contracción de Banach para Bellman; sin cobertura T6.2.
+A03-M25-T09,tema,,E4-RLB,M-A03-M25-B,2,alta,practica,A03-M25-T08|A04-M26-T09,A04-M27-T02,,cubierto,B013 Ch.18 p.877-877,"DQN (replay buffer, target network) aproximando Q con redes neuronales."
+A03-M25-T11,tema,,E4-RLB,M-A03-M25-B,3,alta,practica,A03-M25-T10|A04-M26-T09,,,cubierto,B002 Ch.19 p.408-408,Actor-critic reduciendo varianza del policy gradient (base de PPO).
+A03-M25-T12,tema,,E4-RLB,M-A03-M25-B,4,media,investigacion,A03-M25-T11,A01-M07-T01,,parcial,B013 Ch.18 p.884-884,SAC (maximum entropy RL para control continuo).
+A03-M25-T13,tema,,E4-RLB,M-A03-M25-B,5,media,teoria,A03-M25-T03,,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Aprendizaje por imitación; sin cobertura dedicada T6.2.
+A03-M25-T14,tema,,E4-RLB,M-A03-M25-B,6,media,practica,A03-M25-T13|A04-M26-T09,,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Behavioral cloning (supervisado sobre demostraciones); sin cobertura T6.2.
+A03-M25-T16,tema,,E4-RLB,M-A03-M25-B,7,media,investigacion,A03-M25-T09,A03-M25-T14,,cubierto,B002 Ch.19 p.409-409,Offline RL (distribución fuera de soporte en datasets fijos).
+A03-M25-T17,tema,,E4-RLB,M-A03-M25-B,8,media,investigacion,A03-M25-T07|A03-M25-T11,,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Model-based RL (planificación sobre dinámica aprendida); sin cobertura T6.2.
+A03-M25-T18,tema,,E4-RLB,M-A03-M25-B,9,baja_diferida,investigacion,A03-M25-T11,A04-M32-T05,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Multitask RL; sin cobertura T6.2.
+A05-M38-T01,tema,,E4-CVM,M-A05-M38,1,alta,teoria,A01-M02-T02,,,cubierto,B012 Ch.5 p.119-128,Modelo de cámara pinhole y formación física de imágenes.
+A05-M38-T03,tema,,E4-CVM,M-A05-M38,2,alta,practica,A04-M28-T04,A05-M39-T03,A05-M39-T03,cubierto,B012 Ch.15 p.302-330,Filtrado espacial/frecuencial de imágenes (base de kernels).
+A05-M38-T04,tema,,E4-CVM,M-A05-M38,3,alta,teoria,A05-M38-T03,,,cubierto,B012 Ch.2 p.71-75,Detección de bordes y gradientes visuales.
+A05-M38-T05,tema,,E4-CVM,M-A05-M38,4,alta,teoria,A05-M38-T04,,,cubierto,B012 Ch.2 p.71-75,Características visuales locales e invarianzas.
+A05-M38-T02,tema,,E4-CVM,M-A05-M38,5,alta,teoria,A05-M38-T01|A01-M02-T02,,,cubierto,B012 Ch.39 p.888-920,Geometría proyectiva y transformaciones entre vistas (puente a 3D).
+A05-M38-T06,tema,,E4-CVM,M-A05-M38,6,media,practica,A05-M38-T05|A05-M38-T02,,,parcial,B012 Ch.40 p.921-947,Emparejamiento de correspondencias entre imágenes.
+A05-M38-T07,tema,,E4-CVM,M-A05-M38,7,critica,practica,A04-M28-T01,A04-M29-T09|A07-M53-T01,,cubierto,B012 Ch.50 p.1108-1117,Clasificación moderna de imágenes (CNN/ResNet/ViT).
+A05-M38-T08,tema,,E4-CVM,M-A05-M38,8,critica,practica,A05-M38-T07,A04-M28-T02,,cubierto,B012 Ch.50 p.1118-1130,"Detección y localización de objetos (IoU, mAP, cajas)."
+A05-M38-T09,tema,,E4-CVM,M-A05-M38,9,critica,practica,A05-M38-T07|A04-M28-T03,,,cubierto,B012 Ch.50 p.1131-1132,Segmentación semántica y de instancias.
+A05-M38-T10,tema,,E4-CVM,M-A05-M38,10,media,practica,A05-M38-T03|A04-M28-T03,,,cubierto,B012 Ch.27 p.631-632,Restauración y denoising de imágenes.
+A05-M38-T11,tema,,E4-CVM,M-A05-M38,11,media,practica,A05-M38-T10,,,cubierto,B011 Ch.10 p.714-725,Superresolución espacial como problema inverso visual.
+A05-M38-T12,tema,,E4-CVM,M-A05-M38,12,baja_diferida,practica,A05-M38-T07,,,cubierto,B011 Ch.3 p.267-270,Transferencia de estilo neuronal (aplicación didáctica opcional).
+A05-M40-T01,tema,,E4-CVM,M-A05-M40,1,critica,teoria,A05-M38-T03,A05-M38-T06,,cubierto,B012 Ch.48 p.1077-1092,Flujo óptico y estimación de movimiento entre cuadros.
+A05-M40-T03,tema,,E4-CVM,M-A05-M40,2,alta,teoria,A05-M40-T01,A05-M38-T06,,parcial,B012 Ch.46 p.1049-1062,Correspondencia temporal entre frames.
+A05-M40-T02.02,tema,A05-M40-T02,E4-CVM,M-A05-M40,3,alta,practica,A05-M38-T08|A05-M40-T03,,,parcial,B011 Ch.11 p.784-786,Object tracking a través de secuencias.
+A05-M40-T02.01,tema,A05-M40-T02,E4-CVM,M-A05-M40,4,media,investigacion,A05-M40-T03,,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Point tracking denso (p. ej. PIPs/CoTracker); sin cobertura T6.2.
+A05-M40-T04,tema,,E4-CVM,M-A05-M40,5,alta,practica,A05-M38-T07|A05-M40-T01,A04-M28-T07,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Reconocimiento de acciones en video; sin cobertura T6.2.
+A05-M40-T05,tema,,E4-CVM,M-A05-M40,6,alta,practica,A05-M40-T04,,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Segmentación temporal de acciones; sin cobertura T6.2.
+A05-M40-T07,tema,,E4-CVM,M-A05-M40,7,media,investigacion,A05-M40-T05,,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Detección de fronteras de eventos; sin cobertura T6.2.
+A05-M40-T08,tema,,E4-CVM,M-A05-M40,8,media,investigacion,A05-M40-T05,,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Localización temporal de momentos/acciones; sin cobertura T6.2.
+A05-M40-T06,tema,,E4-CVM,M-A05-M40,9,media,investigacion,A05-M40-T04,,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Anticipación de acciones futuras; sin cobertura T6.2.
+A05-M40-T11,tema,,E4-CVM,M-A05-M40,10,alta,teoria,A04-M29-T09|A05-M40-T04,,,parcial,B014 Ch.16 p.1273-1280,Video Transformers (atención espacio-temporal).
+A05-M40-T09,tema,,E4-CVM,M-A05-M40,11,media,investigacion,A05-M40-T07,A05-M40-T11,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Resumen automático de video; sin cobertura T6.2.
+A05-M40-T10,tema,,E4-CVM,M-A05-M40,12,alta,investigacion,A05-M40-T11,A05-M43-T01,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Video Question Answering; sin cobertura T6.2.
+A05-M40-T12,tema,,E4-CVM,M-A05-M40,13,media,investigacion,A05-M40-T01|A05-M38-T11,,,externo_registrado,hueco_pedagogico (R011),Superresolución temporal / interpolación de frames (R011 pendiente).
+A05-M42-T08,tema,,E4-CVM,M-A05-M42,1,alta,teoria,A05-M38-T02|A05-M38-T06,,,cubierto,B012 Ch.44 p.1009-1025,Reconstrucción 3D multi-vista (base geométrica).
+A05-M42-T01,tema,,E4-CVM,M-A05-M42,2,alta,teoria,A05-M42-T08,,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Representación de nubes de puntos 3D; sin cobertura T6.2.
+A05-M42-T02,tema,,E4-CVM,M-A05-M42,3,media,practica,A05-M42-T01|A04-M26-T09,,,externo_registrado,hueco_pedagogico (R035),PointNet (arquitectura invariante a permutación; R035 pendiente).
+A05-M42-T06,tema,,E4-CVM,M-A05-M42,4,baja_diferida,teoria,A05-M42-T01,,,externo_registrado,hueco_pedagogico (R038),Moving Least Squares para reconstrucción de superficies (R038 pendiente).
+A05-M42-T07,tema,,E4-CVM,M-A05-M42,5,baja_diferida,teoria,A05-M42-T01,,,externo_registrado,hueco_pedagogico (R038),Marching Squares/Cubes para extracción de mallas (R038 pendiente).
+A05-M42-T05,tema,,E4-CVM,M-A05-M42,6,alta,teoria,A04-M26-T03.02|A01-M03-T02,,,parcial,B012 Ch.38 p.884-886,Representaciones implícitas neuronales (campos continuos / SDF).
+A05-M42-T09,tema,,E4-CVM,M-A05-M42,7,alta,teoria,A05-M42-T08|A05-M42-T05,,,cubierto,B012 Ch.45 p.1035-1039,Renderizado volumétrico diferenciable.
+A05-M42-T03,tema,,E4-CVM,M-A05-M42,8,alta,practica,A05-M42-T05|A05-M42-T09,,,cubierto,B012 Ch.45 p.1032-1033 (R036|R039|R026),NeRF: síntesis de vistas desde imágenes calibradas.
+A05-M42-T04,tema,,E4-CVM,M-A05-M42,9,alta,investigacion,A05-M42-T09|A05-M42-T01,A05-M42-T03,,externo_registrado,hueco_pedagogico (R037),3D Gaussian Splatting (renderizado rápido explícito; R037 pendiente).
+A05-M43-T04,tema,,E4-CVM,M-A05-M43,1,alta,teoria,A04-M29-T02.01|A05-M38-T07,,,parcial,B014 Ch.16 p.1281-1286,Taxonomía de interacciones y fusión temprana/intermedia/tardía.
+A05-M43-T03,tema,,E4-CVM,M-A05-M43,2,media,teoria,A05-M43-T04,,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Tensor fusion multimodal (TFN/LMF); sin cobertura T6.2.
+A05-M43-T05.01,tema,A05-M43-T05,E4-CVM,M-A05-M43,3,critica,teoria,A04-M31-T07|A05-M38-T07,A05-M33-T03,,cubierto,B017 Ch.9 p.366-366,Representaciones coordinadas (espacio compartido tipo CLIP).
+A05-M43-T06,tema,,E4-CVM,M-A05-M43,4,critica,teoria,A05-M43-T05.01,,,cubierto,B012 Ch.51 p.1140-1148,Alineamiento multimodal contrastivo entre modalidades.
+A05-M43-T17,tema,,E4-CVM,M-A05-M43,5,alta,practica,A05-M43-T06,,,parcial,B017 Ch.9 p.378-382,Alineamiento de espacios latentes (UNIST; p. ej. Q-Former / BLIP-2).
+A05-M43-T05.02,tema,A05-M43-T05,E4-CVM,M-A05-M43,6,alta,teoria,A05-M43-T05.01|A04-M29-T07.01,,,parcial,B014 Ch.16 p.1273-1280,Representaciones unificadas en un solo backbone.
+A05-M43-T01,tema,,E4-CVM,M-A05-M43,7,critica,practica,A05-M43-T06|A04-M29-T09,,,cubierto,B017 Ch.9 p.360-397,Vision-Language Models (VLM): arquitectura y evaluación.
+A05-M43-T02,tema,,E4-CVM,M-A05-M43,8,critica,practica,A05-M43-T01,A05-M34-T02,,cubierto,B017 Ch.9 p.377-394,Multimodal LLMs (MLLM) conectando encoders visuales a LLM.
+A05-M43-T08,tema,,E4-CVM,M-A05-M43,9,alta,evaluacion,A05-M43-T01,,,cubierto,B012 Ch.51 p.1157-1157,Visual Question Answering como benchmark multimodal clásico.
+A05-M43-T07,tema,,E4-CVM,M-A05-M43,10,alta,teoria,A05-M43-T01|A05-M38-T08,,A05-M35-T15,parcial,B012 Ch.51 p.1149-1155,Grounding multimodal región-texto (relacionado a grounding de agentes).
+A05-M43-T09,tema,,E4-CVM,M-A05-M43,11,alta,investigacion,A05-M43-T04,A05-M40-T04|A05-M39-T03,,externo_registrado,hueco_pedagogico (R013),Aprendizaje multimodal audio-video (R013 pendiente verificar).
+A05-M43-T10,tema,,E4-CVM,M-A05-M43,12,media,investigacion,A05-M43-T06,,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Co-learning multimodal; sin cobertura T6.2.
+A05-M43-T11,tema,,E4-CVM,M-A05-M43,13,media,investigacion,A05-M43-T06,A06-M49-T09,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Destilación cross-modal; sin cobertura T6.2.
+A05-M43-T12,tema,,E4-CVM,M-A05-M43,14,media,investigacion,A05-M43-T02,,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Razonamiento modular multimodal; sin cobertura T6.2.
+A05-M43-T13,tema,,E4-CVM,M-A05-M43,15,media,investigacion,A05-M43-T02,A06-M49-T04.01,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Cuantificación/eficiencia multimodal (no bloquea por A06-M49); sin cobertura T6.2.
+A05-M43-T14,tema,,E4-CVM,M-A05-M43,16,media,investigacion,A05-M43-T02|A05-M43-T05.02,,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Modelos omni any-to-any; sin cobertura T6.2.
+A05-M43-T15,tema,,E4-CVM,M-A05-M43,17,alta,investigacion,A05-M43-T02,A05-M35-T03|A05-M35-T05,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Post-training multimodal; sin cobertura T6.2.
+A05-M43-T16,tema,,E4-CVM,M-A05-M43,18,media,investigacion,A05-M43-T02|A05-M43-T07,A05-M35-T18,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Agentes multimodales (POSTECH); sin cobertura T6.2.
+A05-M36-T01,tema,,E4-GEN,M-A05-M36,1,alta,teoria,A01-M05-T03|A04-M26-T09,A01-M06-T03,,cubierto,B012 Ch.32 p.754-760,Modelos generativos autorregresivos de densidad exacta.
+A05-M36-T03,tema,,E4-GEN,M-A05-M36,2,critica,practica,A04-M31-T03|A01-M07-T04,A03-M24-T03,,cubierto,B002 Ch.17 p.341-362,"VAE (ELBO, truco de reparametrización): base de latent diffusion."
+A05-M36-T04,tema,,E4-GEN,M-A05-M36,3,alta,teoria,A01-M03-T05|A01-M06-T03,A04-M26-T09,,cubierto,B002 Ch.16 p.318-340,Normalizing flows (cambio de variable y Jacobiano invertible).
+A05-M36-T02,tema,,E4-GEN,M-A05-M36,4,alta,practica,A04-M26-T07|A04-M26-T09,A01-M07-T04,,cubierto,B002 Ch.15 p.290-317 (R024),GAN y entrenamiento adversarial (R024 pendiente verificar).
+A05-M36-T05,tema,,E4-GEN,M-A05-M36,5,alta,teoria,A05-M36-T03,A05-M36-T02,,cubierto,B012 Ch.34 p.796-819,Generación condicionada por clase/texto/imagen.
+A05-M36-T06,tema,,E4-GEN,M-A05-M36,6,alta,practica,A05-M36-T03|A04-M28-T01,,,cubierto,B006 Ch.5 p.131-151,Panorama práctico de generación de imágenes.
+A05-M36-T08,tema,,E4-GEN,M-A05-M36,7,alta,practica,A05-M36-T05|A05-M36-T06,A05-M43-T05.01,,cubierto,B006 Ch.9 p.239-244,Generación multimodal texto-a-imagen.
+A05-M36-T07,tema,,E4-GEN,M-A05-M36,8,media,investigacion,A05-M36-T06,A05-M40-T01,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Generación de video (coherencia temporal); sin cobertura T6.2.
+A05-M37-T11,tema,,E4-GEN,M-A05-M37,1,critica,practica,A04-M28-T02|A04-M28-T03,,,cubierto,B011 Ch.5 p.339-342,Arquitectura U-Net (backbone estándar de denoising en difusión).
+A05-M37-T01.01,tema,A05-M37-T01,E4-GEN,M-A05-M37,2,critica,teoria,A01-M05-T02,A01-M05-T08|A01-M05-T09,,cubierto,B006 Ch.5 p.133-140,Proceso directo de difusión (adición progresiva de ruido gaussiano).
+A05-M37-T01.02,tema,A05-M37-T01,E4-GEN,M-A05-M37,3,critica,teoria,A05-M37-T01.01|A05-M36-T03,,,cubierto,B006 Ch.5 p.141-142,Proceso inverso de denoising variacional.
+A05-M37-T02,tema,,E4-GEN,M-A05-M37,4,critica,practica,A05-M37-T01.02|A05-M37-T11,,,cubierto,B006 Ch.5 p.146-146 (R031),DDPM mínimo en PyTorch sobre dataset sintético o pequeño (R031 pendiente).
+A05-M37-T08,tema,,E4-GEN,M-A05-M37,5,alta,practica,A05-M37-T02|A05-M36-T05,,,cubierto,B006 Ch.6 p.154-156,Classifier-free guidance para control de fidelidad/condición.
+A05-M37-T03,tema,,E4-GEN,M-A05-M37,6,alta,practica,A05-M37-T02,,,cubierto,B006 Ch.7 p.180-183 (R031),DDIM: muestreo determinista acelerado (R031 pendiente).
+A05-M37-T04,tema,,E4-GEN,M-A05-M37,7,alta,teoria,A05-M37-T01.01|A01-M03-T04,,,cubierto,B010 Ch.18 p.632-633 (R113),Score matching (estimación del gradiente del log-densidad; R113 pendiente).
+A05-M37-T06,tema,,E4-GEN,M-A05-M37,8,alta,teoria,A05-M37-T04,A01-M04-T01|A01-M04-T02,,parcial,B002 Ch.18 p.363-387,Difusión continua (puente a ODE/SDE bajo demanda en A01-M04).
+A05-M37-T07,tema,,E4-GEN,M-A05-M37,9,media,investigacion,A05-M37-T06,A01-M04-T04,,externo_registrado,hueco_pedagogico (R032),DPM-Solver (resolvedor ODE rápido; R032 pendiente).
+A05-M37-T10,tema,,E4-GEN,M-A05-M37,10,alta,investigacion,A05-M37-T06,A01-M04-T06,,externo_registrado,hueco_pedagogico (R033),Flow Matching / Rectified Flow (R033 pendiente).
+A05-M37-T05,tema,,E4-GEN,M-A05-M37,11,critica,practica,A05-M37-T02|A05-M36-T03,,,cubierto,B006 Ch.9 p.229-232,Latent Diffusion (difusión en espacio latente de VAE).
+A05-M37-T12,tema,,E4-GEN,M-A05-M37,12,alta,investigacion,A05-M37-T05,A04-M29-T09,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Diffusion Transformers (DiT); prioridad alta aunque sin cobertura T6.2.
+A05-M37-T16,tema,,E4-GEN,M-A05-M37,13,media,investigacion,A05-M37-T03,,,parcial,B002 Ch.18 p.378-378,Panorama de aceleración de difusión (POSTECH).
+A05-M37-T17,tema,,E4-GEN,M-A05-M37,14,media,investigacion,A05-M37-T03,A05-M37-T10,,externo_registrado,hueco_pedagogico (R016|R034),Destilación de modelos generativos (UNIST; R016/R034 pendientes).
+A05-M37-T13,tema,,E4-GEN,M-A05-M37,15,media,investigacion,A05-M37-T03,,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Muestreo paralelo en difusión; sin cobertura T6.2.
+A05-M37-T14,tema,,E4-GEN,M-A05-M37,16,media,investigacion,A05-M37-T16,,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Feature reuse para acelerar denoising; sin cobertura T6.2.
+A05-M37-T09,tema,,E4-GEN,M-A05-M37,17,media,investigacion,A05-M37-T04|A05-M37-T08,A05-M42-T03,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Score Distillation Sampling (SDS/VSD); sin cobertura T6.2.
+A05-M37-T15,tema,,E4-GEN,M-A05-M37,18,media,investigacion,A05-M37-T02,A05-M34-T03,,externo_registrado,hueco_pedagogico (R040),Diffusion Language Models (R040 pendiente).
+A05-M33-T01,tema,,E4-LLM,M-A05-M33,1,critica,practica,A02-M09-T01,,,cubierto,B017 Ch.2 p.68-93,Tokenización como entrada de todo pipeline NLP/LLM.
+A05-M33-T02,tema,,E4-LLM,M-A05-M33,2,critica,practica,A05-M33-T01,,,cubierto,B003 Ch.2 p.71-75,BPE y tokenización por subwords implementable desde cero.
+A05-M33-T03,tema,,E4-LLM,M-A05-M33,3,alta,teoria,A05-M33-T01|A04-M31-T01,,,cubierto,B017 Ch.2 p.94-99,Token y word embeddings.
+A05-M33-T04,tema,,E4-LLM,M-A05-M33,4,alta,practica,A05-M33-T03|A04-M28-T06,A04-M29-T07.01,,cubierto,B017 Ch.4 p.160-191,Clasificación textual reproducible.
+A05-M33-T05,tema,,E4-LLM,M-A05-M33,5,baja_diferida,teoria,A05-M33-T01,,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Parsing sintáctico clásico (CFG/CYK); prioridad baja frente a LLMs.
+A05-M33-T11,tema,,E4-LLM,M-A05-M33,6,baja_diferida,teoria,A05-M33-T05|A05-M33-T03,,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Neural dependency parsing; sin cobertura T6.2.
+A05-M33-T06,tema,,E4-LLM,M-A05-M33,7,media,teoria,A05-M33-T03,,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Resolución de correferencia; sin cobertura T6.2.
+A05-M33-T07,tema,,E4-LLM,M-A05-M33,8,alta,teoria,A04-M28-T07|A05-M33-T03,A04-M29-T01,,cubierto,B014 Ch.15 p.1223-1225,Arquitecturas encoder-decoder (seq2seq).
+A05-M33-T08,tema,,E4-LLM,M-A05-M33,9,alta,practica,A05-M33-T07,A04-M29-T07.02,,cubierto,B002 Ch.12 p.240-241,Traducción automática como caso paradigmático seq2seq.
+A05-M33-T09,tema,,E4-LLM,M-A05-M33,10,alta,practica,A05-M33-T03,A04-M29-T07.01,,cubierto,B014 Ch.15 p.1178-1179,Question Answering extractivo/generativo.
+A05-M33-T10.01,tema,A05-M33-T10,E4-LLM,M-A05-M33,11,alta,practica,A05-M33-T02|A05-M33-T03,A04-M29-T07.02,,cubierto,B014 Ch.15 p.1173-1177,Generación autorregresiva de texto.
+A05-M33-T10.02,tema,A05-M33-T10,E4-LLM,M-A05-M33,12,media,practica,A05-M33-T10.01,A07-M53-T02,,parcial,B007 Ch.3 p.150-151,Generación de código con LLMs (depurado falso vínculo con A02-M17-X06).
+A05-M33-T12,tema,,E4-LLM,M-A05-M33,13,media,investigacion,A05-M33-T03,A03-M20-T05,,parcial,B010 Ch.12 p.493-496,Representación del conocimiento en NLP (POSTECH).
+A05-M34-T03,tema,,E4-LLM,M-A05-M34,1,critica,teoria,A01-M07-T02,A05-M33-T02|A04-M29-T07.02,,cubierto,B003 Ch.2 p.51-98,Modelado de lenguaje probabilístico y perplejidad.
+A05-M34-T01,tema,,E4-LLM,M-A05-M34,2,alta,teoria,A04-M29-T07.01,A05-M33-T02,,cubierto,B014 Ch.15 p.1134-1163,"BERT (encoder-only, MLM)."
+A05-M34-T02,tema,,E4-LLM,M-A05-M34,3,critica,teoria,A05-M34-T03|A04-M29-T07.02,,,cubierto,B014 Ch.15 p.1164-1187,GPT (decoder-only causal).
+A05-M34-T04,tema,,E4-LLM,M-A05-M34,4,critica,practica,A05-M34-T02,,A04-M29-T07.02,cubierto,B007 Ch.2 p.112-122,"Decodificación autoregresiva (greedy, top-k, top-p, temperatura)."
+A05-M34-T14,tema,,E4-LLM,M-A05-M34,5,media,investigacion,A05-M34-T04,,,externo_registrado,hueco_pedagogico (R045),Decodificación contrastiva (R045 pendiente verificar).
+A05-M34-T05,tema,,E4-LLM,M-A05-M34,6,critica,practica,A05-M34-T02|A04-M29-T19,A04-M29-T20|A05-M33-T02,,cubierto,B003 Ch.4 p.140-147,Construcción de un mini-LLM desde cero en PyTorch (M4 Pro 24 GB).
+A05-M34-T06,tema,,E4-LLM,M-A05-M34,7,alta,teoria,A05-M34-T03,A03-M21-T01,,cubierto,B007 Ch.2 p.74-81,"Curación, deduplicación y mezcla de datos para preentrenamiento."
+A05-M34-T07,tema,,E4-LLM,M-A05-M34,8,critica,teoria,A05-M34-T05|A05-M34-T06,,,cubierto,B017 Ch.12 p.487-488,Dinámica del pre-training a escala.
+A05-M34-T08,tema,,E4-LLM,M-A05-M34,9,alta,evaluacion,A05-M34-T07,A06-M50-T01,,cubierto,B007 Ch.2 p.91-101,Scaling laws (cómputo-óptimo tipo Chinchilla).
+A05-M34-T09,tema,,E4-LLM,M-A05-M34,10,media,teoria,A05-M34-T07,A04-M32-T01,,parcial,B008 Ch.5 p.206-257,Continual pre-training para adaptación de dominio.
+A05-M34-T10,tema,,E4-LLM,M-A05-M34,11,critica,practica,A05-M34-T07,A06-M49-T01,,cubierto,B008 Ch.5 p.206-257,Supervised Fine-Tuning (SFT) reproducible.
+A05-M34-T11,tema,,E4-LLM,M-A05-M34,12,alta,practica,A05-M34-T10,A06-M49-T01,,cubierto,B017 Ch.12 p.503-510,Instruction tuning para seguimiento de instrucciones.
+A05-M34-T12,tema,,E4-LLM,M-A05-M34,13,alta,practica,A05-M34-T11,,,cubierto,B014 Ch.15 p.1188-1211,Dialogue fine-tuning / formato conversacional multi-turno.
+A05-M34-T13,tema,,E4-LLM,M-A05-M34,14,alta,evaluacion,A05-M34-T04|A05-M34-T10,A07-M53-T01,,cubierto,B003 Ch.5 p.189-191,Alucinaciones y limitaciones fundamentales de LLMs.
+A05-M35-T01,tema,,E4-LLM,M-A05-M35,1,critica,teoria,A05-M34-T10|A03-M25-T03,A03-M25-T10,,parcial,B007 Ch.2 p.107-111,LLM formulado como política estocástica sobre tokens.
+A05-M35-T02,tema,,E4-LLM,M-A05-M35,2,critica,teoria,A05-M35-T01|A03-M25-T02,,,cubierto,B017 Ch.12 p.519-527,Modelado de recompensas a partir de preferencias.
+A05-M35-T07,tema,,E4-LLM,M-A05-M35,3,alta,teoria,A05-M35-T01|A01-M07-T04,,,parcial,B008 Ch.6 p.275-276,Regularización KL respecto a la política de referencia.
+A05-M35-T03,tema,,E4-LLM,M-A05-M35,4,critica,teoria,A05-M35-T02|A05-M35-T07|A03-M25-T10,,,cubierto,B017 Ch.12 p.518-527 (R052),RLHF (alineamiento clásico con política y recompensa; R052 pendiente).
+A05-M35-T05,tema,,E4-LLM,M-A05-M35,5,critica,practica,A05-M35-T02|A05-M35-T07,,,cubierto,B008 Ch.6 p.277-278,DPO (optimización directa de preferencias sin reward model online).
+A05-M35-T06,tema,,E4-LLM,M-A05-M35,6,media,investigacion,A05-M35-T05,,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),KTO (preferencias binarias no emparejadas); sin cobertura T6.2.
+A05-M35-T04,tema,,E4-LLM,M-A05-M35,7,alta,investigacion,A05-M35-T01|A03-M25-T10,A05-M35-T07,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),"RLVR (recompensas verificables; frontera de razonamiento), sin cobertura T6.2."
+A05-M35-T08,tema,,E4-LLM,M-A05-M35,8,alta,teoria,A05-M34-T04|A05-M34-T11,A05-M35-T04,,cubierto,B017 Ch.6 p.260-269,Razonamiento paso a paso en LLMs.
+A05-M35-T09,tema,,E4-LLM,M-A05-M35,9,alta,teoria,A05-M35-T08,,,cubierto,B007 Ch.2 p.120-122,"Cómputo en tiempo de inferencia (verificadores, muestreo múltiple)."
+A05-M35-T10,tema,,E4-LLM,M-A05-M35,10,alta,evaluacion,A05-M35-T09,,,parcial,B007 Ch.2 p.120-122,Escalado en test-time y compromiso costo vs. exactitud.
+A05-M35-T14,tema,,E4-LLM,M-A05-M35,11,critica,practica,A05-M34-T04|A04-M31-T01,,,cubierto,B007 Ch.6 p.277-298 (R023),RAG (recuperación densa/léxica y evaluación; R023 pendiente).
+A05-M35-T15,tema,,E4-LLM,M-A05-M35,12,alta,evaluacion,A05-M35-T14|A05-M34-T13,,A05-M43-T07,cubierto,B017 Ch.8 p.351-351,Grounding de respuestas y mitigación de alucinaciones.
+A05-M35-T16,tema,,E4-LLM,M-A05-M35,13,alta,practica,A05-M34-T11,,,cubierto,B007 Ch.6 p.302-304,Uso de herramientas externas (tool use).
+A05-M35-T17,tema,,E4-LLM,M-A05-M35,14,alta,practica,A05-M35-T16,,,parcial,B007 Ch.6 p.302-304,Function calling estructurado con validación de esquemas.
+A05-M35-T18,tema,,E4-LLM,M-A05-M35,15,alta,practica,A05-M35-T14|A05-M35-T17,,,cubierto,B007 Ch.6 p.299-328,"Arquitecturas agénticas (bucles, memoria, control)."
+A05-M35-T12,tema,,E4-LLM,M-A05-M35,16,alta,teoria,A05-M35-T18,,,cubierto,B007 Ch.6 p.305-321,Planificación en agentes.
+A05-M35-T11,tema,,E4-LLM,M-A05-M35,17,media,investigacion,A05-M35-T12,A03-M20-T02,,parcial,B007 Ch.6 p.305-321,Búsqueda sobre árboles/estados guiada por agentes.
+A05-M35-T13,tema,,E4-LLM,M-A05-M35,18,alta,evaluacion,A05-M35-T18|A05-M35-T15,A07-M53-T01,,parcial,B007 Ch.6 p.322-323,Verificación de respuestas y modos de fallo en agentes.
+A06-M50-T03,tema,,E4-SYS,M-A06-M50,1,alta,practica,A02-M09-T02,A08-M60-T03,,parcial,B016 Ch.B p.543-544,Profiling básico de CPU/tiempo (adelantado desde apéndice B).
+A06-M50-T01,tema,,E4-SYS,M-A06-M50,2,alta,evaluacion,A06-M50-T03,A04-M26-T05,,parcial,B007 Ch.9 p.436-442,Conteo analítico de FLOPs y costo computacional por capa/token.
+A06-M50-T02,tema,,E4-SYS,M-A06-M50,3,critica,evaluacion,A06-M50-T03,A04-M26-T09,,cubierto,B007 Ch.7 p.346-348,"Cálculo de VRAM/RAM (pesos, gradientes, optimizador, activaciones)."
+A06-M50-T04,tema,,E4-SYS,M-A06-M50,4,alta,evaluacion,A06-M50-T01|A06-M50-T02,,,cubierto,B007 Ch.9 p.436-442,"Latencia (TTFT, TPOT, p50/p95/p99)."
+A06-M50-T05,tema,,E4-SYS,M-A06-M50,5,alta,evaluacion,A06-M50-T04,,,cubierto,B007 Ch.9 p.436-442,Throughput y compromisos con latencia.
+A06-M50-T11,tema,,E4-SYS,M-A06-M50,6,alta,evaluacion,A06-M50-T04|A06-M50-T05,A08-M60-T02,,cubierto,B007 Ch.9 p.436-442,Protocolo reproducible de evaluación de rendimiento.
+A06-M50-T06,tema,,E4-SYS,M-A06-M50,7,media,practica,A06-M50-T04,,,cubierto,B007 Ch.10 p.484-486,Caching de prompts/embeddings/resultados.
+A06-M50-T07,tema,,E4-SYS,M-A06-M50,8,media,teoria,A06-M50-T05,,,parcial,B008 Ch.8 p.323-323,Scheduling y continuous batching en inferencia.
+A06-M50-T08,tema,,E4-SYS,M-A06-M50,9,media,teoria,A06-M50-T02|A06-M50-T05,A02-M13-T06,,parcial,B013 Ch.19 p.929-930,Asignación de dispositivos y recursos.
+A06-M50-T09,tema,,E4-SYS,M-A06-M50,10,alta,practica,A06-M50-T07|A06-M50-T06,A05-M34-T04,,cubierto,B007 Ch.9 p.464-471,Serving eficiente de LLMs.
+A06-M50-T10,tema,,E4-SYS,M-A06-M50,11,alta,teoria,A06-M50-T09|A06-M50-T11,A02-M16-T01,,cubierto,B007 Ch.9 p.429-472,Arquitectura de inferencia a escala.
+A06-M48-T04,tema,,E4-SYS,M-A06-M48,1,critica,practica,A04-M27-T06|A06-M44-T11,,A04-M27-T06,parcial,B008 Ch.5 p.246-246,Acumulación de gradientes (clave para entrenar en 24 GB de memoria).
+A06-M48-T07,tema,,E4-SYS,M-A06-M48,2,alta,teoria,A04-M26-T09,A02-M09-T07,,cubierto,B014 Ch.B p.1524-1526,Representaciones numéricas reducidas (FP16/BF16/FP8).
+A06-M48-T06,tema,,E4-SYS,M-A06-M48,3,critica,practica,A06-M48-T07|A04-M26-T09,A06-M50-T02,,cubierto,B014 Ch.B p.1527-1531,Entrenamiento en precisión mixta con loss scaling.
+A06-M48-T05,tema,,E4-SYS,M-A06-M48,4,media,investigacion,A06-M48-T04,,,externo_registrado,hueco_pedagogico (R014),Adaptive batching durante entrenamiento (R014 pendiente).
+A06-M48-T01.01,tema,A06-M48-T01,E4-SYS,M-A06-M48,5,alta,teoria,A04-M27-T06|A06-M44-T11,A02-M15-T02,,cubierto,B013 Ch.19 p.938-945,"Data parallelism (DDP, sincronización de gradientes)."
+A06-M48-T01.02,tema,A06-M48-T01,E4-SYS,M-A06-M48,6,alta,teoria,A06-M48-T01.01,A06-M50-T02,,cubierto,B008 Ch.8 p.327-332,Model/tensor/pipeline parallelism cuando el modelo excede 1 GPU.
+A06-M48-T03,tema,,E4-SYS,M-A06-M48,7,media,investigacion,A06-M48-T01.01,,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Compresión de gradientes en comunicación distribuida; sin cobertura T6.2.
+A06-M48-T02,tema,,E4-SYS,M-A06-M48,8,baja_diferida,investigacion,A06-M48-T01.01,A07-M53-T08,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Federated learning; sin cobertura dedicada T6.2.
+A06-M49-T03,tema,,E4-SYS,M-A06-M49,1,alta,teoria,A01-M02-T09,,,cubierto,B005 Ch.7 p.226-227,Factorización de rango bajo (base matemática de LoRA y compresión).
+A06-M49-T02,tema,,E4-SYS,M-A06-M49,2,alta,teoria,A04-M29-T07.02|A04-M32-T01,,,cubierto,B007 Ch.7 p.356-370,Panorama de ajuste eficiente en parámetros (PEFT).
+A06-M49-T01,tema,,E4-SYS,M-A06-M49,3,critica,practica,A06-M49-T03|A06-M49-T02,A05-M34-T10,,cubierto,B017 Ch.12 p.496-499 (R022),LoRA (implementación y ablación de rango/alpha; R022 pendiente).
+A06-M49-T06,tema,,E4-SYS,M-A06-M49,4,alta,teoria,A04-M27-T03.01,,,parcial,B014 Ch.11 p.801-812,Sparsity en pesos y activaciones.
+A06-M49-T05,tema,,E4-SYS,M-A06-M49,5,alta,practica,A06-M49-T06,,,cubierto,B005 Ch.7 p.228-228 (R001|R005|R006),Pruning estructurado y no estructurado (R001/R005/R006 pendientes).
+A06-M49-T04.01,tema,A06-M49-T04,E4-SYS,M-A06-M49,6,critica,practica,A04-M27-T01,A06-M48-T07|A06-M50-T02,,cubierto,B014 Ch.B p.1539-1544,Post-training quantization (PTQ) midiendo error vs. tamaño.
+A06-M49-T04.02,tema,A06-M49-T04,E4-SYS,M-A06-M49,7,alta,practica,A06-M49-T04.01,A04-M27-T06,,cubierto,B014 Ch.B p.1545-1546,Quantization-aware training (QAT).
+A06-M49-T04.03,tema,A06-M49-T04,E4-SYS,M-A06-M49,8,media,investigacion,A06-M49-T04.01,,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Zero-shot quantization sin datos de calibración; sin cobertura T6.2.
+A06-M49-T08,tema,,E4-SYS,M-A06-M49,9,media,teoria,A04-M28-T04,,,cubierto,B014 Ch.12 p.898-900 (R007),Convoluciones separables en profundidad para visión eficiente (R007 pendiente).
+A06-M49-T09,tema,,E4-SYS,M-A06-M49,10,alta,practica,A04-M27-T03.01,A01-M07-T04,,cubierto,B005 Ch.7 p.228-228,Knowledge distillation (teacher → student).
+A06-M49-T07,tema,,E4-SYS,M-A06-M49,11,alta,investigacion,A06-M49-T04.01|A06-M49-T05|A06-M49-T09,,,parcial,B005 Ch.7 p.226-231 (R001),Compresión conjunta combinando técnicas (R001 pendiente).
+A06-M49-T10,tema,,E4-SYS,M-A06-M49,12,media,investigacion,A06-M49-T01,A04-M32-T05,,cubierto,B007 Ch.7 p.371-380,Model merging y combinación de checkpoints.
+A06-M49-T11.01,tema,A06-M49-T11,E4-SYS,M-A06-M49,13,critica,teoria,A04-M29-T07.02,A05-M34-T04|A06-M50-T02,,cubierto,B008 Ch.8 p.320-322,KV cache en decodificación autoregresiva y su costo en memoria.
+A06-M49-T11.02,tema,A06-M49-T11,E4-SYS,M-A06-M49,14,alta,investigacion,A06-M49-T11.01,A04-M29-T08,,parcial,B008 Ch.8 p.326-326,Compresión de KV cache (GQA/MLA/eviction).
+A06-M49-T15.02,tema,A06-M49-T15,E4-SYS,M-A06-M49,15,alta,practica,A06-M49-T11.01|A06-M49-T04.01,A06-M50-T04,,cubierto,B008 Ch.8 p.318-345,Aceleración integral de inferencia LLM.
+A06-M49-T12,tema,,E4-SYS,M-A06-M49,16,media,investigacion,A04-M29-T09,A05-M43-T01,,externo_registrado,hueco_pedagogico (R041),Reducción/pruning de tokens visuales (R041 pendiente).
+A06-M49-T15.01,tema,A06-M49-T15,E4-SYS,M-A06-M49,17,media,investigacion,A06-M49-T04.01,A05-M40-T11|A06-M49-T12,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Aceleración de modelos de video (no bloquea por video); sin cobertura T6.2.
+A06-M49-T13,tema,,E4-SYS,M-A06-M49,18,media,practica,A06-M49-T04.01|A06-M49-T05,A06-M49-T08,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),TinyML / despliegue en microcontroladores; sin cobertura T6.2.
+A06-M49-T14,tema,,E4-SYS,M-A06-M49,19,media,investigacion,A06-M49-T01|A06-M49-T13,,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),On-device fine-tuning bajo presupuesto extremo; sin cobertura T6.2.
+A07-M52-T01,tema,,E5,M-A07-M52,1,alta,teoria,A04-M26-T09,A07-M53-T01,,parcial,B018 Ch.5 p.223-227,Panorama de explicabilidad (XAI) post-hoc e intrínseca.
+A07-M52-T02,tema,,E5,M-A07-M52,2,media,teoria,A07-M52-T01|A04-M26-T06,,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Layer-wise Relevance Propagation (LRP); sin cobertura T6.2.
+A07-M52-T04,tema,,E5,M-A07-M52,3,alta,practica,A04-M29-T02.01,A04-M29-T19,,cubierto,B004 Ch.6 p.298-311,Inspección de pesos neuronales (QKV/embedding/head weights).
+A07-M52-T03,tema,,E5,M-A07-M52,4,alta,practica,A04-M29-T07.02,A07-M52-T04,,cubierto,B004 Ch.7 p.410-420,Análisis de activaciones internas ante entradas controladas.
+A07-M52-T12,tema,,E5,M-A07-M52,5,alta,evaluacion,A07-M52-T03,A04-M31-T13|A01-M02-T09,,cubierto,B004 Ch.5 p.237-247 (R043),"Geometría interna (dimensionalidad efectiva, dirección lineal; R043 pendiente)."
+A07-M52-T05,tema,,E5,M-A07-M52,6,alta,practica,A07-M52-T03,A03-M22-T01.02,,cubierto,B004 Ch.7 p.473-488,Supervised probing (y sus limitaciones frente a causalidad).
+A07-M52-T07,tema,,E5,M-A07-M52,7,critica,evaluacion,A07-M52-T03,A08-M60-T02,A08-M60-T04,cubierto,B004 Ch.6 p.386-395,Ablación/lesioning sistemático de cabezas y neuronas.
+A07-M52-T08,tema,,E5,M-A07-M52,8,critica,practica,A07-M52-T07,A04-M29-T19,,cubierto,B004 Ch.5 p.282-293,Activation patching para atribución causal de comportamiento.
+A07-M52-T13.01,tema,A07-M52-T13,E5,M-A07-M52,9,alta,teoria,A07-M52-T08,,,parcial,B004 Ch.5 p.282-293,Intervención causal sobre estados internos.
+A07-M52-T13.02,tema,A07-M52-T13,E5,M-A07-M52,10,alta,teoria,A01-M05-T03,A03-M24-T02,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),"Inferencia causal formal (DAGs, do-calculus); sin cobertura T6.2."
+A07-M52-T06,tema,,E5,M-A07-M52,11,alta,investigacion,A07-M52-T08,A07-M52-T07,,parcial,B004 Ch.6 p.396-405,Descubrimiento y verificación de circuitos en Transformers.
+A07-M52-T11,tema,,E5,M-A07-M52,12,media,investigacion,A07-M52-T12,,,externo_registrado,hueco_pedagogico (R043),Dictionary-based interpretability / superposición (R043 pendiente).
+A07-M52-T09,tema,,E5,M-A07-M52,13,alta,investigacion,A07-M52-T11|A04-M31-T03,,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Sparse Autoencoders (SAE) de monosemanticidad; sin cobertura T6.2.
+A07-M52-T10,tema,,E5,M-A07-M52,14,media,investigacion,A07-M52-T12|A07-M52-T13.01,A07-M52-T09,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Activation steering / representation engineering; sin cobertura T6.2.
+A07-M52-T14,tema,,E5,M-A07-M52,15,media,investigacion,A04-M31-T12|A07-M52-T13.02,,,parcial,B010 Ch.15 p.555-558,Causal representation learning.
+A07-M52-T15,tema,,E5,M-A07-M52,16,baja_diferida,investigacion,A07-M52-T04,,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Weight-space learning; sin cobertura T6.2.
+A07-M53-T05,tema,,E5,M-A07-M53-B,1,alta,evaluacion,A07-M53-T02|A01-M06-T05.02,A03-M24-T05,,parcial,B011 Ch.12 p.821-822,Cuantificación de incertidumbre predictiva (aleatoria/epistémica).
+A07-M53-T04,tema,,E5,M-A07-M53-B,2,critica,evaluacion,A07-M53-T05|A07-M53-T02,,,externo_registrado,hueco_pedagogico (R044|R046),Calibración probabilística / ECE / temperature scaling (R044/R046 pendientes).
+A07-M53-T06,tema,,E5,M-A07-M53-B,3,critica,evaluacion,A07-M53-T03,A04-M32-T02,,parcial,B012 Ch.35 p.824-825,Generalización fuera de distribución (OOD) y domain shifts.
+A07-M53-T19,tema,,E5,M-A07-M53-B,4,alta,investigacion,A07-M53-T06|A07-M53-T04,,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),OOD Detection (Yonsei; MSP/Mahalanobis/Energy); sin cobertura T6.2.
+A07-M53-T07,tema,,E5,M-A07-M53-B,5,alta,evaluacion,A04-M26-T06|A07-M53-T06,,,cubierto,B012 Ch.35 p.837-838,Robustez y ejemplos adversariales.
+A07-M53-T08,tema,,E5,M-A07-M53-B,6,alta,teoria,A07-M53-T03,A02-M19-X06,,parcial,B012 Ch.4 p.110-110,Privacidad aplicada y privacidad diferencial en entrenamiento.
+A07-M53-T10,tema,,E5,M-A07-M53-B,7,media,investigacion,A07-M53-T08,,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Machine unlearning; sin cobertura T6.2.
+A07-M53-T09,tema,,E5,M-A07-M53-B,8,alta,evaluacion,A07-M53-T06|A07-M53-T07|A07-M53-T08,A08-M59-X01,,cubierto,B005 Ch.11 p.367-372,Marco de Trustworthy / Responsible AI (enlaza con A08-M59 diferida).
+A07-M53-T11,tema,,E5,M-A07-M53-B,9,alta,evaluacion,A04-M31-T13|A07-M53-T03,,,parcial,B012 Ch.30 p.695-697,Protocolos de evaluación de representaciones (linear probing/transfer).
+A07-M53-T12.01,tema,A07-M53-T12,E5,M-A07-M53-B,10,alta,evaluacion,A07-M53-T02,A05-M36-T06|A05-M37-T02,,parcial,B010 Ch.20 p.730-732,Evaluación de fidelidad generativa (no bloquea por E4-GEN).
+A07-M53-T12.02,tema,A07-M53-T12,E5,M-A07-M53-B,11,alta,evaluacion,A07-M53-T12.01,,,parcial,B010 Ch.20 p.730-732,"Evaluación de diversidad/cobertura generativa (recall, FID, mode collapse)."
+A07-M53-T13,tema,,E5,M-A07-M53-B,12,media,evaluacion,A07-M53-T03,A05-M40-T04,,externo_registrado,hueco_pedagogico (R015),Evaluación temporal en secuencias/video (R015 pendiente).
+A07-M53-T15,tema,,E5,M-A07-M53-B,13,alta,evaluacion,A07-M53-T02,A05-M43-T08,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Evaluación multimodal (CLIPScore/grounding/VQA); sin cobertura T6.2.
+A07-M53-T14,tema,,E5,M-A07-M53-B,14,media,evaluacion,A07-M53-T13|A07-M53-T15,A05-M40-T10,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Evaluación de Video-LLMs; sin cobertura T6.2.
+A07-M53-T16,tema,,E5,M-A07-M53-B,15,critica,evaluacion,A07-M53-T03|A07-M53-T01,,,cubierto,B007 Ch.4 p.203-223,"Selección sistemática de modelos por calidad, costo y riesgo."
+A07-M53-T18,tema,,E5,M-A07-M53-B,16,alta,evaluacion,A07-M53-T02,A05-M34-T11,,cubierto,B007 Ch.3 p.160-171 (R046),"LLM-as-a-Judge (sesgos, concordancia humana; R046 pendiente)."
+A07-M53-T17,tema,,E5,M-A07-M53-B,17,critica,practica,A07-M53-T16,A07-M53-T18|A08-M60-T03,,cubierto,B007 Ch.4 p.224-232,Pipeline automatizado y reproducible de evaluación.
+A08-M60-T04,tema,,E5,M-A08-M60-B,1,critica,investigacion,A08-M60-T02|A07-M53-T03,A07-M52-T07,A07-M52-T07,parcial,B004 Ch.6 p.386-395,Ablaciones controladas aislando hipótesis de arquitectura/datos/pérdida.
+A08-M60-T05,tema,,E5,M-A08-M60-B,2,critica,investigacion,A08-M60-T01|A08-M60-T03|A08-M60-T04,A07-M53-T17,,hueco_nucleo_por_cubrir,hueco_pedagogico (sin libro ancla),Reproducción rigurosa de paper científico (guía externa pendiente).
+A08-M60-T07,tema,,E5,M-A08-M60-B,3,critica,investigacion,A08-M60-T05,A07-M52-T08|A07-M53-T16,,actividad_investigacion_sin_libro,actividad_curricular (sin libro),Investigación individual con hipótesis falsable y evaluación independiente.
+A08-M60-T08,tema,,E5,M-A08-M60-B,4,critica,investigacion,A08-M60-T07,A08-M60-T06,,actividad_investigacion_sin_libro,actividad_curricular (sin libro),Proyecto integrador (capstone) documentado y reproducible.
+A08-M60-T09,tema,,E5,M-A08-M60-B,5,alta,investigacion,A08-M60-T08,,,actividad_investigacion_sin_libro,actividad_curricular (sin libro),Tesis / monografía científica final.
+A05-M33-T10,agrupador,,no_aplica,no_aplica,,no_aplica,agrupador,,,,no_aplica,estructura_original_csv,Agrupador curricular preservado para jerarquía padre_id (no evaluable).
+A05-M37-T01,agrupador,,no_aplica,no_aplica,,no_aplica,agrupador,,,,no_aplica,estructura_original_csv,Agrupador curricular preservado para jerarquía padre_id (no evaluable).
+A05-M40-T02,agrupador,,no_aplica,no_aplica,,no_aplica,agrupador,,,,no_aplica,estructura_original_csv,Agrupador curricular preservado para jerarquía padre_id (no evaluable).
+A05-M43-T05,agrupador,,no_aplica,no_aplica,,no_aplica,agrupador,,,,no_aplica,estructura_original_csv,Agrupador curricular preservado para jerarquía padre_id (no evaluable).
+A06-M48-T01,agrupador,,no_aplica,no_aplica,,no_aplica,agrupador,,,,no_aplica,estructura_original_csv,Agrupador curricular preservado para jerarquía padre_id (no evaluable).
+A06-M49-T04,agrupador,,no_aplica,no_aplica,,no_aplica,agrupador,,,,no_aplica,estructura_original_csv,Agrupador curricular preservado para jerarquía padre_id (no evaluable).
+A06-M49-T11,agrupador,,no_aplica,no_aplica,,no_aplica,agrupador,,,,no_aplica,estructura_original_csv,Agrupador curricular preservado para jerarquía padre_id (no evaluable).
+A06-M49-T15,agrupador,,no_aplica,no_aplica,,no_aplica,agrupador,,,,no_aplica,estructura_original_csv,Agrupador curricular preservado para jerarquía padre_id (no evaluable).
+A07-M52-T13,agrupador,,no_aplica,no_aplica,,no_aplica,agrupador,,,,no_aplica,estructura_original_csv,Agrupador curricular preservado para jerarquía padre_id (no evaluable).
+A07-M53-T12,agrupador,,no_aplica,no_aplica,,no_aplica,agrupador,,,,no_aplica,estructura_original_csv,Agrupador curricular preservado para jerarquía padre_id (no evaluable).
+A01-M01-T01,tema,,ON_DEMAND,M-A01-M01,1,media,teoria,,,,parcial,B002 Ch.A p.451-451,Conjuntos básicos (apéndice B002); consulta bajo demanda.
+A01-M01-T02,tema,,ON_DEMAND,M-A01-M01,2,baja_diferida,teoria,,A01-M01-T01,,hueco_bajo_demanda,hueco_pedagogico (sin libro ancla),Lógica proposicional/predicados; sin cobertura T6.2.
+A01-M01-T03,tema,,ON_DEMAND,M-A01-M01,3,baja_diferida,teoria,A01-M01-T01,,,hueco_bajo_demanda,hueco_pedagogico (sin libro ancla),Relaciones binarias y órdenes parciales; sin cobertura T6.2.
+A01-M01-T04,tema,,ON_DEMAND,M-A01-M01,4,media,teoria,A01-M01-T01,,,parcial,B002 Ch.A p.452-452,"Funciones, inyectividad/biyectividad."
+A01-M01-T05,tema,,ON_DEMAND,M-A01-M01,5,media,teoria,A01-M01-T01,,,parcial,B002 Ch.B p.456-456,Combinatoria y coeficientes binomiales.
+A01-M01-T06,tema,,ON_DEMAND,M-A01-M01,6,media,teoria,A01-M01-T01,A01-M01-T03,,parcial,B010 Ch.16 p.572-602,Grafos discretos (soporte bajo demanda para PGMs y GNNs).
+A01-M01-T07,tema,,ON_DEMAND,M-A01-M01,7,baja_diferida,teoria,A01-M01-T02,,,hueco_bajo_demanda,hueco_pedagogico (sin libro ancla),Técnicas formales de demostración; sin cobertura T6.2.
+A01-M04-T03,tema,,ON_DEMAND,M-A01-M04,1,media,teoria,A01-M03-T04,,,parcial,B001 Ch.5 p.155-160,Campos vectoriales como puente hacia ODE/SDE y flujos.
+A01-M04-T05,tema,,ON_DEMAND,M-A01-M04,2,media,teoria,A02-M09-T07,,,parcial,B010 Ch.4 p.100-101,Estabilidad numérica de resolvedores y sistemas dinámicos.
+A01-M04-T04,tema,,ON_DEMAND,M-A01-M04,3,media,practica,A01-M03-T03,A01-M04-T05,,parcial,B009 Ch.C p.588-591,Integración numérica / cuadratura gaussiana.
+A01-M04-T01,tema,,ON_DEMAND,M-A01-M04,4,media,teoria,A01-M04-T03,A01-M04-T04,,hueco_bajo_demanda,hueco_pedagogico (sin libro ancla),Ecuaciones diferenciales ordinarias (soporte para difusión continua/SSM/SciML).
+A01-M04-T02,tema,,ON_DEMAND,M-A01-M04,5,media,teoria,A01-M04-T01|A01-M05-T08,,,hueco_bajo_demanda,hueco_pedagogico (sin libro ancla),Ecuaciones diferenciales estocásticas (Itô/Fokker-Planck bajo demanda).
+A01-M04-T06,tema,,ON_DEMAND,M-A01-M04,6,media,teoria,A01-M05-T02,A01-M04-T04,,parcial,B002 Ch.15 p.297-297,Transporte óptimo / distancia Wasserstein (útil en GAN/flow matching).
+A01-M08-T01,tema,,ON_DEMAND,M-A01-M08-B,1,media,teoria,A01-M08-T06,,,cubierto,B001 Ch.7 p.242-252,Convexidad (profundización teórica bajo demanda).
+A01-M08-T02,tema,,ON_DEMAND,M-A01-M08-B,2,media,teoria,A01-M08-T01,,,cubierto,B009 Ch.10 p.193-216,Optimización con restricciones.
+A01-M08-T03,tema,,ON_DEMAND,M-A01-M08-B,3,media,teoria,A01-M08-T02|A01-M03-T04,,,cubierto,B001 Ch.7 p.239-241,Multiplicadores de Lagrange y condiciones KKT.
+A01-M08-T04,tema,,ON_DEMAND,M-A01-M08-B,4,media,teoria,A01-M08-T03,,,cubierto,B009 Ch.11 p.217-256,Dualidad lagrangiana (derivación dual de SVM).
+A01-M08-T05.02,tema,A01-M08-T05,ON_DEMAND,M-A01-M08-B,5,media,teoria,A01-M08-T05.01|A01-M03-T06,,,cubierto,B009 Ch.6 p.107-124,Métodos de segundo orden (Newton/quasi-Newton).
+A02-M10-T01,tema,,ON_DEMAND,M-A02-M10,1,media,practica,A02-M09-T01,,,parcial,B016 Ch.3 p.65-82,Estructuras de datos básicas.
+A02-M10-T02.01,tema,A02-M10-T02,ON_DEMAND,M-A02-M10,2,media,teoria,A02-M10-T01,,,hueco_bajo_demanda,hueco_pedagogico (sin libro ancla),Diseño de algoritmos clásicos; sin cobertura T6.2.
+A02-M10-T02.02,tema,A02-M10-T02,ON_DEMAND,M-A02-M10,3,media,teoria,A02-M10-T02.01,,,hueco_bajo_demanda,hueco_pedagogico (sin libro ancla),Análisis asintótico/amortizado; sin cobertura T6.2.
+A02-M10-T03,tema,,ON_DEMAND,M-A02-M10,4,media,teoria,A02-M10-T02.02,,,hueco_bajo_demanda,hueco_pedagogico (sin libro ancla),Complejidad computacional y NP-completitud; sin cobertura T6.2.
+A02-M10-T04,tema,,ON_DEMAND,M-A02-M10,5,baja_diferida,teoria,A02-M10-T02.02,,,hueco_bajo_demanda,hueco_pedagogico (sin libro ancla),Algoritmos avanzados de CS; sin cobertura T6.2.
+A02-M13-T06,tema,,ON_DEMAND,M-A02-M13,1,media,teoria,,,,hueco_bajo_demanda,hueco_pedagogico (sin libro ancla),Panorama de arquitectura computacional; sin cobertura T6.2.
+A02-M13-T05,tema,,ON_DEMAND,M-A02-M13,2,alta,teoria,A02-M13-T06,,,parcial,B016 Ch.A p.523-526,Jerarquía de memoria y localidad espacial/temporal (clave para eficiencia).
+A02-M13-T01,tema,,ON_DEMAND,M-A02-M13,3,media,teoria,A02-M13-T05,,,parcial,B010 Ch.12 p.455-455,Ejecución eficiente en CPU (vectorización/caches).
+A02-M13-T02,tema,,ON_DEMAND,M-A02-M13,4,alta,teoria,A02-M13-T05,,,parcial,B010 Ch.12 p.455-456,Arquitectura GPU y ancho de banda de memoria.
+A02-M13-T03,tema,,ON_DEMAND,M-A02-M13,5,media,teoria,A02-M13-T02,,,parcial,B007 Ch.9 p.443-449,TPUs y matrices sistólicas.
+A02-M13-T04,tema,,ON_DEMAND,M-A02-M13,6,media,teoria,A02-M13-T02,,,hueco_bajo_demanda,hueco_pedagogico (sin libro ancla),NPUs y aceleradores edge; sin cobertura T6.2.
+A02-M14-T01,tema,,ON_DEMAND,M-A02-M14,1,media,teoria,,A02-M13-T06,,hueco_bajo_demanda,hueco_pedagogico (sin libro ancla),"Procesos, hilos y planificación de SO; sin cobertura T6.2."
+A02-M14-T02,tema,,ON_DEMAND,M-A02-M14,2,media,teoria,A02-M14-T01,A02-M13-T05,,hueco_bajo_demanda,hueco_pedagogico (sin libro ancla),Memoria virtual y paginación; sin cobertura T6.2.
+A02-M14-T03,tema,,ON_DEMAND,M-A02-M14,3,media,practica,A02-M14-T01,,,cubierto,B019 Ch.13 p.235-254,"Concurrencia, locks y condiciones de carrera."
+A02-M14-T04,tema,,ON_DEMAND,M-A02-M14,4,baja_diferida,practica,A02-M14-T02|A02-M14-T03,,,hueco_bajo_demanda,hueco_pedagogico (sin libro ancla),Programación de sistemas C/POSIX; sin cobertura T6.2.
+A02-M15-T01,tema,,ON_DEMAND,M-A02-M15,1,media,teoria,,A02-M13-T01,,hueco_bajo_demanda,hueco_pedagogico (sin libro ancla),Ejecución multicore / SIMD; sin cobertura T6.2.
+A02-M15-T02,tema,,ON_DEMAND,M-A02-M15,2,media,teoria,A02-M15-T01,A02-M14-T03,,parcial,B013 Ch.19 p.931-934,Fundamentos de paralelismo de datos/tareas.
+A02-M15-T03,tema,,ON_DEMAND,M-A02-M15,3,media,practica,A02-M15-T02,A02-M13-T02,,parcial,B013 Ch.19 p.935-960,Programación paralela multi-dispositivo.
+A02-M16-T01,tema,,ON_DEMAND,M-A02-M16,1,media,teoria,,A02-M14-T01,,cubierto,B020 Ch.1 p.36-42,Cloud computing vs. self-hosting.
+A02-M16-T02,tema,,ON_DEMAND,M-A02-M16,2,media,teoria,A02-M16-T01,,,cubierto,B020 Ch.11 p.485-489,Orquestación y planificación de tareas distribuidas.
+A02-M16-T03,tema,,ON_DEMAND,M-A02-M16,3,media,teoria,A02-M16-T01,,,cubierto,B020 Ch.5 p.208-209,Balanceo de carga y descubrimiento de servicios.
+A03-M20-T01,tema,,ON_DEMAND,M-A03-M20,1,baja_diferida,teoria,,,,parcial,B010 Ch.1 p.24-49,Panorama histórico y principios de IA.
+A03-M20-T02,tema,,ON_DEMAND,M-A03-M20,2,media,teoria,A03-M20-T01,A02-M10-T01,,hueco_bajo_demanda,hueco_pedagogico (sin libro ancla),Búsqueda clásica (BFS/DFS/A*/adversaria); sin cobertura T6.2.
+A03-M20-T03,tema,,ON_DEMAND,M-A03-M20,3,media,teoria,A03-M20-T02,,,parcial,B007 Ch.6 p.305-321,Planificación clásica y enlace con agentes.
+A03-M20-T05,tema,,ON_DEMAND,M-A03-M20,4,baja_diferida,teoria,A03-M20-T01,A01-M01-T02,,parcial,B010 Ch.12 p.493-496,Representación simbólica del conocimiento.
+A03-M20-T04,tema,,ON_DEMAND,M-A03-M20,5,media,teoria,A03-M20-T05,,,parcial,B017 Ch.6 p.260-269,Razonamiento clásico vs. generativo.
+A03-M20-T06,tema,,ON_DEMAND,M-A03-M20,6,baja_diferida,investigacion,A03-M20-T04,A04-M26-T02,,hueco_bajo_demanda,hueco_pedagogico (sin libro ancla),Modelos neuro-simbólicos; sin cobertura T6.2.
+A05-M39-T02,tema,,ON_DEMAND,M-A05-M39,1,media,teoria,A01-M03-T01,,,cubierto,B012 Ch.20 p.437-458,Muestreo de señales y teorema de Nyquist.
+A05-M39-T01,tema,,ON_DEMAND,M-A05-M39,2,media,teoria,A01-M02-T07|A01-M03-T03,A05-M39-T02,,cubierto,B012 Ch.16 p.331-371,Transformada de Fourier continua/discreta.
+A05-M39-T04,tema,,ON_DEMAND,M-A05-M39,3,media,teoria,A05-M39-T01,,,cubierto,B012 Ch.16 p.358-363,Representaciones frecuenciales y espectrogramas.
+A05-M39-T03,tema,,ON_DEMAND,M-A05-M39,4,media,practica,A05-M39-T01,A05-M39-T04,A05-M38-T03,cubierto,B012 Ch.15 p.302-330,Filtrado digital de señales (relacionado a filtrado de imágenes).
+A05-M41-T05,tema,,ON_DEMAND,M-A05-M41,1,media,practica,A03-M22-T21,A04-M28-T07,,cubierto,B014 Ch.13 p.965-1011,Pronóstico de series temporales respetando causalidad temporal.
+A05-M41-T02,tema,,ON_DEMAND,M-A05-M41,2,media,teoria,A05-M41-T05|A04-M29-T07.01,,,hueco_bajo_demanda,hueco_pedagogico (sin libro ancla),Transformers temporales (PatchTST/TFT); sin cobertura T6.2.
+A05-M41-T03,tema,,ON_DEMAND,M-A05-M41,3,media,teoria,A05-M41-T05,A04-M29-T10|A04-M29-T13,A04-M29-T10,parcial,B007 Ch.2 p.82-90,SSM/Mamba aplicado a series temporales.
+A05-M41-T04,tema,,ON_DEMAND,M-A05-M41,4,baja_diferida,investigacion,A05-M41-T02,,,hueco_bajo_demanda,hueco_pedagogico (sin libro ancla),Channel masking en series multivariadas; sin cobertura T6.2.
+A05-M41-T06,tema,,ON_DEMAND,M-A05-M41,5,media,investigacion,A05-M41-T05,A04-M32-T02,,hueco_bajo_demanda,hueco_pedagogico (sin libro ancla),Adaptación de dominio en señales; sin cobertura T6.2.
+A05-M41-T01,tema,,ON_DEMAND,M-A05-M41,6,media,investigacion,A05-M41-T02,,,hueco_bajo_demanda,hueco_pedagogico (sin libro ancla),Time series foundation models; sin cobertura T6.2.
+A06-M45-T04,tema,,ON_DEMAND,M-A06-M45,1,media,practica,A02-M09-T01,A06-M44-T12,,parcial,B015 Ch.15 p.495-501,C++ / LibTorch para extensiones de rendimiento.
+A06-M45-T02,tema,,ON_DEMAND,M-A06-M45,2,media,teoria,A06-M44-T12,A06-M45-T04,,parcial,B015 Ch.15 p.488-494,Runtime de frameworks y despacho de operadores.
+A06-M45-T01,tema,,ON_DEMAND,M-A06-M45,3,media,teoria,A06-M44-T01|A06-M45-T02,,,parcial,B014 Ch.10 p.726-729,Fusión y optimización de grafos computacionales.
+A06-M45-T03,tema,,ON_DEMAND,M-A06-M45,4,media,practica,A06-M44-T08|A06-M45-T02,A02-M13-T05,,hueco_bajo_demanda,hueco_pedagogico (sin libro ancla),Kernels computacionales de IA; sin cobertura T6.2.
+A06-M45-T05,tema,,ON_DEMAND,M-A06-M45,5,media,practica,A06-M45-T03,A02-M13-T02,,hueco_bajo_demanda,hueco_pedagogico (sin libro ancla),Programación CUDA (hilos/bloques/warps); sin cobertura T6.2.
+A06-M45-T06,tema,,ON_DEMAND,M-A06-M45,6,media,teoria,A06-M45-T05,A02-M13-T05,,hueco_bajo_demanda,hueco_pedagogico (sin libro ancla),Memory coalescing en GPU; sin cobertura T6.2.
+A06-M45-T07,tema,,ON_DEMAND,M-A06-M45,7,media,practica,A06-M45-T05|A06-M45-T06,,,hueco_bajo_demanda,hueco_pedagogico (sin libro ancla),Tiling y memoria compartida en kernels; sin cobertura T6.2.
+A06-M46-T01,tema,,ON_DEMAND,M-A06-M46,1,baja_diferida,teoria,,A02-M13-T02|A02-M13-T03,,cubierto,B007 Ch.9 p.443-449,Aceleradores neuronales especializados.
+A06-M46-T02,tema,,ON_DEMAND,M-A06-M46,2,baja_diferida,investigacion,A06-M46-T01,A06-M45-T03,,hueco_bajo_demanda,hueco_pedagogico (sin libro ancla),Hardware-software co-design; sin cobertura T6.2.
+A06-M51-T03,tema,,ON_DEMAND,M-A06-M51,1,media,practica,A03-M22-T21|A04-M27-T12,A03-M24-T09,,cubierto,B014 Ch.10 p.714-720,Optimización sistemática de hiperparámetros.
+A06-M51-T01,tema,,ON_DEMAND,M-A06-M51,2,baja_diferida,teoria,A06-M51-T03,,,cubierto,B005 Ch.6 p.192-197,Panorama AutoML.
+A06-M51-T02,tema,,ON_DEMAND,M-A06-M51,3,baja_diferida,investigacion,A06-M51-T01|A04-M28-T01,,,parcial,B005 Ch.6 p.192-197,Neural Architecture Search (NAS).
+A08-M54-T04,tema,,ON_DEMAND,M-A08-M54,1,baja_diferida,teoria,A05-M39-T01,,,parcial,B012 Ch.16 p.358-363,Representaciones espectrales para SciML.
+A08-M54-T05,tema,,ON_DEMAND,M-A08-M54,2,baja_diferida,teoria,A04-M26-T07|A01-M04-T01,,,hueco_bajo_demanda,hueco_pedagogico (sin libro ancla),Restricciones físicas / conservación en pérdidas; sin cobertura T6.2.
+A08-M54-T01,tema,,ON_DEMAND,M-A08-M54,3,baja_diferida,investigacion,A08-M54-T05,,,hueco_bajo_demanda,hueco_pedagogico (sin libro ancla),Physics-Informed Neural Networks (PINN); sin cobertura T6.2.
+A08-M54-T02,tema,,ON_DEMAND,M-A08-M54,4,baja_diferida,investigacion,A08-M54-T05,,,hueco_bajo_demanda,hueco_pedagogico (sin libro ancla),Deep Neural Operators (DeepONet); sin cobertura T6.2.
+A08-M54-T03,tema,,ON_DEMAND,M-A08-M54,5,baja_diferida,investigacion,A08-M54-T02|A08-M54-T04,,,hueco_bajo_demanda,hueco_pedagogico (sin libro ancla),Fourier Neural Operators (FNO); sin cobertura T6.2.
+A02-M11-X01,tema,A02-M11-T01,DEFERRED,M-A02-M11,1,baja_diferida,teoria,,A01-M01-T01,,diferido_ampliacion,estructura_ampliacion (sin libro),Autómatas finitos deterministas (ampliación CS diferida).
+A02-M11-X02,tema,A02-M11-T01,DEFERRED,M-A02-M11,2,baja_diferida,teoria,A02-M11-X01,,,diferido_ampliacion,estructura_ampliacion (sin libro),Autómatas finitos no deterministas.
+A02-M11-X03,tema,A02-M11-T01,DEFERRED,M-A02-M11,3,baja_diferida,practica,A02-M11-X02,,,parcial,B016 Ch.7 p.247-249,Expresiones regulares (match parcial en B016).
+A02-M11-X04,tema,A02-M11-T01,DEFERRED,M-A02-M11,4,baja_diferida,teoria,A02-M11-X03,,,diferido_ampliacion,estructura_ampliacion (sin libro),Lenguajes regulares y lema de bombeo.
+A02-M11-X05,tema,A02-M11-T01,DEFERRED,M-A02-M11,5,baja_diferida,teoria,A02-M11-X04,,,diferido_ampliacion,estructura_ampliacion (sin libro),Gramáticas libres de contexto.
+A02-M11-X06,tema,A02-M11-T01,DEFERRED,M-A02-M11,6,baja_diferida,teoria,A02-M11-X05,,,diferido_ampliacion,estructura_ampliacion (sin libro),Autómatas de pila.
+A02-M11-X07,tema,A02-M11-T01,DEFERRED,M-A02-M11,7,baja_diferida,teoria,A02-M11-X06,,,diferido_ampliacion,estructura_ampliacion (sin libro),Máquinas de Turing.
+A02-M11-X08,tema,A02-M11-T01,DEFERRED,M-A02-M11,8,baja_diferida,teoria,A02-M11-X07,,,diferido_ampliacion,estructura_ampliacion (sin libro),Decidibilidad y problema de la parada.
+A02-M12-X01,tema,A02-M12-T01,DEFERRED,M-A02-M12,1,baja_diferida,teoria,,,,diferido_ampliacion,estructura_ampliacion (sin libro),Sintaxis y semántica formal de lenguajes.
+A02-M12-X03,tema,A02-M12-T01,DEFERRED,M-A02-M12,2,baja_diferida,teoria,A02-M12-X01,,,diferido_ampliacion,estructura_ampliacion (sin libro),Ámbito y bindings.
+A02-M12-X02,tema,A02-M12-T01,DEFERRED,M-A02-M12,3,baja_diferida,teoria,A02-M12-X01,,,diferido_ampliacion,estructura_ampliacion (sin libro),Sistemas de tipos.
+A02-M12-X04,tema,A02-M12-T01,DEFERRED,M-A02-M12,4,baja_diferida,teoria,A02-M12-X01,,,diferido_ampliacion,estructura_ampliacion (sin libro),Paradigmas de programación.
+A02-M12-X05,tema,A02-M12-T01,DEFERRED,M-A02-M12,5,baja_diferida,teoria,A02-M12-X01,,,diferido_ampliacion,estructura_ampliacion (sin libro),Semántica operacional.
+A02-M12-X06,tema,A02-M12-T01,DEFERRED,M-A02-M12,6,baja_diferida,teoria,A02-M12-X03,,,diferido_ampliacion,estructura_ampliacion (sin libro),Gestión de memoria en lenguajes (GC/stack/heap).
+A02-M17-X01,tema,A02-M17-T01,DEFERRED,M-A02-M17,1,baja_diferida,teoria,,A02-M11-X03,,diferido_ampliacion,estructura_ampliacion (sin libro),Análisis léxico de compiladores clásicos.
+A02-M17-X02,tema,A02-M17-T01,DEFERRED,M-A02-M17,2,baja_diferida,teoria,A02-M17-X01,A02-M11-X05,,diferido_ampliacion,estructura_ampliacion (sin libro),Análisis sintáctico / parsing.
+A02-M17-X03,tema,A02-M17-T01,DEFERRED,M-A02-M17,3,baja_diferida,teoria,A02-M17-X02,A02-M12-X02,,diferido_ampliacion,estructura_ampliacion (sin libro),Análisis semántico.
+A02-M17-X04,tema,A02-M17-T01,DEFERRED,M-A02-M17,4,baja_diferida,teoria,A02-M17-X03,,,diferido_ampliacion,estructura_ampliacion (sin libro),Representación intermedia (AST/IR/SSA).
+A02-M17-X05,tema,A02-M17-T01,DEFERRED,M-A02-M17,5,baja_diferida,teoria,A02-M17-X04,,,diferido_ampliacion,estructura_ampliacion (sin libro),Optimización de código clásico.
+A02-M17-X06,tema,A02-M17-T01,DEFERRED,M-A02-M17,6,baja_diferida,teoria,A02-M17-X05,,,diferido_ampliacion,estructura_ampliacion (sin libro),Generación de código máquina (depurado falso vínculo con A05-M33-T10.02).
+A02-M18-X01,tema,A02-M18-T01,DEFERRED,M-A02-M18,1,baja_diferida,teoria,,A01-M01-T02,,diferido_ampliacion,estructura_ampliacion (sin libro),Lógica proposicional y de predicados.
+A02-M18-X02,tema,A02-M18-T01,DEFERRED,M-A02-M18,2,baja_diferida,teoria,A02-M18-X01,,,diferido_ampliacion,estructura_ampliacion (sin libro),Sistemas de transición.
+A02-M18-X03,tema,A02-M18-T01,DEFERRED,M-A02-M18,3,baja_diferida,teoria,A02-M18-X02,,,diferido_ampliacion,estructura_ampliacion (sin libro),Invariantes de verificación.
+A02-M18-X04,tema,A02-M18-T01,DEFERRED,M-A02-M18,4,baja_diferida,teoria,A02-M18-X02|A02-M18-X03,,,parcial,B020 Ch.9 p.408-408,Model checking y lenguajes de especificación.
+A02-M18-X05,tema,A02-M18-T01,DEFERRED,M-A02-M18,5,baja_diferida,teoria,A02-M18-X01,,,diferido_ampliacion,estructura_ampliacion (sin libro),Demostración formal de teoremas.
+A02-M18-X06,tema,A02-M18-T01,DEFERRED,M-A02-M18,6,baja_diferida,teoria,A02-M18-X03,,,diferido_ampliacion,estructura_ampliacion (sin libro),Verificación formal de programas.
+A02-M19-X01,tema,,DEFERRED,M-A02-M19,1,baja_diferida,teoria,,,,diferido_ampliacion,estructura_ampliacion (sin libro),"Tríada CIA (confidencialidad, integridad, disponibilidad)."
+A02-M19-T01,tema,,DEFERRED,M-A02-M19,2,baja_diferida,teoria,,A02-M19-X01,,parcial,B018 Ch.12 p.505-505,Seguridad informática general.
+A02-M19-X02,tema,,DEFERRED,M-A02-M19,3,baja_diferida,teoria,,A02-M19-X01,,parcial,B018 Ch.8 p.335-337,Autenticación y autorización.
+A02-M19-X03,tema,,DEFERRED,M-A02-M19,4,baja_diferida,teoria,,A02-M19-X01,,diferido_ampliacion,estructura_ampliacion (sin libro),Criptografía básica.
+A02-M19-X04,tema,,DEFERRED,M-A02-M19,5,baja_diferida,teoria,A02-M19-T01,,,diferido_ampliacion,estructura_ampliacion (sin libro),Modelado de amenazas.
+A02-M19-X05,tema,,DEFERRED,M-A02-M19,6,baja_diferida,teoria,A02-M19-T01,,,diferido_ampliacion,estructura_ampliacion (sin libro),Seguridad de sistemas.
+A02-M19-T02,tema,,DEFERRED,M-A02-M19,7,media,teoria,,,,cubierto,B020 Ch.14 p.613-617,Privacidad de datos (consultable desde E5 trustworthy AI).
+A02-M19-X07,tema,,DEFERRED,M-A02-M19,8,baja_diferida,teoria,A02-M19-T02,,,parcial,B020 Ch.14 p.616-617,Protección y uso de datos.
+A02-M19-X06,tema,,DEFERRED,M-A02-M19,9,media,teoria,A02-M19-T02,,,parcial,B012 Ch.4 p.110-110,Privacidad diferencial (consultable junto a A07-M53-T08).
+A06-M47-X01,tema,A06-M47-T01,DEFERRED,M-A06-M47,1,baja_diferida,teoria,,,,diferido_ampliacion,estructura_ampliacion (sin libro),Física de semiconductores.
+A06-M47-X02,tema,A06-M47-T01,DEFERRED,M-A06-M47,2,baja_diferida,teoria,A06-M47-X01,,,diferido_ampliacion,estructura_ampliacion (sin libro),Diodos y transistores MOSFET.
+A06-M47-X03,tema,A06-M47-T01,DEFERRED,M-A06-M47,3,baja_diferida,teoria,A06-M47-X02,,,diferido_ampliacion,estructura_ampliacion (sin libro),Tecnología CMOS.
+A06-M47-X04,tema,A06-M47-T01,DEFERRED,M-A06-M47,4,baja_diferida,teoria,A06-M47-X03,,,diferido_ampliacion,estructura_ampliacion (sin libro),Memorias semiconductoras (SRAM/DRAM/flash).
+A06-M47-X05,tema,A06-M47-T01,DEFERRED,M-A06-M47,5,baja_diferida,teoria,A06-M47-X03,,,diferido_ampliacion,estructura_ampliacion (sin libro),Consumo energético y disipación térmica.
+A06-M47-X06,tema,A06-M47-T01,DEFERRED,M-A06-M47,6,baja_diferida,investigacion,A06-M47-X04,,,diferido_ampliacion,estructura_ampliacion (sin libro),Dispositivos para computación en memoria (CIM).
+A08-M55-X01,tema,A08-M55-T01,DEFERRED,M-A08-M55,1,baja_diferida,teoria,,A01-M04-T01,,diferido_ampliacion,estructura_ampliacion (sin libro),Modelado de sistemas físicos.
+A08-M55-X02,tema,A08-M55-T01,DEFERRED,M-A08-M55,2,baja_diferida,practica,,,,diferido_ampliacion,estructura_ampliacion (sin libro),Adquisición de datos de sensores industriales.
+A08-M55-X03,tema,A08-M55-T01,DEFERRED,M-A08-M55,3,baja_diferida,teoria,,A03-M22-T01.01,,cubierto,B009 Ch.17 p.371-394,Modelos sustitutos.
+A08-M55-X04,tema,A08-M55-T01,DEFERRED,M-A08-M55,4,baja_diferida,practica,A08-M55-X03,,,cubierto,B009 Ch.24 p.521-544,Optimización de diseño.
+A08-M55-X05,tema,A08-M55-T01,DEFERRED,M-A08-M55,5,baja_diferida,practica,A08-M55-X02,A03-M22-T18,,diferido_ampliacion,estructura_ampliacion (sin libro),Mantenimiento predictivo.
+A08-M55-X06,tema,A08-M55-T01,DEFERRED,M-A08-M55,6,baja_diferida,evaluacion,A08-M55-X01|A08-M55-X03,,,diferido_ampliacion,estructura_ampliacion (sin libro),Validación física de modelos.
+A08-M56-X01,tema,A08-M56-T01,DEFERRED,M-A08-M56,1,baja_diferida,teoria,,A05-M38-T01,,parcial,B015 Ch.10 p.292-294,Modalidades de imagen médica (CT/MRI/RX).
+A08-M56-X02,tema,A08-M56-T01,DEFERRED,M-A08-M56,2,baja_diferida,practica,A08-M56-X01,,,cubierto,B015 Ch.10 p.294-294,Preprocesamiento médico (Hounsfield/normalización).
+A08-M56-X04,tema,A08-M56-T01,DEFERRED,M-A08-M56,3,baja_diferida,practica,A08-M56-X02,A05-M38-T07,,cubierto,B015 Ch.11 p.309-347,Clasificación médica.
+A08-M56-X03,tema,A08-M56-T01,DEFERRED,M-A08-M56,4,baja_diferida,practica,A08-M56-X02,A05-M38-T09,,cubierto,B015 Ch.13 p.387-433,Segmentación médica (U-Net/Dice).
+A08-M56-X05,tema,A08-M56-T01,DEFERRED,M-A08-M56,5,baja_diferida,evaluacion,A08-M56-X04,A07-M53-T01,,parcial,B015 Ch.11 p.338-338,Evaluación clínica y sesgos.
+A08-M56-X06,tema,A08-M56-T01,DEFERRED,M-A08-M56,6,baja_diferida,teoria,,A02-M19-T02,,diferido_ampliacion,estructura_ampliacion (sin libro),Privacidad regulatoria médica (HIPAA/DICOM).
+A08-M57-X01,tema,A08-M57-T01,DEFERRED,M-A08-M57,1,baja_diferida,teoria,,,,diferido_ampliacion,estructura_ampliacion (sin libro),Diseño centrado en usuarios (UCD).
+A08-M57-X02,tema,A08-M57-T01,DEFERRED,M-A08-M57,2,baja_diferida,teoria,A08-M57-X01,,,diferido_ampliacion,estructura_ampliacion (sin libro),Heurísticas y usabilidad.
+A08-M57-X03,tema,A08-M57-T01,DEFERRED,M-A08-M57,3,baja_diferida,teoria,A08-M57-X01,,,diferido_ampliacion,estructura_ampliacion (sin libro),Accesibilidad digital.
+A08-M57-X04,tema,A08-M57-T01,DEFERRED,M-A08-M57,4,baja_diferida,practica,A08-M57-X01,,,diferido_ampliacion,estructura_ampliacion (sin libro),Prototipado de interfaces.
+A08-M57-X05,tema,A08-M57-T01,DEFERRED,M-A08-M57,5,baja_diferida,evaluacion,A08-M57-X02|A08-M57-X04,,,diferido_ampliacion,estructura_ampliacion (sin libro),Evaluación de interfaces.
+A08-M57-X06,tema,A08-M57-T01,DEFERRED,M-A08-M57,6,baja_diferida,teoria,,A08-M57-X01,,parcial,B007 Ch.10 p.498-516,Interacción humano-IA y feedback.
+A08-M58-X01,tema,A08-M58-T01,DEFERRED,M-A08-M58,1,baja_diferida,teoria,,A05-M35-T18,,cubierto,B007 Ch.6 p.299-328,Agentes autónomos.
+A08-M58-X02,tema,A08-M58-T01,DEFERRED,M-A08-M58,2,baja_diferida,teoria,A08-M58-X01,,,diferido_ampliacion,estructura_ampliacion (sin libro),Coordinación y comunicación multiagente.
+A08-M58-X03,tema,A08-M58-T01,DEFERRED,M-A08-M58,3,baja_diferida,teoria,A08-M58-X02,,,diferido_ampliacion,estructura_ampliacion (sin libro),Cooperación y competencia.
+A08-M58-X04,tema,A08-M58-T01,DEFERRED,M-A08-M58,4,baja_diferida,teoria,A08-M58-X02,,,diferido_ampliacion,estructura_ampliacion (sin libro),Sistemas multiagente distribuidos.
+A08-M58-X05,tema,A08-M58-T01,DEFERRED,M-A08-M58,5,baja_diferida,investigacion,A08-M58-X03,,,diferido_ampliacion,estructura_ampliacion (sin libro),Simulación social basada en agentes.
+A08-M58-X06,tema,A08-M58-T01,DEFERRED,M-A08-M58,6,baja_diferida,evaluacion,A08-M58-X01,A07-M53-T02,,parcial,B007 Ch.6 p.322-323,Evaluación de sistemas multiagente.
+A08-M59-X01,tema,A08-M59-T01,DEFERRED,M-A08-M59,1,media,teoria,,,,cubierto,B002 Ch.21 p.436-438,Equidad y sesgos (consultable transversalmente desde E1/E5).
+A08-M59-X02,tema,A08-M59-T01,DEFERRED,M-A08-M59,2,media,teoria,,,,cubierto,B002 Ch.21 p.440-440,Responsabilidad y transparencia.
+A08-M59-X03,tema,A08-M59-T01,DEFERRED,M-A08-M59,3,media,teoria,,A02-M19-T02,,cubierto,B020 Ch.14 p.613-617,Privacidad y consentimiento.
+A08-M59-X04,tema,A08-M59-T01,DEFERRED,M-A08-M59,4,baja_diferida,teoria,,,,cubierto,B003 Ch.5 p.192-195,Propiedad intelectual y copyright en LLMs.
+A08-M59-X05,tema,A08-M59-T01,DEFERRED,M-A08-M59,5,baja_diferida,teoria,,A08-M59-X02,,parcial,B018 Ch.12 p.505-505,Gobernanza de IA.
+A08-M59-X06,tema,A08-M59-T01,DEFERRED,M-A08-M59,6,baja_diferida,teoria,,A08-M59-X05,,parcial,B020 Ch.14 p.620-620,Regulación de IA y jurisdicciones.
+A01-M08-T05,agrupador,,no_aplica,no_aplica,,no_aplica,agrupador,,,,no_aplica,estructura_original_csv,Agrupador curricular preservado para jerarquía padre_id (no evaluable).
+A02-M10-T02,agrupador,,no_aplica,no_aplica,,no_aplica,agrupador,,,,no_aplica,estructura_original_csv,Agrupador curricular preservado para jerarquía padre_id (no evaluable).
+A02-M11-T01,agrupador,,no_aplica,no_aplica,,no_aplica,agrupador,,,,no_aplica,estructura_original_csv,Agrupador curricular preservado para jerarquía padre_id (no evaluable).
+A02-M12-T01,agrupador,,no_aplica,no_aplica,,no_aplica,agrupador,,,,no_aplica,estructura_original_csv,Agrupador curricular preservado para jerarquía padre_id (no evaluable).
+A02-M17-T01,agrupador,,no_aplica,no_aplica,,no_aplica,agrupador,,,,no_aplica,estructura_original_csv,Agrupador curricular preservado para jerarquía padre_id (no evaluable).
+A02-M18-T01,agrupador,,no_aplica,no_aplica,,no_aplica,agrupador,,,,no_aplica,estructura_original_csv,Agrupador curricular preservado para jerarquía padre_id (no evaluable).
+A06-M47-T01,agrupador,,no_aplica,no_aplica,,no_aplica,agrupador,,,,no_aplica,estructura_original_csv,Agrupador curricular preservado para jerarquía padre_id (no evaluable).
+A08-M55-T01,agrupador,,no_aplica,no_aplica,,no_aplica,agrupador,,,,no_aplica,estructura_original_csv,Agrupador curricular preservado para jerarquía padre_id (no evaluable).
+A08-M56-T01,agrupador,,no_aplica,no_aplica,,no_aplica,agrupador,,,,no_aplica,estructura_original_csv,Agrupador curricular preservado para jerarquía padre_id (no evaluable).
+A08-M57-T01,agrupador,,no_aplica,no_aplica,,no_aplica,agrupador,,,,no_aplica,estructura_original_csv,Agrupador curricular preservado para jerarquía padre_id (no evaluable).
+A08-M58-T01,agrupador,,no_aplica,no_aplica,,no_aplica,agrupador,,,,no_aplica,estructura_original_csv,Agrupador curricular preservado para jerarquía padre_id (no evaluable).
+A08-M59-T01,agrupador,,no_aplica,no_aplica,,no_aplica,agrupador,,,,no_aplica,estructura_original_csv,Agrupador curricular preservado para jerarquía padre_id (no evaluable).
