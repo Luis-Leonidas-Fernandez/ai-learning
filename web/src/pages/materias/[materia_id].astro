@@ -1,6 +1,7 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import BookMeta from '../../components/BookMeta.astro';
 import EditorialFooter from '../../components/EditorialFooter.astro';
 import {
   getAgrupadorById,
@@ -42,7 +43,9 @@ const availableCount = allMatTemas.filter(
 const stageSummary = [...new Set(modulos.map((m) => m.etapaId))].join(' · ');
 const anchorBooks = [
   ...new Set(modulos.map((m) => m.libroAnclaId).filter((x): x is string => x !== null)),
-].map((id) => getLibroById(id));
+]
+  .map((id) => getLibroById(id))
+  .filter((b): b is NonNullable<typeof b> => b !== undefined);
 
 const shortCode = (id: string) => id.replace(`${materia.id}-`, '');
 
@@ -98,10 +101,14 @@ const headings = [
     <h1>{materia.id} — {materia.nombre}</h1>
     <p class="lead">
       {modulos[0]?.alcanceResumen}
-      {anchorBooks.length > 0 && anchorBooks[0] && (
-        <> Libro de referencia principal: <strong>{anchorBooks[0].titulo}</strong> ({anchorBooks[0].id}).</>
-      )}
     </p>
+    {!materia.esDividida && anchorBooks.length > 0 && (
+      <div class="anchor-books-wrap">
+        {anchorBooks.map((book) => (
+          <BookMeta book={book} compact label="Libro ancla" />
+        ))}
+      </div>
+    )}
 
     <div class="kv-strip">
       <div class="kv-cell">
@@ -143,10 +150,14 @@ const headings = [
               : 'Temas en orden pedagógico'}
           </h2>
           {materia.esDividida && (
-            <p class="prose">
-              {mod.alcanceResumen}
-              {book && <> · Referencia principal: <strong>{book.titulo}</strong> ({book.id}).</>}
-            </p>
+            <>
+              <p class="prose">{mod.alcanceResumen}</p>
+              {book && (
+                <div class="anchor-books-wrap">
+                  <BookMeta book={book} compact label="Libro ancla" />
+                </div>
+              )}
+            </>
           )}
           <div class="table-wrap">
             <table>
@@ -328,5 +339,10 @@ const headings = [
   }
   .prereq-wrap a {
     text-decoration: none !important;
+  }
+  .anchor-books-wrap {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0.85rem 0 0;
   }
 </style>

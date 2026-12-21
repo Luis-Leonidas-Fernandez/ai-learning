@@ -1,0 +1,164 @@
+---
+import type { LibroReferenciado } from '../lib/curriculum';
+
+interface Props {
+  book: LibroReferenciado;
+  compact?: boolean;
+  readingRoles?: string[];
+  label?: string;
+}
+
+const { book, compact = false, readingRoles = [], label } = Astro.props;
+
+const fullTitle = book.tituloCompleto || book.titulo;
+const authors = book.autores && book.autores.length > 0 ? book.autores.join(', ') : null;
+const yearLabel = book.anio !== null && book.anio !== undefined ? String(book.anio) : null;
+const publisher = book.editorial || null;
+const isbn = book.isbn || null;
+const pagesLabel =
+  book.paginasFisicas !== null && book.paginasFisicas !== undefined
+    ? `${new Intl.NumberFormat('es-ES', { useGrouping: 'always' }).format(book.paginasFisicas)} págs.`
+    : null;
+const hasPrincipal = readingRoles.includes('principal');
+const hasComplementaria = readingRoles.includes('complementaria');
+---
+
+<div class:list={['book-meta', { compact }]}>
+  <div class="book-meta-head">
+    <div class="book-meta-title-wrap">
+      <code class="id">{book.id}</code>
+      {label && <span class="book-meta-label">{label}</span>}
+      <strong class="book-meta-title">{fullTitle}</strong>
+    </div>
+    {readingRoles.length > 0 && (
+      <div class="book-meta-roles">
+        {hasPrincipal && <span class="badge b-accent">principal</span>}
+        {hasComplementaria && <span class="badge">complementaria</span>}
+      </div>
+    )}
+  </div>
+  {(authors || yearLabel || publisher || isbn || pagesLabel) && (
+    <dl class="book-meta-fields">
+      {authors && (
+        <div class="book-field book-field-authors">
+          <dt>Autores</dt>
+          <dd>{authors}</dd>
+        </div>
+      )}
+      {yearLabel && (
+        <div class="book-field">
+          <dt>Año</dt>
+          <dd>{yearLabel}</dd>
+        </div>
+      )}
+      {publisher && (
+        <div class="book-field">
+          <dt>Editorial</dt>
+          <dd>{publisher}</dd>
+        </div>
+      )}
+      {isbn && (
+        <div class="book-field">
+          <dt>ISBN</dt>
+          <dd><code>{isbn}</code></dd>
+        </div>
+      )}
+      {pagesLabel && (
+        <div class="book-field">
+          <dt>Páginas</dt>
+          <dd>{pagesLabel}</dd>
+        </div>
+      )}
+    </dl>
+  )}
+</div>
+
+<style>
+  .book-meta {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: var(--r-md);
+    padding: 0.78rem 0.95rem;
+    display: grid;
+    gap: 0.45rem;
+    min-width: 0;
+  }
+  .book-meta.compact {
+    background: var(--bg);
+    padding: 0.62rem 0.8rem;
+    gap: 0.35rem;
+  }
+  .book-meta-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.5rem 0.75rem;
+    flex-wrap: wrap;
+  }
+  .book-meta-title-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .book-meta-label {
+    font-family: var(--font-mono);
+    font-size: 0.67rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--subtle);
+  }
+  .book-meta-title {
+    font-size: 0.88rem;
+    line-height: 1.35;
+    color: var(--text);
+  }
+  .book-meta.compact .book-meta-title {
+    font-size: 0.83rem;
+  }
+  .book-meta-roles {
+    display: inline-flex;
+    gap: 0.3rem;
+    flex-wrap: wrap;
+  }
+  .book-meta-fields {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1rem;
+    font-size: 0.78rem;
+    line-height: 1.45;
+  }
+  .book-field {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.32rem;
+    min-width: 0;
+  }
+  .book-field-authors {
+    flex-basis: 100%;
+  }
+  .book-field dt {
+    font-family: var(--font-mono);
+    font-size: 0.67rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--subtle);
+    flex-shrink: 0;
+  }
+  .book-field dd {
+    margin: 0;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+  .book-field dd code {
+    font-family: var(--font-mono);
+    font-size: 0.73rem;
+    color: var(--muted);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    padding: 0.04rem 0.28rem;
+  }
+</style>

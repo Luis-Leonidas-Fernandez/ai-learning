@@ -363,7 +363,8 @@ function assertUniqueKey(seen: Set<string>, id: string, label: string): void {
 }
 
 /**
- * Loads the five official immutable CSV artifacts directly from `programa/`.
+ * Loads the five core curriculum, coverage, and itinerary CSV artifacts directly
+ * from `programa/`, plus optionally `catalogo_bibliografico.csv` for book metadata.
  * Does not persist a second curriculum source.
  */
 export function loadCurriculum(repoRoot: string = DEFAULT_REPO_ROOT): CurriculumData {

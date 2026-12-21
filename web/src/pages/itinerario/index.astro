@@ -1,5 +1,6 @@
 ---
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import BookMeta from '../../components/BookMeta.astro';
 import EditorialFooter from '../../components/EditorialFooter.astro';
 import {
   getCurriculumMetrics,
@@ -152,7 +153,7 @@ const defModCount = etapas.find((e) => e.id === 'DEFERRED')?.modulosIds.length ?
                         </div>
                         <div class="mod-sub">
                           {book ? (
-                            <span>Libro: <strong>{book.titulo}</strong></span>
+                            <span>Libro ancla: <strong>{book.titulo}</strong>{book.anio ? ` (${book.anio})` : ''} · <code class="muted-id">{book.id}</code></span>
                           ) : (
                             <span>Lectura complementaria / artículos</span>
                           )}
@@ -172,6 +173,7 @@ const defModCount = etapas.find((e) => e.id === 'DEFERRED')?.modulosIds.length ?
                       <div class="mod-scope">
                         {mod.alcanceResumen} · <a href={materia.url}>Ver materia</a>
                       </div>
+                      {book && <BookMeta book={book} compact label="Libro ancla" />}
                       {mod.prerreqModulosObligatoriosIds.length > 0 && (
                         <div class="dep-line">
                           <span class="badge b-oblig">Obligatorio:</span>
@@ -264,7 +266,15 @@ const defModCount = etapas.find((e) => e.id === 'DEFERRED')?.modulosIds.length ?
                     <div class="t-id">{mod.id}</div>
                   </td>
                   <td>{mod.temasIds.length}</td>
-                  <td style="font-size:0.8rem; color:var(--muted);">{book ? book.titulo : '—'}</td>
+                  <td style="font-size:0.8rem; color:var(--muted);">
+                    {book ? (
+                      <>
+                        <code class="muted-id">{book.id}</code> {book.titulo}{book.anio ? ` (${book.anio})` : ''}
+                      </>
+                    ) : (
+                      '—'
+                    )}
+                  </td>
                   <td>
                     {mod.prerreqModulosObligatoriosIds.length > 0
                       ? mod.prerreqModulosObligatoriosIds.map((id) => (

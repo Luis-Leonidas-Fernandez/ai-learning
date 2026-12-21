@@ -236,7 +236,7 @@ const headings = [
       <h2 id="cobertura"><span class="h-mark">#</span>Cobertura bibliográfica del área</h2>
       <div class="panel">
         <div style="font-size:0.86rem; color:var(--muted); margin-bottom:0.55rem;">
-          Resumen consolidado sobre los {allAreaTemas.length} temas de estudio de <code>{area.id}</code> ({totalRefs} referencias verificadas):
+          Resumen consolidado sobre los {allAreaTemas.length} temas evaluables de <code>{area.id}</code> ({new Intl.NumberFormat('es-ES', { useGrouping: 'always' }).format(totalRefs)} correspondencias verificadas · <strong>{pct(covComp + covParc).replace('.', ',')} %</strong> con cobertura):
         </div>
         <div style="display:flex; gap:1rem; flex-wrap:wrap; font-family:var(--font-mono); font-size:0.78rem; color:var(--text);">
           <span><span class="dot d-accent"></span> Completa: <strong>{covComp}</strong></span>

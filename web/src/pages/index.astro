@@ -8,6 +8,14 @@ import bannerImage from '../../../assets/ai-learning-universities.webp';
 
 const areas = getAreas();
 const metrics = getCurriculumMetrics();
+
+const fmtInt = (n: number) => new Intl.NumberFormat('es-ES', { useGrouping: 'always' }).format(n);
+const temasCubiertos = metrics.temasCoberturaCompleta + metrics.temasCoberturaParcial;
+const covPctRaw = (temasCubiertos / metrics.temasEvaluables) * 100;
+const covCompPct = (metrics.temasCoberturaCompleta / metrics.temasEvaluables) * 100;
+const covParcPct = (metrics.temasCoberturaParcial / metrics.temasEvaluables) * 100;
+const covNonePct = (metrics.temasSinCobertura / metrics.temasEvaluables) * 100;
+const covPctLabel = `${covPctRaw.toFixed(1).replace('.', ',')} %`;
 ---
 
 <StarlightPage
@@ -48,12 +56,40 @@ const metrics = getCurriculumMetrics();
       </div>
       <div class="ov-item">
         <div class="ov-num">{metrics.temasEvaluables}</div>
-        <div class="ov-label">Temas de estudio</div>
+        <div class="ov-label">Temas evaluables</div>
       </div>
       <div class="ov-item">
         <div class="ov-num">{metrics.librosReferenciados}</div>
         <div class="ov-label">Libros de referencia</div>
       </div>
+    </section>
+
+    <section class="panel bib-panel" aria-labelledby="cobertura-global-heading">
+      <div class="bib-head">
+        <div>
+          <h2 id="cobertura-global-heading">Cobertura bibliográfica del programa</h2>
+          <p>
+            <strong>{fmtInt(metrics.correspondenciasConLibro)}</strong> correspondencias bibliográficas verificadas en <strong>{metrics.librosReferenciados}</strong> libros sobre los <strong>{metrics.temasEvaluables}</strong> temas evaluables.
+          </p>
+        </div>
+        <div class="bib-pct">
+          <div class="bib-pct-num">{covPctLabel}</div>
+          <div class="bib-pct-label">{temasCubiertos} de {metrics.temasEvaluables} temas</div>
+        </div>
+      </div>
+      <div class="bib-stats">
+        <span><i class="dot d-accent"></i> Completa: <strong>{metrics.temasCoberturaCompleta}</strong></span>
+        <span><i class="dot d-rec"></i> Parcial: <strong>{metrics.temasCoberturaParcial}</strong></span>
+        <span><i class="dot d-muted"></i> Sin cobertura: <strong>{metrics.temasSinCobertura}</strong></span>
+      </div>
+      <div class="dist-bar" role="img" aria-label={`Cobertura bibliográfica: ${metrics.temasCoberturaCompleta} completa, ${metrics.temasCoberturaParcial} parcial, ${metrics.temasSinCobertura} sin cobertura`}>
+        <span class="seg-act" style={`width:${covCompPct.toFixed(2)}%`}></span>
+        <span class="seg-ond" style={`width:${covParcPct.toFixed(2)}%`}></span>
+        <span class="seg-def" style={`width:${covNonePct.toFixed(2)}%`}></span>
+      </div>
+      <p class="bib-note">
+        La cobertura bibliográfica es independiente de la disponibilidad de contenido educativo ({metrics.temasConContenidoDisponible} de {metrics.temasEvaluables}) y del progreso de aprendizaje (sin iniciar).
+      </p>
     </section>
 
     <section id="areas" aria-labelledby="areas-heading">
@@ -185,8 +221,73 @@ const metrics = getCurriculumMetrics();
     border: 1px solid var(--border);
     border-radius: var(--r-lg);
     background: var(--surface);
-    margin: 0 0 3rem;
+    margin: 0 0 1.25rem;
     overflow: hidden;
+  }
+  .bib-panel {
+    margin: 0 0 3rem;
+    display: grid;
+    gap: 0.7rem;
+  }
+  .bib-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem 1.25rem;
+  }
+  .bib-head > div:first-child {
+    min-width: 0;
+  }
+  .bib-head h2 {
+    margin: 0 0 0.25rem;
+    font-size: 1.02rem;
+    letter-spacing: -0.015em;
+    color: var(--text);
+  }
+  .bib-head p {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .bib-pct {
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .bib-pct-num {
+    font-size: 1.55rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    color: var(--accent);
+  }
+  .bib-pct-label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--subtle);
+    margin-top: 0.12rem;
+  }
+  .bib-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text);
+  }
+  .bib-stats span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .bib-panel .dist-bar {
+    margin-top: 0;
+  }
+  .bib-note {
+    margin: 0;
+    font-size: 0.79rem;
+    color: var(--subtle);
+    line-height: 1.45;
   }
   .ov-item {
     padding: 1.15rem 1rem;
@@ -362,6 +463,13 @@ const metrics = getCurriculumMetrics();
     }
     .ov-num {
       font-size: 1.5rem;
+    }
+    .bib-head {
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .bib-pct {
+      text-align: left;
     }
   }
 </style>

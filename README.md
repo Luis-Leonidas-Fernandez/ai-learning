@@ -82,7 +82,7 @@ The S1–S6 sequencing organizes the **577 assessable topics** into a spiral iti
 
 AI Learning includes a static hybrid web platform under `web/` built with **Astro**, **Starlight**, **TypeScript**, **MDX**, **KaTeX**, and **Pagefind**:
 
-- **Single source of truth:** `web/src/lib/curriculum.ts` reads the five official CSV artifacts in `programa/` directly at build time. No database or duplicated curriculum JSON is maintained.
+- **Single source of truth:** `web/src/lib/curriculum.ts` reads the five core curriculum, coverage, and itinerary CSV artifacts in `programa/` directly at build time, plus optionally `catalogo_bibliografico.csv` for enriched book metadata. No database or duplicated curriculum JSON is maintained.
 - **Six implemented views:** Home (`/`), Academic Areas (`/areas/`, `/areas/[area_id]/`), Subjects (`/materias/[materia_id]/`), Individual Topics (`/temas/[tema_id]/` — 577 canonical URLs, excluding the 31 grouping nodes), Pedagogical Itinerary (`/itinerario/`), and Projects (`/proyectos/`).
 - **Content availability vs. learning progress:** educational files under `temas/` are detected automatically from YAML `tema_id` frontmatter; file existence never marks a topic as learned or mastered.
 - **Offline search and math:** static Pagefind search index across all generated routes and build-time KaTeX rendering with zero runtime math JS.
@@ -156,7 +156,6 @@ This repository is **public**. It tracks approved curriculum CSVs, documentation
 
 ## Current Status
 
-- **Completed:** `T6.1`–`T6.4` (29-book structural inventory and incremental curriculum-to-library mapping: **316 complete**, **109 partial**, **152 uncovered**, **1,103 real correspondences**), `S1–S6` (pedagogical sequencing and curriculum `v1.3`), and `W4` (`W4.1`–`W4.5`: Astro + Starlight platform, curriculum engine, six approved visual views, pilot topic `A02-M09-T05 — Vectorización`, and integral validation).
+- **Completed:** `T6.1`–`T6.5` (29-book structural inventory, incremental curriculum-to-library mapping, and bibliographic integration consolidated in commit `91caf7a`: **316 complete**, **109 partial**, **152 uncovered**, **73.7%** total coverage, **1,103 real correspondences**), `S1–S6` (pedagogical sequencing and curriculum `v1.3`), and `W4` (`W4.1`–`W4.5`: Astro + Starlight platform, curriculum engine, six approved visual views, pilot topic `A02-M09-T05 — Vectorización`, and integral validation).
 - **Content availability:** `1 of 577` assessable topics published (`A02-M09-T05`). Approving educational content does **not** record learning completion; student progress remains independent and unregistered.
-- **In review (`T6.5`):** bibliographic update to **29 reference books** integrated from approved `T6.4` read-only exports (`catalogo_bibliografico.csv`, `correspondencias_curriculo_biblioteca.csv`, `resumen_cobertura_temas.csv`, `resumen_ejecutivo_t64.md`).
 - **Not yet started:** `W5` (progressive topic expansion and future learning-progress tracking) and GitHub Pages publication configuration.

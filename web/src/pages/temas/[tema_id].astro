@@ -3,12 +3,14 @@ import type { GetStaticPaths } from 'astro';
 import { getCollection, render } from 'astro:content';
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { Aside, Code, Tabs, TabItem } from '@astrojs/starlight/components';
+import BookMeta from '../../components/BookMeta.astro';
 import EditorialFooter from '../../components/EditorialFooter.astro';
 import {
   getAreaById,
   getCurriculumMetrics,
   getDesbloqueos,
   getDisponibilidadContenido,
+  getLibroById,
   getMateriaById,
   getModuloById,
   getPrerrequisitos,
@@ -17,6 +19,7 @@ import {
   getRelacionados,
   getTemas,
   getTemasByModulo,
+  type LibroReferenciado,
   type Tema,
 } from '../../lib/curriculum';
 
@@ -116,6 +119,34 @@ const covLabel =
 
 const displayTitle =
   tema.tituloNormalizado.charAt(0).toUpperCase() + tema.tituloNormalizado.slice(1);
+
+// Deduplicate referenced books for this topic so bibliographic metadata is never repeated per section row
+const refBooksAcc = new Map<string, { book: LibroReferenciado; roles: Set<string> }>();
+for (const ref of tema.referencias) {
+  const existing = refBooksAcc.get(ref.libroId);
+  if (existing) {
+    if (ref.tipoLectura) existing.roles.add(ref.tipoLectura);
+    continue;
+  }
+  const book = getLibroById(ref.libroId);
+  if (!book) continue;
+  const roles = new Set<string>();
+  if (ref.tipoLectura) roles.add(ref.tipoLectura);
+  refBooksAcc.set(ref.libroId, { book, roles });
+}
+const refBooks = [...refBooksAcc.values()].sort((a, b) => {
+  const aPrin = a.roles.has('principal') ? 0 : 1;
+  const bPrin = b.roles.has('principal') ? 0 : 1;
+  if (aPrin !== bPrin) return aPrin - bPrin;
+  return a.book.id.localeCompare(b.book.id);
+});
+const multiBookRefs = refBooks.length > 1;
+
+const formatPageRange = (start: number | null, end: number | null): string | null => {
+  if (start === null) return null;
+  if (end !== null && end !== start) return `pp. ${start}–${end}`;
+  return `p. ${start}`;
+};
 ---
 
 <StarlightPage
@@ -365,45 +396,69 @@ const displayTitle =
     <section id="refs">
       <h2><span class="h-mark">10</span>Referencias bibliográficas verificadas</h2>
       {tema.referencias.length > 0 ? (
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Libro</th>
-                <th>Capítulo / Sección</th>
-                <th>Páginas</th>
-                <th>Tipo</th>
-              </tr>
-            </thead>
-            <tbody>
-              {tema.referencias.map((ref) => (
-                <tr>
-                  <td>
-                    <code class="id">{ref.libroId}</code> {ref.libroTitulo}
-                  </td>
-                  <td>
-                    Cap. {ref.capituloNumero || '—'} · {ref.capituloTitulo}
-                    {ref.seccionTitulo && <> — {ref.seccionTitulo}</>}
-                  </td>
-                  <td style="white-space:nowrap;">
-                    {ref.paginaFisicaInicio !== null
-                      ? `pp. ${ref.paginaFisicaInicio}${
-                          ref.paginaFisicaFin !== null && ref.paginaFisicaFin !== ref.paginaFisicaInicio
-                            ? `–${ref.paginaFisicaFin}`
-                            : ''
-                        }`
-                      : '—'}
-                  </td>
-                  <td>
-                    <span class={`badge ${ref.tipoLectura === 'principal' ? 'b-accent' : ''}`}>
-                      {ref.tipoLectura}
-                    </span>
-                  </td>
-                </tr>
+        <>
+          {refBooks.length > 0 && (
+            <div class="ref-books-list" aria-label="Libros referenciados en este tema">
+              {refBooks.map(({ book, roles }) => (
+                <BookMeta book={book} readingRoles={[...roles]} />
               ))}
-            </tbody>
-          </table>
-        </div>
+            </div>
+          )}
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Libro</th>
+                  <th>Capítulo / Sección</th>
+                  <th>Páginas</th>
+                  <th>Lectura</th>
+                </tr>
+              </thead>
+              <tbody>
+                {tema.referencias.map((ref) => {
+                  const fisRange = formatPageRange(ref.paginaFisicaInicio, ref.paginaFisicaFin);
+                  const impRange = formatPageRange(ref.paginaImpresaInicio, ref.paginaImpresaFin);
+                  const secLabel =
+                    ref.seccionTitulo &&
+                    ref.capituloTitulo &&
+                    ref.seccionTitulo.trim().toLowerCase() === ref.capituloTitulo.trim().toLowerCase()
+                      ? ''
+                      : [ref.seccionNumero, ref.seccionTitulo].filter(Boolean).join(' ');
+                  return (
+                    <tr>
+                      <td class="ref-book-cell">
+                        <code class="id">{ref.libroId}</code>
+                        {multiBookRefs && <span class="ref-short-title">{ref.libroTitulo}</span>}
+                      </td>
+                      <td>
+                        <div class="ref-cap">
+                          {ref.capituloNumero ? `Cap. ${ref.capituloNumero}` : 'Capítulo'}
+                          {ref.capituloTitulo && <> · {ref.capituloTitulo}</>}
+                        </div>
+                        {secLabel && <div class="ref-sec">§ {secLabel}</div>}
+                      </td>
+                      <td class="ref-pages-cell">
+                        {fisRange || impRange ? (
+                          <>
+                            {fisRange && <div><span class="page-tag">fís.</span> {fisRange}</div>}
+                            {impRange && <div class="page-imp"><span class="page-tag">imp.</span> {impRange}</div>}
+                          </>
+                        ) : (
+                          '—'
+                        )}
+                      </td>
+                      <td>
+                        <span class={`badge ${ref.tipoLectura === 'principal' ? 'b-accent' : ''}`}>
+                          {ref.tipoLectura}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </>
       ) : (
         <div class="empty-slot">
           <strong>Sin referencias bibliográficas registradas</strong>
@@ -473,5 +528,46 @@ const displayTitle =
     margin: 0.65rem 0 0;
     font-size: 0.82rem;
     color: var(--muted);
+  }
+  .ref-books-list {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0.75rem 0 0.9rem;
+  }
+  .ref-book-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.28rem;
+  }
+  .ref-short-title {
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.35;
+  }
+  .ref-cap {
+    color: var(--text);
+    font-weight: 500;
+  }
+  .ref-sec {
+    margin-top: 0.18rem;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .ref-pages-cell {
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .page-imp {
+    color: var(--muted);
+  }
+  .page-tag {
+    font-size: 0.67rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--subtle);
   }
 </style>
