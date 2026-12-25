@@ -1,0 +1,268 @@
+---
+title: "Jupyter"
+tema_id: "A02-M09-T04"
+description: "Entorno interactivo IPython y Jupyter Notebook: arquitectura interfaz–servidor–kernel, formato JSON .ipynb, autocompletado, introspección, estado oculto y reproducibilidad."
+---
+
+import notebookRaw from './practica/introduccion_jupyter.ipynb?raw';
+import testsRaw from './tests/test_jupyter_notebook.py?raw';
+import ejerciciosRaw from './ejercicios.md?raw';
+import archImg from './assets/arquitectura-jupyter.svg';
+import hiddenStateImg from './assets/estado-oculto-vs-reproducible.svg';
+
+<section id="intro">
+  <h2><span class="h-mark">01</span>Introducción y objetivos</h2>
+  <p class="prose">
+    Cuando empiezas a estudiar programación científica e inteligencia artificial, rara vez escribes un programa completo a la primera: necesitas explorar datos, probar ideas pequeñas, inspeccionar objetos, visualizar salidas y explicar tu razonamiento junto al código. <strong>Jupyter Notebook</strong> nació precisamente dentro del proyecto IPython para ofrecer un documento interactivo que combina código ejecutable, texto formateado (Markdown y LaTeX), tablas y gráficos en un único archivo.
+  </p>
+  <p class="prose">
+    Aunque su dificultad curricular está clasificada como <code>fundamental</code>, dominar cómo funciona el <em>kernel</em> y cómo evitar resultados irreproducibles desde el día uno previene errores muy costosos en proyectos posteriores de Machine Learning y Deep Learning.
+  </p>
+  <div class="callout">
+    <strong>Frontera de este tema:</strong> aquí nos enfocamos exclusivamente en el entorno interactivo <strong>IPython / Jupyter</strong> (arquitectura, celdas, kernel, introspección, formato <code>.ipynb</code> y reproducibilidad). La sintaxis y estructuras de datos del lenguaje se desarrollan en <code>002 · Python</code> (<code>A02-M09-T01</code>), y los arreglos numéricos en <code>003 · NumPy</code> (<code>A02-M09-T02</code>).
+  </div>
+  <div class="panel" style="margin-top:1rem;">
+    <span class="badge b-accent">Objetivos de aprendizaje</span>
+    <ul style="margin:0.65rem 0 0; padding-left:1.25rem; font-size:0.9rem; color:var(--muted); display:grid; gap:0.35rem;">
+      <li>Explicar la separación entre navegador/editor, servidor Jupyter, <em>kernel</em> IPython en memoria y archivo <code>.ipynb</code> en disco.</li>
+      <li>Distinguir entre el resultado evaluado de la última expresión (<code>Out[n]</code>) y una impresión explícita con <code>print()</code>.</li>
+      <li>Usar autocompletado con <code>Tab</code>, introspección (<code>?</code> / <code>??</code>) y <em>magics</em> esenciales como <code>%run</code> y <code>%timeit</code>.</li>
+      <li>Identificar la trampa del <strong>estado oculto</strong> y aplicar el hábito de <em>Restart &amp; Run All</em> para entregar notebooks reproducibles.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="teoria">
+  <h2><span class="h-mark">02</span>Fundamentación teórica</h2>
+  <p class="prose">
+    <strong>Respaldado por la bibliografía (<code>B016</code>, §2.2, pp. físicos 37–43 / impresos 19–25):</strong> en computación científica, el intérprete estándar de terminal (<code>&gt;&gt;&gt;</code>) suele quedarse corto para explorar resultados de forma iterativa. <strong>IPython</strong> es un intérprete mejorado de Python con prompts numerados (<code>In [1]:</code>, <code>Out[1]:</code>), salidas formateadas más legibles (<em>pretty-printing</em>) y comandos de ayuda rápida como <code>%run</code>, que ejecuta un script externo dentro del mismo proceso interactivo para inspeccionar sus variables al terminar.
+  </p>
+  <p class="prose">
+    Sobre esa base, <strong>Jupyter Notebook</strong> separa la interfaz de usuario del motor de ejecución mediante <strong>kernels</strong> (implementaciones específicas de cada lenguaje; para Python, el kernel utiliza IPython). Al ejecutar <code>jupyter notebook</code> en la terminal, se inicia un servidor HTTP local (por defecto en <code>http://localhost:8888/</code>) protegido por un <strong>token de acceso</strong>; si se trabaja sin abrir navegador automáticamente, puede usarse <code>--no-browser</code> (<code>B016</code>, pp. 38–39).
+  </p>
+
+  <figure style="margin:1.15rem 0; border:1px solid var(--border); border-radius:var(--r-lg); padding:1rem; background:var(--surface);">
+    <img src={archImg.src} alt="Arquitectura de cuatro capas de Jupyter Notebook: navegador, servidor HTTP local con token, kernel Python/IPython en RAM y archivo JSON .ipynb en disco" style="width:100%; height:auto; display:block;" />
+    <figcaption style="font-size:0.8rem; color:var(--muted); margin-top:0.6rem;">
+      Figura 1 (diagrama original). Separación entre la interfaz donde editas, el servidor que coordina, el kernel que mantiene las variables vivas en RAM y el archivo <code>.ipynb</code> guardado en disco.
+    </figcaption>
+  </figure>
+
+  <h3>El formato <code>.ipynb</code> y el ciclo de vida del kernel</h3>
+  <p class="prose">
+    <strong>Respaldado por la bibliografía (<code>B016</code>, p. 40):</strong> al guardar un notebook, Jupyter crea un archivo con extensión <code>.ipynb</code>. Es un documento <strong>autocontenido en formato JSON</strong> que almacena tanto el código y texto Markdown como cualquier salida previamente evaluada (texto, tablas o imágenes codificadas). Esto facilita compartir el documento completo con otras personas, pero también implica que las salidas editadas pueden generar diferencias grandes en Git.
+  </p>
+  <p class="prose">
+    Un detalle crítico del ciclo de vida (<code>B016</code>, p. 40): <strong>cerrar la pestaña del navegador no detiene el kernel</strong>. El proceso Python sigue vivo en segundo plano consumiendo memoria RAM hasta que usas <em>Close and Halt</em> / <em>Shutdown Kernel</em> o detienes el servidor con <code>Ctrl+C</code>.
+  </p>
+
+  <h3>Autocompletado e introspección en IPython / Jupyter</h3>
+  <p class="prose">
+    <strong>Respaldado por la bibliografía (<code>B016</code>, pp. 41–43):</strong> dos herramientas multiplican la velocidad de exploración en el kernel:
+  </p>
+  <ul class="prose" style="padding-left:1.25rem; display:grid; gap:0.3rem;">
+    <li><strong>Autocompletado (<code>Tab</code>):</strong> busca en el espacio de nombres interactivo variables, funciones, atributos y métodos tras un punto (<code>obj.&lt;Tab&gt;</code>), rutas de archivos (incluso dentro de cadenas) y argumentos con nombre de funciones (incluyendo el signo <code>=</code>).</li>
+    <li><strong>Introspección (<code>?</code> y <code>??</code>):</strong> escribir <code>objeto?</code> o <code>?objeto</code> muestra tipo, firma y <em>docstring</em> del objeto o función. En funciones escritas en Python, <code>??</code> además muestra el código fuente cuando está disponible.</li>
+  </ul>
+
+  <h3>La trampa del estado oculto</h3>
+  <p class="prose">
+    <strong>Explicación técnica complementaria:</strong> porque todas las celdas comparten la misma memoria RAM del kernel, el orden visual de arriba abajo <strong>no</strong> tiene por qué coincidir con el orden temporal en que las ejecutaste. Si defines una variable en una celda, la usas más abajo y luego editas o borras la primera celda sin reiniciar, el notebook parecerá funcionar en tu sesión actual, pero fallará o dará otro resultado al reabrirlo.
+  </p>
+
+  <figure style="margin:1.15rem 0; border:1px solid var(--border); border-radius:var(--r-lg); padding:1rem; background:var(--surface);">
+    <img src={hiddenStateImg.src} alt="Comparación visual entre ejecución desordenada con estado oculto y ejecución lineal reproducible con Restart and Run All" style="width:100%; height:auto; display:block;" />
+    <figcaption style="font-size:0.8rem; color:var(--muted); margin-top:0.6rem;">
+      Figura 2 (diagrama original). Por qué los números <code>In [n]</code> desordenados alertan sobre estado oculto y cómo <em>Restart &amp; Run All</em> garantiza reproducibilidad.
+    </figcaption>
+  </figure>
+
+  <div class="callout warn">
+    <strong>Pequeña errata detectada al leer la fuente primaria (<code>B016</code>, p. 38):</strong> en el ejemplo donde se crea <code>data = [np.random.standard_normal() for i in range(7)]</code>, el texto describe brevemente a <code>data</code> como un <em>"Python dictionary"</em>, aunque la expresión entre corchetes produce realmente una <strong>lista</strong> (<code>list</code>). Mantener lectura crítica incluso con libros de referencia forma parte del método.
+  </div>
+</section>
+
+<section id="math">
+  <h2><span class="h-mark">03</span>Modelo conceptual de estado</h2>
+  <p class="prose">
+    Este tema es de perfil <strong>herramienta fundamental</strong> (<code>M = 1</code>): <strong>no requiere derivaciones matemáticas ni ecuaciones artificiales en KaTeX</strong>. En su lugar, conviene fijar una regla mental precisa del estado del kernel:
+  </p>
+  <div class="panel" style="font-family:var(--font-mono); font-size:0.82rem; color:var(--text); line-height:1.7;">
+    Estado tras ejecutar la celda k: &nbsp; S<sub>k</sub> = ejecutar(S<sub>k−1</sub>, celda<sub>k</sub>)<br />
+    Reproducibilidad limpia: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; In [1], In [2], …, In [N] estrictamente crecientes desde S<sub>0</sub> = ∅
+  </div>
+  <p class="prose" style="margin-top:0.75rem;">
+    Cuando <code>execution_count</code> salta o retrocede (por ejemplo <code>In [1] → In [4] → In [2]</code>), el estado final ya no depende solo del código visible de arriba abajo, sino también del historial previo en RAM. Para experimentos posteriores en IA, esa regla se complementa con fijar semillas aleatorias explícitas en la parte superior del notebook.
+  </p>
+</section>
+
+<section id="ejemplos">
+  <h2><span class="h-mark">04</span>Ejemplos y recursos gráficos</h2>
+  <p class="prose">
+    Comparación rápida de atajos, comandos y modos más usados al trabajar en Jupyter (ejemplos de referencia, separados de los ejercicios autónomos):
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Acción / Comando</th>
+          <th>Contexto</th>
+          <th>Qué hace</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>Shift + Enter</code></td>
+          <td>Notebook</td>
+          <td>Ejecuta la celda actual y avanza a la siguiente (<code>B016</code>, p. 40).</td>
+        </tr>
+        <tr>
+          <td><code>Esc</code> / <code>Enter</code></td>
+          <td>Notebook</td>
+          <td>Alterna entre modo <em>comando</em> (gestionar celdas) y modo <em>edición</em> (escribir texto/código).</td>
+        </tr>
+        <tr>
+          <td><code>jupyter notebook --no-browser</code></td>
+          <td>Terminal</td>
+          <td>Inicia el servidor local imprimiendo la URL con token sin abrir el navegador (<code>B016</code>, p. 39).</td>
+        </tr>
+        <tr>
+          <td><code>obj?</code> / <code>func??</code></td>
+          <td>IPython / Jupyter</td>
+          <td>Introspección de firma y <em>docstring</em> (<code>?</code>) o código fuente (<code>??</code>) (<code>B016</code>, p. 43).</td>
+        </tr>
+        <tr>
+          <td><code>%run script.py</code></td>
+          <td>IPython / Jupyter</td>
+          <td>Ejecuta un archivo Python en el proceso actual exponiendo sus variables (<code>B016</code>, p. 37).</td>
+        </tr>
+        <tr>
+          <td><code>%timeit expr</code></td>
+          <td>IPython / Jupyter</td>
+          <td>Mide repetidamente el tiempo de una expresión en el kernel (en Python puro: <code>timeit.timeit</code>).</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Cuándo usar un notebook vs. un script <code>.py</code></h3>
+  <div class="grid-2" style="margin-top:0.65rem;">
+    <div class="panel">
+      <span class="badge b-accent">Ideal para Jupyter (.ipynb)</span>
+      <ul style="margin:0.55rem 0 0; padding-left:1.2rem; font-size:0.86rem; color:var(--muted); display:grid; gap:0.25rem;">
+        <li>Exploración rápida de datos y depuración visual paso a paso.</li>
+        <li>Prototipos didácticos que mezclan prosa, fórmulas y gráficos.</li>
+        <li>Reportes reproducibles que muestran salidas junto al código.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <span class="badge b-info">Ideal para scripts (.py)</span>
+      <ul style="margin:0.55rem 0 0; padding-left:1.2rem; font-size:0.86rem; color:var(--muted); display:grid; gap:0.25rem;">
+        <li>Código reutilizable, bibliotecas y funciones con tests unitarios (<code>pytest</code>).</li>
+        <li>Entrenamientos largos, CLI reproducibles y flujos automatizados.</li>
+        <li>Revisiones limpias en Git sin ruido de metadatos JSON ni salidas binarias.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="impl">
+  <h2><span class="h-mark">05</span>Notebook ejecutable y archivos reales</h2>
+  <p class="prose">
+    El artefacto principal de este tema es un notebook <strong>real, válido en <code>nbformat</code> v4.5 y reproducible</strong> ubicado en <code>practica/introduccion_jupyter.ipynb</code> (14 celdas: 7 Markdown + 7 de código ejecutadas secuencialmente del <code>1</code> al <code>7</code> usando exclusivamente biblioteca estándar de Python). Las pestañas siguientes muestran los archivos reales sin copias manuales divergentes:
+  </p>
+  <Tabs>
+    <TabItem label="practica/introduccion_jupyter.ipynb">
+      <Code code={notebookRaw} lang="json" title="practica/introduccion_jupyter.ipynb (nbformat 4.5)" />
+    </TabItem>
+    <TabItem label="tests/test_jupyter_notebook.py">
+      <Code code={testsRaw} lang="python" title="tests/test_jupyter_notebook.py" />
+    </TabItem>
+  </Tabs>
+  <div class="callout" style="margin-top:0.85rem;">
+    <strong>Cómo abrirlo de forma interactiva:</strong> puedes abrirlo directamente en VS Code (con la extensión de Jupyter) o en tu entorno virtual local (<code>.venv/</code>) instalando JupyterLab: <code>python -m pip install jupyterlab</code> y ejecutando <code>jupyter lab practica/introduccion_jupyter.ipynb</code>.
+  </div>
+</section>
+
+<section id="ejercicios">
+  <h2><span class="h-mark">06</span>Ejercicios progresivos</h2>
+  <Aside type="note" title="Actividades autónomas sin resolver">
+    Las 7 actividades progresivas (desde celdas Markdown e introspección hasta reproducir estado oculto y auditar diffs JSON) viven en <code>ejercicios.md</code> para evitar duplicar enunciados largos. Trabaja siempre sobre una copia local del notebook.
+  </Aside>
+  <Code code={ejerciciosRaw} lang="txt" title="ejercicios.md" />
+</section>
+
+<section id="tests">
+  <h2><span class="h-mark">07</span>Pruebas automatizadas</h2>
+  <p class="prose">
+    La suite <code>tests/test_jupyter_notebook.py</code> se ejecutó en el entorno virtual aislado <code>.venv/</code> (Python <code>3.14.5</code>, <code>ipykernel 7.4.0</code>, <code>nbformat 5.11.1</code>, <code>nbconvert 7.18.0</code>, <code>pytest 9.2.0</code>) y también en Python del sistema (<code>3.9.6</code>, <code>pytest 8.4.2</code>). Comprueba cuatro invariantes:
+  </p>
+  <ul class="prose" style="padding-left:1.25rem; display:grid; gap:0.25rem;">
+    <li><strong>Esquema <code>nbformat</code> v4.5:</strong> presencia de <code>kernelspec</code>, <code>language_info</code>, IDs únicos, celdas no vacías y validación oficial vía <code>nbformat.validate()</code> cuando está disponible.</li>
+    <li><strong>Ausencia de estado oculto:</strong> <code>execution_count</code> estrictamente monótono <code>[1, 2, 3, 4, 5, 6, 7]</code>.</li>
+    <li><strong>Paridad de ejecución limpia:</strong> re-ejecuta las 7 celdas de código en un espacio de nombres vacío; verifica el formato de entorno en <code>c02-entorno</code> y coincidencia exacta de <code>stdout</code> y <code>execute_result</code> en las 6 celdas deterministas (<code>c04</code>–<code>c14</code>).</li>
+    <li><strong>Determinismo:</strong> dos ejecuciones limpias consecutivas producen salidas idénticas.</li>
+  </ul>
+  <div class="callout accent">
+    <strong>Validación real con kernel Jupyter (<code>.venv/</code>):</strong> <code>nbformat.validate</code> OK (v4.5, 14 celdas); <code>jupyter nbconvert --to notebook --execute --ExecutePreprocessor.kernel_name=python3</code> ejecutado sin errores sobre las 7 celdas de código (salidas <code>In [2]–In [7]</code> idénticas byte a byte al notebook guardado; en <code>In [1]</code> solo cambia la versión/ruta esperada del intérprete); <code>pytest</code>: <strong><code>4 passed</code></strong>.
+  </div>
+</section>
+
+<section id="experimentos">
+  <h2><span class="h-mark">08</span>Salidas verificadas y limitaciones</h2>
+  <p class="prose">
+    Resumen literal de las salidas reales capturadas al ejecutar <code>practica/introduccion_jupyter.ipynb</code> en Python <code>3.9.6</code> (CPython, macOS). Ninguna salida fue estimada ni simulada:
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Celda</th>
+          <th>Tipo de salida</th>
+          <th>Salida real registrada</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>In [1]</code> · <code>c02-entorno</code></td>
+          <td><code>stream</code></td>
+          <td><code>Python: 3.9.6 · CPython · Entorno listo para ejecución secuencial.</code></td>
+        </tr>
+        <tr>
+          <td><code>In [2]</code> · <code>c04-expr</code></td>
+          <td><code>stream</code> + <code>execute_result</code></td>
+          <td><code>[0.25, 0.5, 0.75, 1.0, 1.25]</code> · <code>&#123;'cantidad': 5, 'minimo': 0.25, 'maximo': 1.25&#125;</code></td>
+        </tr>
+        <tr>
+          <td><code>In [3]</code> · <code>c06-introspeccion</code></td>
+          <td><code>stream</code></td>
+          <td><code>Firma: (a, b) · Docstring verificado · Resultado de ejemplo: 7</code></td>
+        </tr>
+        <tr>
+          <td><code>In [4]</code> · <code>c08-estado</code></td>
+          <td><code>execute_result</code></td>
+          <td><code>&#123;'base': 3, 'doble': 6, 'estado_consistente': True&#125;</code></td>
+        </tr>
+        <tr>
+          <td><code>In [5]</code> · <code>c10-semilla</code></td>
+          <td><code>stream</code></td>
+          <td><code>Serie reproducible (semilla=42): [0.6394, 0.025, 0.275, 0.2232]</code></td>
+        </tr>
+        <tr>
+          <td><code>In [6]</code> · <code>c12-timeit</code></td>
+          <td><code>stream</code></td>
+          <td><code>timeit ejecutado correctamente (2000 repeticiones, resultado no negativo).</code></td>
+        </tr>
+        <tr>
+          <td><code>In [7]</code> · <code>c14-json</code></td>
+          <td><code>stream</code></td>
+          <td><code>Claves raíz: ['nbformat', 'nbformat_minor', 'metadata', 'cells'] · 403 bytes</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="proof-note" style="margin-top:1rem;">
+    <strong>Alcance de la validación real:</strong> el notebook se validó con un <strong>kernel real de Jupyter</strong> dentro de un entorno virtual aislado (<code>.venv/</code>, ignorado por Git) usando Python <code>3.14.5</code>, <code>ipykernel 7.4.0</code>, <code>ipython 9.19.1</code>, <code>nbformat 5.11.1</code> y <code>nbconvert 7.18.0</code> (<code>jupyter nbconvert --to notebook --execute --ExecutePreprocessor.kernel_name=python3</code>). Las salidas de <code>In [2]–In [7]</code> coincidieron byte a byte con la ejecución inicial en Python <code>3.9.6</code>; el archivo guardado conserva la salida del intérprete sin rutas de usuario locales. Las celdas emplean equivalentes portables de biblioteca estándar (<code>inspect.getdoc</code>, <code>timeit.timeit</code>) mientras documentan la sintaxis nativa de IPython (<code>?</code>, <code>%run</code>, <code>%timeit</code>).
+  </div>
+</section>

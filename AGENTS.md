@@ -8,6 +8,7 @@ Repository-specific rules for AI agents (global workflow and memory rules are in
 - Treat `programa/*.csv`, `programa/resumen_ejecutivo_t62.md`, and closed S1–S6 outputs as approved artifacts; do not regenerate or edit them without explicit approval.
 - Use `tema_id` from the approved CSVs as the stable academic identifier across notes, exercises, code, and projects.
 - Create topic directories and content progressively as study advances; never pre-generate all 577 topic directories.
+- Follow `docs/metodo-generacion-temas.md` as the approved reusable method for generating topic content (`v1.4`, `B001–B040`, 10-section contract, adaptive profiles, `LLM Wiki` read-only protocol).
 - Separate individual topic practices (`temas/`) from multi-topic integrative projects (`proyectos/`).
 - Avoid duplicating implementations; reference original source files and CSVs directly.
 - Keep `proyectos/deeplearning/proyectos/MINIST-PROJECT/mnist-neural-network-numpy/` independent; do not absorb it, add submodules, or modify its repo.

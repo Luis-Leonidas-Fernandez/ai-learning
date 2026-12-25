@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 250" role="img" aria-labelledby="jup-arch-title jup-arch-desc">
+  <title id="jup-arch-title">Arquitectura básica de Jupyter Notebook</title>
+  <desc id="jup-arch-desc">El usuario interactúa en el navegador con el servidor local Jupyter, que conecta con un kernel Python (IPython) en memoria y guarda código, texto y salidas en un archivo JSON .ipynb.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#71717a"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="779" height="249" rx="10" fill="#fafafa" stroke="#e4e4e7"/>
+  <text x="24" y="30" font-family="Inter, system-ui, sans-serif" font-size="13.5" font-weight="600" fill="#09090b">Cómo funciona un Jupyter Notebook por dentro</text>
+  <text x="24" y="48" font-family="Inter, system-ui, sans-serif" font-size="11" fill="#52525b">Separación entre interfaz, servidor, estado en memoria (kernel) y archivo guardado en disco</text>
+
+  <!-- Node 1: Browser / Frontend -->
+  <rect x="24" y="82" width="160" height="96" rx="8" fill="#ffffff" stroke="#d4d4d8" stroke-width="1.2"/>
+  <rect x="24" y="82" width="160" height="26" rx="8" fill="#f4f4f5"/>
+  <rect x="24" y="100" width="160" height="8" fill="#f4f4f5"/>
+  <text x="104" y="99" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10" font-weight="600" fill="#09090b">1 · INTERFAZ</text>
+  <text x="104" y="129" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="600" fill="#09090b">Navegador / Editor</text>
+  <text x="104" y="147" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="10.2" fill="#52525b">Celdas Code y Markdown</text>
+  <text x="104" y="163" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9.5" fill="#71717a">Shift + Enter</text>
+
+  <!-- Node 2: Server -->
+  <rect x="228" y="82" width="160" height="96" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.3"/>
+  <rect x="228" y="82" width="160" height="26" rx="8" fill="#ecfdf5"/>
+  <rect x="228" y="100" width="160" height="8" fill="#ecfdf5"/>
+  <text x="308" y="99" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10" font-weight="600" fill="#047857">2 · SERVIDOR</text>
+  <text x="308" y="129" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="600" fill="#09090b">Servidor Jupyter</text>
+  <text x="308" y="147" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="10.2" fill="#52525b">HTTP local + token</text>
+  <text x="308" y="163" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9.5" fill="#71717a">localhost:8888</text>
+
+  <!-- Node 3: Kernel -->
+  <rect x="432" y="82" width="166" height="96" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.3"/>
+  <rect x="432" y="82" width="166" height="26" rx="8" fill="#f0f9ff"/>
+  <rect x="432" y="100" width="166" height="8" fill="#f0f9ff"/>
+  <text x="515" y="99" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10" font-weight="600" fill="#0369a1">3 · KERNEL (RAM)</text>
+  <text x="515" y="129" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="600" fill="#09090b">Python / IPython</text>
+  <text x="515" y="147" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="10.2" fill="#52525b">Variables y ejecución viva</text>
+  <text x="515" y="163" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9.5" fill="#71717a">In [n] / Out [n]</text>
+
+  <!-- Node 4: .ipynb file -->
+  <rect x="636" y="82" width="120" height="96" rx="8" fill="#ffffff" stroke="#d4d4d8" stroke-width="1.2"/>
+  <rect x="636" y="82" width="120" height="26" rx="8" fill="#f4f4f5"/>
+  <rect x="636" y="100" width="120" height="8" fill="#f4f4f5"/>
+  <text x="696" y="99" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10" font-weight="600" fill="#09090b">4 · DISCO</text>
+  <text x="696" y="129" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="12" font-weight="600" fill="#09090b">.ipynb</text>
+  <text x="696" y="147" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="10.1" fill="#52525b">JSON autocontenido</text>
+  <text x="696" y="163" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="9.5" fill="#71717a">código + salidas</text>
+
+  <!-- Arrows -->
+  <line x1="186" y1="130" x2="224" y2="130" stroke="#71717a" stroke-width="1.6" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <line x1="390" y1="130" x2="428" y2="130" stroke="#059669" stroke-width="1.6" marker-start="url(#arrow-green)" marker-end="url(#arrow-green)"/>
+  <path d="M 308 180 L 308 212 L 696 212 L 696 182" fill="none" stroke="#71717a" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+
+  <!-- Labels -->
+  <text x="205" y="118" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="8.6" fill="#52525b">HTTP</text>
+  <text x="409" y="118" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="8.6" fill="#047857">ejec.</text>
+  <text x="502" y="204" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="9.8" fill="#52525b">Guardar / leer .ipynb (si cierras solo la pestaña, el kernel sigue vivo)</text>
+  <text x="24" y="236" font-family="Inter, system-ui, sans-serif" font-size="9.5" fill="#71717a">Basado en B016 (§2.2, pp. 38–40) con representación gráfica original de AI Learning.</text>
+</svg>
