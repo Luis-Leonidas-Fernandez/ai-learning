@@ -652,6 +652,9 @@ code.muted-id {
 .seg-act {
   background: var(--accent);
 }
+.seg-comb {
+  background: var(--info);
+}
 .seg-ond {
   background: var(--rec);
 }

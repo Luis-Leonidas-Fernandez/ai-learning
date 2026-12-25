@@ -18,7 +18,11 @@ export type EtapaId =
   | 'DEFERRED';
 
 export type TrackTipo = 'nucleo' | 'especializacion' | 'bajo_demanda' | 'diferido';
-export type TipoCobertura = 'completa' | 'parcial' | 'sin_cobertura';
+export type TipoCobertura =
+  | 'completa'
+  | 'completa_combinada'
+  | 'parcial'
+  | 'sin_cobertura';
 export type DisponibilidadEstado = 'disponible' | 'pendiente';
 export type ProgresoEstado = 'no_registrado';
 
@@ -90,6 +94,8 @@ export interface ReferenciaBibliografica {
   estadoVerificacion: string;
   fuenteEvidencia: string;
   justificacion: string;
+  profundidadCategoria?: string | null;
+  profundidadNota?: string | null;
 }
 
 export interface CoberturaTema {
@@ -99,6 +105,9 @@ export interface CoberturaTema {
   cantidadCorrespondencias: number;
   lecturaPrincipal: string;
   estadoVerificacionConsolidado: string;
+  profundidadBibliografica: string;
+  detalleProfundidad: string;
+  deltaVsT64: string;
   estadoRecurso: string;
 }
 
@@ -191,10 +200,17 @@ export interface CurriculumMetrics {
   correspondenciasBibliograficas: number;
   correspondenciasConLibro: number;
   correspondenciasSinCobertura: number;
+  correspondenciasVerificacionLectura: number;
+  correspondenciasVerificacionEstructura: number;
   librosReferenciados: number;
   temasCoberturaCompleta: number;
+  temasCoberturaCompletaCombinada: number;
+  temasCoberturaCompletaTotal: number;
   temasCoberturaParcial: number;
   temasSinCobertura: number;
+  temasConCobertura: number;
+  temasVerificacionLectura: number;
+  temasVerificacionEstructura: number;
   relacionesTematicasValidadas: number;
   temasConContenidoDisponible: number;
 }
@@ -224,6 +240,8 @@ export interface CurriculumData {
   librosById: Map<string, LibroReferenciado>;
   correspondenciasTotales: number;
   correspondenciasSinCobertura: number;
+  correspondenciasVerificacionLectura: number;
+  correspondenciasVerificacionEstructura: number;
   contenidoIndex: Map<string, string>;
 }
 
@@ -362,9 +380,68 @@ function assertUniqueKey(seen: Set<string>, id: string, label: string): void {
   seen.add(id);
 }
 
+export const isCoberturaCompleta = (estado: TipoCobertura): boolean =>
+  estado === 'completa' || estado === 'completa_combinada';
+
+export const getCoberturaLabel = (estado: TipoCobertura): string => {
+  switch (estado) {
+    case 'completa':
+      return 'Completa';
+    case 'completa_combinada':
+      return 'Completa combinada';
+    case 'parcial':
+      return 'Parcial';
+    case 'sin_cobertura':
+      return 'Sin cobertura';
+  }
+};
+
+export const getCoberturaShortLabel = (estado: TipoCobertura): string => {
+  switch (estado) {
+    case 'completa':
+      return 'completa';
+    case 'completa_combinada':
+      return 'comp. comb.';
+    case 'parcial':
+      return 'parcial';
+    case 'sin_cobertura':
+      return 'sin cob.';
+  }
+};
+
+export const getCoberturaBadgeClass = (estado: TipoCobertura): string => {
+  switch (estado) {
+    case 'completa':
+      return 'b-accent';
+    case 'completa_combinada':
+      return 'b-info';
+    case 'parcial':
+      return 'b-rec';
+    case 'sin_cobertura':
+      return '';
+  }
+};
+
+function parseTipoCobertura(raw: string): TipoCobertura {
+  if (
+    raw === 'completa' ||
+    raw === 'completa_combinada' ||
+    raw === 'parcial' ||
+    raw === 'sin_cobertura'
+  ) {
+    return raw;
+  }
+  throw new Error(`Unknown tipo_cobertura / estado_cobertura_consolidado: "${raw}"`);
+}
+
+function refKey(temaId: string, libroId: string, capituloId: string, seccionId: string): string {
+  return `${temaId}||${libroId}||${capituloId}||${seccionId}`;
+}
+
 /**
  * Loads the five core curriculum, coverage, and itinerary CSV artifacts directly
- * from `programa/`, plus optionally `catalogo_bibliografico.csv` for book metadata.
+ * from `programa/`, plus optionally `catalogo_bibliografico.csv` for book metadata
+ * and `profundidad_referencias_b030_b040.csv` for B030–B040 reference depth notes.
  * Does not persist a second curriculum source.
  */
 export function loadCurriculum(repoRoot: string = DEFAULT_REPO_ROOT): CurriculumData {
@@ -391,16 +468,36 @@ export function loadCurriculum(repoRoot: string = DEFAULT_REPO_ROOT): Curriculum
     covById.set(row.tema_id, row);
   }
 
+  // Optional reference depth details for B030–B040 (never fabricated for other books)
+  const depthPath = join(programaDir, 'profundidad_referencias_b030_b040.csv');
+  const depthByRefKey = new Map<string, { categoria: string; nota: string }>();
+  if (existsSync(depthPath)) {
+    for (const row of readCsv(depthPath)) {
+      const key = refKey(row.tema_id, row.libro_id, row.capitulo_id, row.seccion_id);
+      depthByRefKey.set(key, {
+        categoria: row.profundidad_categoria || '',
+        nota: row.profundidad_nota || '',
+      });
+    }
+  }
+
   // Bibliographic correspondences + books index
   const refsByTema = new Map<string, ReferenciaBibliografica[]>();
   const booksAcc = new Map<string, { titulo: string; count: number; temas: Set<string> }>();
   let correspondenciasSinCobertura = 0;
+  let correspondenciasVerificacionLectura = 0;
+  let correspondenciasVerificacionEstructura = 0;
 
   for (const row of corrRows) {
+    if (row.estado_verificacion === 'verificada_lectura') correspondenciasVerificacionLectura += 1;
+    else if (row.estado_verificacion === 'verificada_estructura') correspondenciasVerificacionEstructura += 1;
     if (row.tipo_cobertura === 'sin_cobertura') {
       correspondenciasSinCobertura += 1;
       continue;
     }
+    const depth = depthByRefKey.get(
+      refKey(row.tema_id, row.libro_id, row.capitulo_id, row.seccion_id)
+    );
     const ref: ReferenciaBibliografica = {
       temaId: row.tema_id,
       libroId: row.libro_id,
@@ -416,11 +513,17 @@ export function loadCurriculum(repoRoot: string = DEFAULT_REPO_ROOT): Curriculum
       paginaFisicaFin: parseOptionalInt(row.pagina_fisica_fin),
       paginaImpresaInicio: parseOptionalInt(row.pagina_impresa_inicio),
       paginaImpresaFin: parseOptionalInt(row.pagina_impresa_fin),
-      tipoCobertura: row.tipo_cobertura as Exclude<TipoCobertura, 'sin_cobertura'>,
+      tipoCobertura: parseTipoCobertura(row.tipo_cobertura) as Exclude<TipoCobertura, 'sin_cobertura'>,
       tipoLectura: row.tipo_lectura,
       estadoVerificacion: row.estado_verificacion,
       fuenteEvidencia: row.fuente_evidencia,
       justificacion: row.justificacion,
+      ...(depth
+        ? {
+            profundidadCategoria: depth.categoria || null,
+            profundidadNota: depth.nota || null,
+          }
+        : {}),
     };
     const list = refsByTema.get(ref.temaId);
     if (list) list.push(ref);
@@ -530,11 +633,14 @@ export function loadCurriculum(repoRoot: string = DEFAULT_REPO_ROOT): Curriculum
       justificacionOrden: seq.justificacion_breve,
       cobertura: {
         temaId: row.tema_id,
-        estadoConsolidado: cov.estado_cobertura_consolidado as TipoCobertura,
+        estadoConsolidado: parseTipoCobertura(cov.estado_cobertura_consolidado),
         librosIds: splitPipeList(cov.libros_ids),
         cantidadCorrespondencias: Number.parseInt(cov.cantidad_correspondencias || '0', 10),
         lecturaPrincipal: cov.lectura_principal || '',
         estadoVerificacionConsolidado: cov.estado_verificacion_consolidado || '',
+        profundidadBibliografica: cov.profundidad_bibliografica || '',
+        detalleProfundidad: cov.detalle_profundidad || '',
+        deltaVsT64: cov.delta_vs_t64 || '',
         estadoRecurso: seq.estado_recurso || '',
       },
       referencias: refsByTema.get(row.tema_id) ?? [],
@@ -743,6 +849,8 @@ export function loadCurriculum(repoRoot: string = DEFAULT_REPO_ROOT): Curriculum
     librosById,
     correspondenciasTotales: corrRows.length,
     correspondenciasSinCobertura,
+    correspondenciasVerificacionLectura,
+    correspondenciasVerificacionEstructura,
     contenidoIndex,
   };
 }
@@ -893,8 +1001,11 @@ export function getCurriculumMetrics(c: CurriculumData = getCurriculum()): Curri
   let prerrequisitosObligatorios = 0;
   let prerrequisitosRecomendados = 0;
   let temasCoberturaCompleta = 0;
+  let temasCoberturaCompletaCombinada = 0;
   let temasCoberturaParcial = 0;
   let temasSinCobertura = 0;
+  let temasVerificacionLectura = 0;
+  let temasVerificacionEstructura = 0;
   let relacionesTematicasValidadas = 0;
   let temasConContenidoDisponible = 0;
 
@@ -906,10 +1017,20 @@ export function getCurriculumMetrics(c: CurriculumData = getCurriculum()): Curri
     prerrequisitosRecomendados += t.prerreqRecomendadosIds.length;
     relacionesTematicasValidadas += t.relacionadosIds.length;
     if (t.cobertura.estadoConsolidado === 'completa') temasCoberturaCompleta += 1;
-    else if (t.cobertura.estadoConsolidado === 'parcial') temasCoberturaParcial += 1;
+    else if (t.cobertura.estadoConsolidado === 'completa_combinada') {
+      temasCoberturaCompletaCombinada += 1;
+    } else if (t.cobertura.estadoConsolidado === 'parcial') temasCoberturaParcial += 1;
     else if (t.cobertura.estadoConsolidado === 'sin_cobertura') temasSinCobertura += 1;
+    if (t.cobertura.estadoVerificacionConsolidado === 'verificada_lectura') {
+      temasVerificacionLectura += 1;
+    } else if (t.cobertura.estadoVerificacionConsolidado === 'verificada_estructura') {
+      temasVerificacionEstructura += 1;
+    }
     if (c.contenidoIndex.has(t.id)) temasConContenidoDisponible += 1;
   }
+
+  const temasCoberturaCompletaTotal = temasCoberturaCompleta + temasCoberturaCompletaCombinada;
+  const temasConCobertura = temasCoberturaCompletaTotal + temasCoberturaParcial;
 
   return {
     areas: c.areas.length,
@@ -929,10 +1050,17 @@ export function getCurriculumMetrics(c: CurriculumData = getCurriculum()): Curri
     correspondenciasBibliograficas: c.correspondenciasTotales,
     correspondenciasConLibro: c.correspondenciasTotales - c.correspondenciasSinCobertura,
     correspondenciasSinCobertura: c.correspondenciasSinCobertura,
+    correspondenciasVerificacionLectura: c.correspondenciasVerificacionLectura,
+    correspondenciasVerificacionEstructura: c.correspondenciasVerificacionEstructura,
     librosReferenciados: c.libros.length,
     temasCoberturaCompleta,
+    temasCoberturaCompletaCombinada,
+    temasCoberturaCompletaTotal,
     temasCoberturaParcial,
     temasSinCobertura,
+    temasConCobertura,
+    temasVerificacionLectura,
+    temasVerificacionEstructura,
     relacionesTematicasValidadas,
     temasConContenidoDisponible,
   };
@@ -1000,13 +1128,20 @@ export function validateCurriculumIntegrity(
     ['temasDiferidos', 71],
     ['prerrequisitosObligatorios', 700],
     ['prerrequisitosRecomendados', 372],
-    ['correspondenciasBibliograficas', 1255],
-    ['correspondenciasConLibro', 1103],
-    ['correspondenciasSinCobertura', 152],
-    ['librosReferenciados', 29],
-    ['temasCoberturaCompleta', 316],
-    ['temasCoberturaParcial', 109],
-    ['temasSinCobertura', 152],
+    ['correspondenciasBibliograficas', 1766],
+    ['correspondenciasConLibro', 1671],
+    ['correspondenciasSinCobertura', 95],
+    ['correspondenciasVerificacionLectura', 531],
+    ['correspondenciasVerificacionEstructura', 1235],
+    ['librosReferenciados', 40],
+    ['temasCoberturaCompleta', 374],
+    ['temasCoberturaCompletaCombinada', 6],
+    ['temasCoberturaCompletaTotal', 380],
+    ['temasCoberturaParcial', 102],
+    ['temasSinCobertura', 95],
+    ['temasConCobertura', 482],
+    ['temasVerificacionLectura', 206],
+    ['temasVerificacionEstructura', 371],
   ];
 
   for (const [key, expected] of expectedCounts) {

@@ -10,6 +10,9 @@ import {
   getAgrupadores,
   getAreas,
   getCobertura,
+  getCoberturaBadgeClass,
+  getCoberturaLabel,
+  getCoberturaShortLabel,
   getDesbloqueos,
   getDisponibilidadContenido,
   getEtapas,
@@ -29,6 +32,7 @@ import {
   getTemaById,
   getTemas,
   getTemasByModulo,
+  isCoberturaCompleta,
   loadCurriculum,
   materiaUrl,
   scanContenidoDisponible,
@@ -57,16 +61,25 @@ describe('Curriculum Engine — Integrity & Official Metrics', () => {
     assert.equal(result.metrics.temasDiferidos, 71);
     assert.equal(result.metrics.prerrequisitosObligatorios, 700);
     assert.equal(result.metrics.prerrequisitosRecomendados, 372);
-    assert.equal(result.metrics.correspondenciasBibliograficas, 1255);
-    assert.equal(result.metrics.correspondenciasConLibro, 1103);
-    assert.equal(result.metrics.correspondenciasSinCobertura, 152);
-    assert.equal(result.metrics.librosReferenciados, 29);
-    assert.equal(result.metrics.temasCoberturaCompleta, 316);
-    assert.equal(result.metrics.temasCoberturaParcial, 109);
-    assert.equal(result.metrics.temasSinCobertura, 152);
+    assert.equal(result.metrics.correspondenciasBibliograficas, 1766);
+    assert.equal(result.metrics.correspondenciasConLibro, 1671);
+    assert.equal(result.metrics.correspondenciasSinCobertura, 95);
+    assert.equal(result.metrics.correspondenciasVerificacionLectura, 531);
+    assert.equal(result.metrics.correspondenciasVerificacionEstructura, 1235);
+    assert.equal(result.metrics.librosReferenciados, 40);
+    assert.equal(result.metrics.temasCoberturaCompleta, 374);
+    assert.equal(result.metrics.temasCoberturaCompletaCombinada, 6);
+    assert.equal(result.metrics.temasCoberturaCompletaTotal, 380);
+    assert.equal(result.metrics.temasCoberturaParcial, 102);
+    assert.equal(result.metrics.temasSinCobertura, 95);
+    assert.equal(result.metrics.temasConCobertura, 482);
+    assert.equal(result.metrics.temasVerificacionLectura, 206);
+    assert.equal(result.metrics.temasVerificacionEstructura, 371);
     assert.equal(
-      result.metrics.temasCoberturaCompleta + result.metrics.temasCoberturaParcial,
-      425
+      result.metrics.temasCoberturaCompleta +
+        result.metrics.temasCoberturaCompletaCombinada +
+        result.metrics.temasCoberturaParcial,
+      482
     );
     assert.equal(result.metrics.relacionesTematicasValidadas, 22);
   });
@@ -153,20 +166,22 @@ describe('Curriculum Engine — Queries & Relationships', () => {
     const unlocks = getDesbloqueos('A05-M34-T03', curriculum);
     assert.ok(unlocks.obligatorios.some((t) => t.id === 'A05-M34-T02'));
 
-    assert.equal(getReferencias('A01-M01-T02', curriculum).length, 0);
-    assert.equal(getCobertura('A01-M01-T02', curriculum)?.estadoConsolidado, 'sin_cobertura');
-    assert.equal(getLibros(curriculum).length, 29);
+    assert.equal(getReferencias('A01-M03-T03', curriculum).length, 0);
+    assert.equal(getCobertura('A01-M03-T03', curriculum)?.estadoConsolidado, 'sin_cobertura');
+    assert.equal(getReferencias('A01-M01-T02', curriculum).length, 1);
+    assert.equal(getCobertura('A01-M01-T02', curriculum)?.estadoConsolidado, 'completa');
+    assert.equal(getLibros(curriculum).length, 40);
   });
 
   it('loads T6.4 bibliographic expansion (B021–B029) and metadata catalog accurately', () => {
     const libros = getLibros(curriculum);
-    assert.equal(libros.length, 29);
+    assert.equal(libros.length, 40);
     assert.equal(
       libros.reduce((sum, l) => sum + l.correspondenciasCount, 0),
-      1103
+      1671
     );
 
-    const expectedNewBooks: Record<string, number> = {
+    const expectedT64Books: Record<string, number> = {
       B021: 17,
       B022: 33,
       B023: 58,
@@ -178,7 +193,7 @@ describe('Curriculum Engine — Queries & Relationships', () => {
       B029: 31,
     };
 
-    for (const [id, expectedCount] of Object.entries(expectedNewBooks)) {
+    for (const [id, expectedCount] of Object.entries(expectedT64Books)) {
       const book = libros.find((l) => l.id === id);
       assert.ok(book, `Missing book ${id}`);
       assert.equal(book.correspondenciasCount, expectedCount, `Mismatch count for ${id}`);
@@ -188,13 +203,95 @@ describe('Curriculum Engine — Queries & Relationships', () => {
       assert.ok(book.anio && book.anio >= 2020, `Missing anio for ${id}`);
     }
 
-    // Spot-check T6.4 transitions and preserved gap
+    // Spot-check T6.4 transitions preserved in B001–B040
     assert.equal(getCobertura('A05-M35-T04', curriculum)?.estadoConsolidado, 'completa'); // RLVR (B022)
     assert.equal(getCobertura('A06-M45-T05', curriculum)?.estadoConsolidado, 'completa'); // CUDA (B023)
     assert.equal(getCobertura('A06-M48-T02', curriculum)?.estadoConsolidado, 'completa'); // Federated learning (B026/B027/B029)
     assert.equal(getCobertura('A02-M19-X05', curriculum)?.estadoConsolidado, 'completa'); // System security (B028/B029)
     assert.equal(getCobertura('A05-M35-T06', curriculum)?.estadoConsolidado, 'parcial'); // KTO (B025)
-    assert.equal(getCobertura('A07-M53-T04', curriculum)?.estadoConsolidado, 'sin_cobertura'); // Probabilistic calibration stays uncovered
+  });
+
+  it('loads B030–B040 expansion, completa_combinada category, depth notes, and policy #6067 invariants', () => {
+    const libros = getLibros(curriculum);
+    const expectedNewBooks: Record<string, number> = {
+      B030: 32,
+      B031: 20,
+      B032: 14,
+      B033: 26,
+      B034: 60,
+      B035: 25,
+      B036: 30,
+      B037: 41,
+      B038: 141,
+      B039: 42,
+      B040: 137,
+    };
+
+    let newCorrSum = 0;
+    for (const [id, expectedCount] of Object.entries(expectedNewBooks)) {
+      const book = libros.find((l) => l.id === id);
+      assert.ok(book, `Missing book ${id}`);
+      assert.equal(book.correspondenciasCount, expectedCount, `Mismatch count for ${id}`);
+      assert.ok(book.tituloCompleto && book.tituloCompleto.length > 0, `Missing tituloCompleto for ${id}`);
+      assert.ok(book.autores && book.autores.length > 0, `Missing autores for ${id}`);
+      assert.ok(book.paginasFisicas && book.paginasFisicas > 0, `Missing paginasFisicas for ${id}`);
+      assert.ok(book.anio && book.anio >= 2015, `Missing anio for ${id}`);
+      newCorrSum += book.correspondenciasCount;
+    }
+    assert.equal(newCorrSum, 568);
+
+    // Exact 6 completa_combinada topics (same-book & multi-book)
+    const combinedTopics = getTemas(curriculum)
+      .filter((t) => t.cobertura.estadoConsolidado === 'completa_combinada')
+      .map((t) => t.id)
+      .sort();
+    assert.deepEqual(combinedTopics, [
+      'A01-M01-T03',
+      'A01-M01-T04',
+      'A04-M29-T13',
+      'A06-M44-T05',
+      'A06-M49-T06',
+      'A06-M49-T13',
+    ]);
+    assert.equal(isCoberturaCompleta('completa'), true);
+    assert.equal(isCoberturaCompleta('completa_combinada'), true);
+    assert.equal(isCoberturaCompleta('parcial'), false);
+    assert.equal(isCoberturaCompleta('sin_cobertura'), false);
+    assert.equal(getCoberturaLabel('completa_combinada'), 'Completa combinada');
+    assert.equal(getCoberturaShortLabel('completa_combinada'), 'comp. comb.');
+    assert.equal(getCoberturaBadgeClass('completa_combinada'), 'b-info');
+
+    // Spot-check key B030–B040 transitions & preserved real gaps
+    assert.equal(getCobertura('A07-M53-T04', curriculum)?.estadoConsolidado, 'completa'); // Calibration (B038/B040)
+    assert.equal(getCobertura('A07-M52-T13.02', curriculum)?.estadoConsolidado, 'completa'); // Causal inference (B040)
+    assert.equal(getCobertura('A07-M53-T10', curriculum)?.estadoConsolidado, 'parcial'); // Machine unlearning (B034)
+    assert.equal(getCobertura('A02-M19-X01', curriculum)?.estadoConsolidado, 'sin_cobertura'); // CIA triad stays uncovered
+
+    // Exact principal uniqueness & policy #6067 4D persisted exact-section count
+    let depthBoundRefs = 0;
+    let exact4DTopics = 0;
+    for (const t of getTemas(curriculum)) {
+      const principals = t.referencias.filter((r) => r.tipoLectura === 'principal');
+      if (t.cobertura.estadoConsolidado === 'sin_cobertura') {
+        assert.equal(principals.length, 0, `${t.id} sin_cobertura must have 0 principal refs`);
+      } else {
+        assert.equal(principals.length, 1, `${t.id} must have exactly 1 principal ref`);
+      }
+      if (t.cobertura.detalleProfundidad.includes('4D persistida')) {
+        exact4DTopics += 1;
+      }
+      for (const r of t.referencias) {
+        const bookNum = Number.parseInt(r.libroId.slice(1), 10);
+        if (bookNum >= 30 && bookNum <= 40) {
+          assert.ok(r.profundidadCategoria, `Missing depth category for ${t.id} -> ${r.libroId}`);
+          depthBoundRefs += 1;
+        } else {
+          assert.equal(r.profundidadCategoria, undefined, `Unexpected depth on ${t.id} -> ${r.libroId}`);
+        }
+      }
+    }
+    assert.equal(depthBoundRefs, 568);
+    assert.equal(exact4DTopics, 51);
   });
 
   it('uses curated validated relations and excludes S6 removed homonym pair', () => {

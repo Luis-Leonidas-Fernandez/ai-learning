@@ -36,9 +36,11 @@ ai-learning/
 │   ├── Programa_IA_temas_v1.3.csv
 │   ├── catalogo_bibliografico.csv
 │   ├── correspondencias_curriculo_biblioteca.csv
+│   ├── profundidad_referencias_b030_b040.csv
 │   ├── resumen_cobertura_temas.csv
 │   ├── resumen_ejecutivo_t62.md
 │   ├── resumen_ejecutivo_t64.md
+│   ├── resumen_ejecutivo_t64_v13_b040.md
 │   └── itinerario/
 │       ├── etapas_y_modulos.csv
 │       ├── secuencia_temas.csv
@@ -82,7 +84,7 @@ The S1–S6 sequencing organizes the **577 assessable topics** into a spiral iti
 
 AI Learning includes a static hybrid web platform under `web/` built with **Astro**, **Starlight**, **TypeScript**, **MDX**, **KaTeX**, and **Pagefind**:
 
-- **Single source of truth:** `web/src/lib/curriculum.ts` reads the five core curriculum, coverage, and itinerary CSV artifacts in `programa/` directly at build time, plus optionally `catalogo_bibliografico.csv` for enriched book metadata. No database or duplicated curriculum JSON is maintained.
+- **Single source of truth:** `web/src/lib/curriculum.ts` reads the five core curriculum, coverage, and itinerary CSV artifacts in `programa/` directly at build time, plus optionally `catalogo_bibliografico.csv` for enriched book metadata and `profundidad_referencias_b030_b040.csv` for B030–B040 reference depth notes. No database or duplicated curriculum JSON is maintained.
 - **Six implemented views:** Home (`/`), Academic Areas (`/areas/`, `/areas/[area_id]/`), Subjects (`/materias/[materia_id]/`), Individual Topics (`/temas/[tema_id]/` — 577 canonical URLs, excluding the 31 grouping nodes), Pedagogical Itinerary (`/itinerario/`), and Projects (`/proyectos/`).
 - **Content availability vs. learning progress:** educational files under `temas/` are detected automatically from YAML `tema_id` frontmatter; file existence never marks a topic as learned or mastered.
 - **Offline search and math:** static Pagefind search index across all generated routes and build-time KaTeX rendering with zero runtime math JS.
@@ -156,6 +158,6 @@ This repository is **public**. It tracks approved curriculum CSVs, documentation
 
 ## Current Status
 
-- **Completed:** `T6.1`–`T6.5` (29-book structural inventory, incremental curriculum-to-library mapping, and bibliographic integration consolidated in commit `91caf7a`: **316 complete**, **109 partial**, **152 uncovered**, **73.7%** total coverage, **1,103 real correspondences**), `S1–S6` (pedagogical sequencing and curriculum `v1.3`), and `W4` (`W4.1`–`W4.5`: Astro + Starlight platform, curriculum engine, six approved visual views, pilot topic `A02-M09-T05 — Vectorización`, and integral validation).
+- **Completed:** `T6.1`–`T6.5` & **`B001–B040` v1.3 curriculum contrast integration** (40-book catalog and approved deliverables from `t6-4-v13-b040`: **374 complete**, **6 complete combined** [`380` total complete], **102 partial**, **95 uncovered**, **482/577 = 83.5%** total coverage, **1,671 real correspondences**; active path `E0–E5`: **86.6%** covered, `58` uncovered; verification aligned to `principal`: `206` reading / `371` structure / `31` n/a), `S1–S6` (pedagogical sequencing and immutable curriculum `v1.3`), and `W4` (`W4.1`–`W4.5`: Astro + Starlight platform, curriculum engine, six approved visual views, pilot topic `A02-M09-T05 — Vectorización`, and integral validation).
 - **Content availability:** `1 of 577` assessable topics published (`A02-M09-T05`). Approving educational content does **not** record learning completion; student progress remains independent and unregistered.
 - **Not yet started:** `W5` (progressive topic expansion and future learning-progress tracking) and GitHub Pages publication configuration.

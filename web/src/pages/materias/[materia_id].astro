@@ -6,6 +6,8 @@ import EditorialFooter from '../../components/EditorialFooter.astro';
 import {
   getAgrupadorById,
   getAreaById,
+  getCoberturaBadgeClass,
+  getCoberturaShortLabel,
   getDisponibilidadContenido,
   getLibroById,
   getMaterias,
@@ -14,6 +16,7 @@ import {
   getTemaById,
   getTemasByModulo,
   type Materia,
+  type TipoCobertura,
 } from '../../lib/curriculum';
 
 export const getStaticPaths: GetStaticPaths = () =>
@@ -39,6 +42,15 @@ const allMatTemas = materia.temasIds.map((id) => getTemaById(id)!);
 const availableCount = allMatTemas.filter(
   (t) => getDisponibilidadContenido(t.id).estado === 'disponible'
 ).length;
+const covCounts: Record<TipoCobertura, number> = {
+  completa: 0,
+  completa_combinada: 0,
+  parcial: 0,
+  sin_cobertura: 0,
+};
+for (const t of allMatTemas) {
+  covCounts[t.cobertura.estadoConsolidado] += 1;
+}
 
 const stageSummary = [...new Set(modulos.map((m) => m.etapaId))].join(' · ');
 const anchorBooks = [
@@ -138,6 +150,32 @@ const headings = [
       <span><span class="badge b-info">AGR</span> Agrupador (no evaluable)</span>
     </div>
 
+    <div class="cov-filter-bar" role="group" aria-label="Filtrar temas por cobertura bibliográfica">
+      <button class="cf-btn on" type="button" data-cov-filter="ALL">
+        Todas ({allMatTemas.length})
+      </button>
+      {covCounts.completa > 0 && (
+        <button class="cf-btn" type="button" data-cov-filter="completa">
+          Completa ({covCounts.completa})
+        </button>
+      )}
+      {covCounts.completa_combinada > 0 && (
+        <button class="cf-btn" type="button" data-cov-filter="completa_combinada">
+          Comp. combinada ({covCounts.completa_combinada})
+        </button>
+      )}
+      {covCounts.parcial > 0 && (
+        <button class="cf-btn" type="button" data-cov-filter="parcial">
+          Parcial ({covCounts.parcial})
+        </button>
+      )}
+      {covCounts.sin_cobertura > 0 && (
+        <button class="cf-btn" type="button" data-cov-filter="sin_cobertura">
+          Sin cobertura ({covCounts.sin_cobertura})
+        </button>
+      )}
+    </div>
+
     {modulos.map((mod) => {
       const modTemas = getTemasByModulo(mod.id);
       const book = mod.libroAnclaId ? getLibroById(mod.libroAnclaId) : null;
@@ -175,14 +213,14 @@ const headings = [
               <tbody>
                 {modTemas.map((t) => {
                   const disp = getDisponibilidadContenido(t.id);
-                  const covLabel =
-                    t.cobertura.estadoConsolidado === 'completa'
-                      ? 'completa'
-                      : t.cobertura.estadoConsolidado === 'parcial'
-                        ? 'parcial'
-                        : 'sin cob.';
+                  const covState = t.cobertura.estadoConsolidado;
+                  const covLabel = getCoberturaShortLabel(covState);
+                  const covBadgeCls = getCoberturaBadgeClass(covState);
                   return (
-                    <tr style={disp.estado === 'disponible' ? 'background:var(--accent-soft);' : undefined}>
+                    <tr
+                      data-cov={covState}
+                      style={disp.estado === 'disponible' ? 'background:var(--accent-soft);' : undefined}
+                    >
                       <td><code>{t.ordenTema}</code></td>
                       <td>
                         <code class={disp.estado === 'disponible' ? 'id' : 'muted-id'}>
@@ -212,8 +250,10 @@ const headings = [
                         )}
                       </td>
                       <td>
-                        {covLabel}
-                        {t.referencias.length > 0 && ` (${t.referencias.length})`}
+                        <span class={`badge ${covBadgeCls}`}>
+                          {covLabel}
+                          {t.referencias.length > 0 && ` (${t.referencias.length})`}
+                        </span>
                       </td>
                       <td>
                         <span class={`badge ${disp.estado === 'disponible' ? 'b-accent' : ''}`}>
@@ -316,6 +356,23 @@ const headings = [
       rightLabel={`Volver a ${area.id} — ${area.nombre} →`}
     />
   </div>
+
+  <script>
+    const filterBtns = document.querySelectorAll<HTMLButtonElement>('.cf-btn');
+    const topicRows = document.querySelectorAll<HTMLTableRowElement>('tr[data-cov]');
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach((b) => b.classList.remove('on'));
+        btn.classList.add('on');
+        const filter = btn.dataset.covFilter ?? 'ALL';
+        topicRows.forEach((row) => {
+          const show = filter === 'ALL' || row.dataset.cov === filter;
+          row.classList.toggle('hidden', !show);
+        });
+      });
+    });
+  </script>
 </StarlightPage>
 
 <style>
@@ -331,6 +388,32 @@ const headings = [
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
+  }
+  .cov-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0 0 0.85rem;
+  }
+  .cf-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    border-radius: var(--r-full);
+    padding: 0.24rem 0.7rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .cf-btn:hover {
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+  .cf-btn.on {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent-border);
+    font-weight: 600;
   }
   .prereq-wrap {
     display: flex;

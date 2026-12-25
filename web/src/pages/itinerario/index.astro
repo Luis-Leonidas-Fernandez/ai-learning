@@ -3,6 +3,8 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import BookMeta from '../../components/BookMeta.astro';
 import EditorialFooter from '../../components/EditorialFooter.astro';
 import {
+  getCoberturaBadgeClass,
+  getCoberturaShortLabel,
   getCurriculumMetrics,
   getEtapas,
   getLibroById,
@@ -107,9 +109,29 @@ const defModCount = etapas.find((e) => e.id === 'DEFERRED')?.modulosIds.length ?
       <button class="fp-btn" type="button" data-filter="DEFERRED">Diferidos ({defModCount})</button>
     </div>
 
+    <div class="filter-pills cov-pills" role="group" aria-label="Filtrar por cobertura bibliográfica">
+      <span class="fp-label">Cobertura:</span>
+      <button class="fp-btn cov-fp-btn on" type="button" data-cov-filter="ALL">
+        Todas ({metrics.temasEvaluables})
+      </button>
+      <button class="fp-btn cov-fp-btn" type="button" data-cov-filter="completa">
+        Completa ({metrics.temasCoberturaCompleta})
+      </button>
+      <button class="fp-btn cov-fp-btn" type="button" data-cov-filter="completa_combinada">
+        Comp. combinada ({metrics.temasCoberturaCompletaCombinada})
+      </button>
+      <button class="fp-btn cov-fp-btn" type="button" data-cov-filter="parcial">
+        Parcial ({metrics.temasCoberturaParcial})
+      </button>
+      <button class="fp-btn cov-fp-btn" type="button" data-cov-filter="sin_cobertura">
+        Sin cobertura ({metrics.temasSinCobertura})
+      </button>
+    </div>
+
     <div class="legend">
       <span><span class="badge b-oblig">Obligatorio</span> requisito previo</span>
       <span><span class="badge b-rec">Recomendado</span> refuerzo sugerido</span>
+      <span><span class="badge b-accent">completa</span> / <span class="badge b-info">comp. comb.</span> / <span class="badge b-rec">parcial</span> cobertura</span>
       <span><span class="dot d-muted"></span> progreso: sin iniciar</span>
     </div>
 
@@ -209,24 +231,30 @@ const defModCount = etapas.find((e) => e.id === 'DEFERRED')?.modulosIds.length ?
                         </div>
                       )}
                       <ul class="topic-list">
-                        {temas.map((t) => (
-                          <li class="topic-item">
-                            <div class="t-left">
-                              <span class="t-ord">{t.ordenTema}</span>
-                              <a href={t.url}>{t.tituloNormalizado}</a>
-                              <span class="t-id">{t.id}</span>
-                            </div>
-                            <div class="t-right">
-                              {t.prerreqObligatoriosIds.length > 0 && (
-                                <span class="badge b-oblig">OBL {t.prerreqObligatoriosIds.length}</span>
-                              )}
-                              {t.prerreqRecomendadosIds.length > 0 && (
-                                <span class="badge b-rec">REC {t.prerreqRecomendadosIds.length}</span>
-                              )}
-                              <span class="badge">sin iniciar</span>
-                            </div>
-                          </li>
-                        ))}
+                        {temas.map((t) => {
+                          const covState = t.cobertura.estadoConsolidado;
+                          return (
+                            <li class="topic-item" data-cov={covState}>
+                              <div class="t-left">
+                                <span class="t-ord">{t.ordenTema}</span>
+                                <a href={t.url}>{t.tituloNormalizado}</a>
+                                <span class="t-id">{t.id}</span>
+                              </div>
+                              <div class="t-right">
+                                {t.prerreqObligatoriosIds.length > 0 && (
+                                  <span class="badge b-oblig">OBL {t.prerreqObligatoriosIds.length}</span>
+                                )}
+                                {t.prerreqRecomendadosIds.length > 0 && (
+                                  <span class="badge b-rec">REC {t.prerreqRecomendadosIds.length}</span>
+                                )}
+                                <span class={`badge ${getCoberturaBadgeClass(covState)}`}>
+                                  {getCoberturaShortLabel(covState)}
+                                </span>
+                                <span class="badge">sin iniciar</span>
+                              </div>
+                            </li>
+                          );
+                        })}
                       </ul>
                     </div>
                   </details>
@@ -257,8 +285,10 @@ const defModCount = etapas.find((e) => e.id === 'DEFERRED')?.modulosIds.length ?
               const materia = getMateriaById(mod.materiaId)!;
               const book = mod.libroAnclaId ? getLibroById(mod.libroAnclaId) : null;
               const stageObj = etapas.find((e) => e.id === mod.etapaId)!;
+              const modTemas = getTemasByModulo(mod.id);
+              const covSet = [...new Set(modTemas.map((t) => t.cobertura.estadoConsolidado))].join(' ');
               return (
-                <tr data-stage={mod.etapaId} data-kind={stageKind(stageObj)}>
+                <tr data-stage={mod.etapaId} data-kind={stageKind(stageObj)} data-cov-set={covSet}>
                   <td><code>{mod.ordenModulo}</code></td>
                   <td><span class={`badge ${stageBadgeCls(stageKind(stageObj))}`}>{mod.etapaId}</span></td>
                   <td>
@@ -320,10 +350,12 @@ const defModCount = etapas.find((e) => e.id === 'DEFERRED')?.modulosIds.length ?
     const tableView = document.getElementById('tableView');
     const expandControls = document.getElementById('expandControls');
     const modeBtns = document.querySelectorAll<HTMLButtonElement>('.mode-btn');
-    const filterBtns = document.querySelectorAll<HTMLButtonElement>('.fp-btn');
+    const filterBtns = document.querySelectorAll<HTMLButtonElement>('.fp-btn[data-filter]');
+    const covFilterBtns = document.querySelectorAll<HTMLButtonElement>('.cov-fp-btn');
 
     let activeMode = 'path';
     let activeFilter = 'ALL';
+    let activeCovFilter = 'ALL';
 
     const matchesFilter = (stage: string, kind: string): boolean => {
       if (activeFilter === 'ALL') return true;
@@ -333,13 +365,38 @@ const defModCount = etapas.find((e) => e.id === 'DEFERRED')?.modulosIds.length ?
     };
 
     const applyFilters = () => {
-      document.querySelectorAll<HTMLElement>('#pathView details.stage').forEach((el) => {
-        const show = matchesFilter(el.dataset.stage ?? '', el.dataset.kind ?? '');
-        el.classList.toggle('hidden', !show);
+      document.querySelectorAll<HTMLElement>('#pathView details.stage').forEach((stageEl) => {
+        const stageMatch = matchesFilter(stageEl.dataset.stage ?? '', stageEl.dataset.kind ?? '');
+        let stageHasVisibleMod = false;
+
+        stageEl.querySelectorAll<HTMLElement>('details.mod').forEach((modEl) => {
+          let visibleTopics = 0;
+          modEl.querySelectorAll<HTMLElement>('li.topic-item').forEach((li) => {
+            const covMatch =
+              activeCovFilter === 'ALL' || li.dataset.cov === activeCovFilter;
+            li.classList.toggle('hidden', !covMatch);
+            if (covMatch) visibleTopics += 1;
+          });
+          const showMod = stageMatch && (activeCovFilter === 'ALL' || visibleTopics > 0);
+          modEl.classList.toggle('hidden', !showMod);
+          if (showMod) stageHasVisibleMod = true;
+          if (activeCovFilter !== 'ALL' && showMod && modEl instanceof HTMLDetailsElement) {
+            modEl.open = true;
+          }
+        });
+
+        const showStage = stageMatch && (activeCovFilter === 'ALL' || stageHasVisibleMod);
+        stageEl.classList.toggle('hidden', !showStage);
+        if (activeCovFilter !== 'ALL' && showStage && stageEl instanceof HTMLDetailsElement) {
+          stageEl.open = true;
+        }
       });
+
       document.querySelectorAll<HTMLElement>('#tableView tbody tr').forEach((tr) => {
-        const show = matchesFilter(tr.dataset.stage ?? '', tr.dataset.kind ?? '');
-        tr.classList.toggle('hidden', !show);
+        const stageMatch = matchesFilter(tr.dataset.stage ?? '', tr.dataset.kind ?? '');
+        const covTokens = (tr.dataset.covSet ?? '').split(/\s+/).filter(Boolean);
+        const covMatch = activeCovFilter === 'ALL' || covTokens.includes(activeCovFilter);
+        tr.classList.toggle('hidden', !(stageMatch && covMatch));
       });
       pathView?.classList.toggle('hidden', activeMode !== 'path');
       tableView?.classList.toggle('hidden', activeMode !== 'table');
@@ -364,6 +421,15 @@ const defModCount = etapas.find((e) => e.id === 'DEFERRED')?.modulosIds.length ?
         filterBtns.forEach((b) => b.classList.remove('on'));
         btn.classList.add('on');
         activeFilter = btn.dataset.filter ?? 'ALL';
+        applyFilters();
+      });
+    });
+
+    covFilterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        covFilterBtns.forEach((b) => b.classList.remove('on'));
+        btn.classList.add('on');
+        activeCovFilter = btn.dataset.covFilter ?? 'ALL';
         applyFilters();
       });
     });
@@ -486,7 +552,19 @@ const defModCount = etapas.find((e) => e.id === 'DEFERRED')?.modulosIds.length ?
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
+    margin-bottom: 0.85rem;
+    align-items: center;
+  }
+  .cov-pills {
     margin-bottom: 1.25rem;
+  }
+  .fp-label {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--subtle);
+    margin-right: 0.2rem;
   }
   .fp-btn {
     border: 1px solid var(--border);

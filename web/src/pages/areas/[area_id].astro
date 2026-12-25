@@ -40,6 +40,7 @@ const availableCount = allAreaTemas.filter(
 ).length;
 
 const covComp = allAreaTemas.filter((t) => t.cobertura.estadoConsolidado === 'completa').length;
+const covComb = allAreaTemas.filter((t) => t.cobertura.estadoConsolidado === 'completa_combinada').length;
 const covParc = allAreaTemas.filter((t) => t.cobertura.estadoConsolidado === 'parcial').length;
 const covNone = allAreaTemas.filter((t) => t.cobertura.estadoConsolidado === 'sin_cobertura').length;
 const totalRefs = allAreaTemas.reduce((sum, t) => sum + t.referencias.length, 0);
@@ -143,6 +144,7 @@ const headings = [
             const mods = getModulosByMateria(mat.id);
             const mTemas = mat.temasIds.map((id) => getTemaById(id)!);
             const mComp = mTemas.filter((t) => t.cobertura.estadoConsolidado === 'completa').length;
+            const mComb = mTemas.filter((t) => t.cobertura.estadoConsolidado === 'completa_combinada').length;
             const mParc = mTemas.filter((t) => t.cobertura.estadoConsolidado === 'parcial').length;
             const mNone = mTemas.filter((t) => t.cobertura.estadoConsolidado === 'sin_cobertura').length;
             const mAvail = mTemas.filter((t) => getDisponibilidadContenido(t.id).estado === 'disponible').length;
@@ -153,6 +155,7 @@ const headings = [
             }
             const covParts: string[] = [];
             if (mComp) covParts.push(`${mComp} comp.`);
+            if (mComb) covParts.push(`${mComb} comb.`);
             if (mParc) covParts.push(`${mParc} parc.`);
             if (mNone) covParts.push(`${mNone} s/cob.`);
 
@@ -236,15 +239,19 @@ const headings = [
       <h2 id="cobertura"><span class="h-mark">#</span>Cobertura bibliográfica del área</h2>
       <div class="panel">
         <div style="font-size:0.86rem; color:var(--muted); margin-bottom:0.55rem;">
-          Resumen consolidado sobre los {allAreaTemas.length} temas evaluables de <code>{area.id}</code> ({new Intl.NumberFormat('es-ES', { useGrouping: 'always' }).format(totalRefs)} correspondencias verificadas · <strong>{pct(covComp + covParc).replace('.', ',')} %</strong> con cobertura):
+          Resumen consolidado sobre los {allAreaTemas.length} temas evaluables de <code>{area.id}</code> ({new Intl.NumberFormat('es-ES', { useGrouping: 'always' }).format(totalRefs)} correspondencias verificadas · <strong>{pct(covComp + covComb + covParc).replace('.', ',')} %</strong> con cobertura):
         </div>
         <div style="display:flex; gap:1rem; flex-wrap:wrap; font-family:var(--font-mono); font-size:0.78rem; color:var(--text);">
           <span><span class="dot d-accent"></span> Completa: <strong>{covComp}</strong></span>
+          {covComb > 0 && (
+            <span><span class="dot d-info"></span> Completa combinada: <strong>{covComb}</strong></span>
+          )}
           <span><span class="dot d-rec"></span> Parcial: <strong>{covParc}</strong></span>
           <span><span class="dot d-muted"></span> Sin cobertura: <strong>{covNone}</strong></span>
         </div>
-        <div class="dist-bar">
+        <div class="dist-bar" role="img" aria-label={`Cobertura de ${area.id}: ${covComp} completa, ${covComb} completa combinada, ${covParc} parcial, ${covNone} sin cobertura`}>
           <span class="seg-act" style={`width:${pct(covComp)}%`}></span>
+          {covComb > 0 && <span class="seg-comb" style={`width:${pct(covComb)}%`}></span>}
           <span class="seg-ond" style={`width:${pct(covParc)}%`}></span>
           <span class="seg-def" style={`width:${pct(covNone)}%`}></span>
         </div>

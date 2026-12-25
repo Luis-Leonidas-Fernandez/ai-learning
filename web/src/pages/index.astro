@@ -10,9 +10,10 @@ const areas = getAreas();
 const metrics = getCurriculumMetrics();
 
 const fmtInt = (n: number) => new Intl.NumberFormat('es-ES', { useGrouping: 'always' }).format(n);
-const temasCubiertos = metrics.temasCoberturaCompleta + metrics.temasCoberturaParcial;
+const temasCubiertos = metrics.temasConCobertura;
 const covPctRaw = (temasCubiertos / metrics.temasEvaluables) * 100;
 const covCompPct = (metrics.temasCoberturaCompleta / metrics.temasEvaluables) * 100;
+const covCombPct = (metrics.temasCoberturaCompletaCombinada / metrics.temasEvaluables) * 100;
 const covParcPct = (metrics.temasCoberturaParcial / metrics.temasEvaluables) * 100;
 const covNonePct = (metrics.temasSinCobertura / metrics.temasEvaluables) * 100;
 const covPctLabel = `${covPctRaw.toFixed(1).replace('.', ',')} %`;
@@ -79,11 +80,13 @@ const covPctLabel = `${covPctRaw.toFixed(1).replace('.', ',')} %`;
       </div>
       <div class="bib-stats">
         <span><i class="dot d-accent"></i> Completa: <strong>{metrics.temasCoberturaCompleta}</strong></span>
+        <span><i class="dot d-info"></i> Completa combinada: <strong>{metrics.temasCoberturaCompletaCombinada}</strong></span>
         <span><i class="dot d-rec"></i> Parcial: <strong>{metrics.temasCoberturaParcial}</strong></span>
         <span><i class="dot d-muted"></i> Sin cobertura: <strong>{metrics.temasSinCobertura}</strong></span>
       </div>
-      <div class="dist-bar" role="img" aria-label={`Cobertura bibliográfica: ${metrics.temasCoberturaCompleta} completa, ${metrics.temasCoberturaParcial} parcial, ${metrics.temasSinCobertura} sin cobertura`}>
+      <div class="dist-bar" role="img" aria-label={`Cobertura bibliográfica: ${metrics.temasCoberturaCompleta} completa, ${metrics.temasCoberturaCompletaCombinada} completa combinada, ${metrics.temasCoberturaParcial} parcial, ${metrics.temasSinCobertura} sin cobertura`}>
         <span class="seg-act" style={`width:${covCompPct.toFixed(2)}%`}></span>
+        <span class="seg-comb" style={`width:${covCombPct.toFixed(2)}%`}></span>
         <span class="seg-ond" style={`width:${covParcPct.toFixed(2)}%`}></span>
         <span class="seg-def" style={`width:${covNonePct.toFixed(2)}%`}></span>
       </div>

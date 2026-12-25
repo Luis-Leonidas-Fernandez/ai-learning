@@ -7,6 +7,8 @@ import BookMeta from '../../components/BookMeta.astro';
 import EditorialFooter from '../../components/EditorialFooter.astro';
 import {
   getAreaById,
+  getCoberturaBadgeClass,
+  getCoberturaLabel,
   getCurriculumMetrics,
   getDesbloqueos,
   getDisponibilidadContenido,
@@ -110,12 +112,19 @@ const estadoContenidoLabel =
   disponibilidad.estado === 'disponible' ? 'Disponible' : 'Pendiente';
 const progresoLabel =
   progreso.estado === 'no_registrado' ? 'Sin iniciar (0 eval.)' : progreso.estado;
-const covLabel =
-  tema.cobertura.estadoConsolidado === 'completa'
-    ? 'Completa'
-    : tema.cobertura.estadoConsolidado === 'parcial'
-      ? 'Parcial'
-      : 'Sin cobertura';
+const covLabel = getCoberturaLabel(tema.cobertura.estadoConsolidado);
+const covBadgeCls = getCoberturaBadgeClass(tema.cobertura.estadoConsolidado);
+const verifLabel =
+  tema.cobertura.estadoVerificacionConsolidado === 'verificada_lectura'
+    ? 'Verificada por lectura'
+    : tema.cobertura.estadoVerificacionConsolidado === 'verificada_estructura'
+      ? 'Verificada por estructura'
+      : null;
+const hasPersistedDepth =
+  tema.cobertura.profundidadBibliografica &&
+  tema.cobertura.profundidadBibliografica !== 'sin_cobertura' &&
+  tema.cobertura.profundidadBibliografica !== 'no_aplica';
+const hasExact4D = tema.cobertura.detalleProfundidad.includes('4D persistida');
 
 const displayTitle =
   tema.tituloNormalizado.charAt(0).toUpperCase() + tema.tituloNormalizado.slice(1);
@@ -397,6 +406,24 @@ const formatPageRange = (start: number | null, end: number | null): string | nul
       <h2><span class="h-mark">10</span>Referencias bibliográficas verificadas</h2>
       {tema.referencias.length > 0 ? (
         <>
+          <div class="ref-summary-meta">
+            <span class={`badge ${covBadgeCls}`}>{covLabel}</span>
+            {verifLabel && <span class="badge">{verifLabel}</span>}
+            {hasPersistedDepth && (
+              <span class="badge">{tema.cobertura.profundidadBibliografica}</span>
+            )}
+          </div>
+          {tema.cobertura.estadoConsolidado === 'completa_combinada' && (
+            <div class="callout" style="margin:0.5rem 0 0.85rem;">
+              <strong>Cobertura completa combinada:</strong> el alcance curricular de este tema se cubre de forma completa al combinar las secciones bibliográficas listadas a continuación.
+            </div>
+          )}
+          {hasExact4D && (
+            <details class="ref-depth-details">
+              <summary>Ver detalle de profundidad bibliográfica y 4D persistida (sección exacta)</summary>
+              <p>{tema.cobertura.detalleProfundidad}</p>
+            </details>
+          )}
           {refBooks.length > 0 && (
             <div class="ref-books-list" aria-label="Libros referenciados en este tema">
               {refBooks.map(({ book, roles }) => (
@@ -424,6 +451,12 @@ const formatPageRange = (start: number | null, end: number | null): string | nul
                     ref.seccionTitulo.trim().toLowerCase() === ref.capituloTitulo.trim().toLowerCase()
                       ? ''
                       : [ref.seccionNumero, ref.seccionTitulo].filter(Boolean).join(' ');
+                  const refVerifShort =
+                    ref.estadoVerificacion === 'verificada_lectura'
+                      ? 'lectura'
+                      : ref.estadoVerificacion === 'verificada_estructura'
+                        ? 'estructura'
+                        : '';
                   return (
                     <tr>
                       <td class="ref-book-cell">
@@ -436,6 +469,9 @@ const formatPageRange = (start: number | null, end: number | null): string | nul
                           {ref.capituloTitulo && <> · {ref.capituloTitulo}</>}
                         </div>
                         {secLabel && <div class="ref-sec">§ {secLabel}</div>}
+                        {ref.profundidadCategoria && (
+                          <div class="ref-prof">{ref.profundidadCategoria}</div>
+                        )}
                       </td>
                       <td class="ref-pages-cell">
                         {fisRange || impRange ? (
@@ -447,10 +483,11 @@ const formatPageRange = (start: number | null, end: number | null): string | nul
                           '—'
                         )}
                       </td>
-                      <td>
+                      <td class="ref-role-cell">
                         <span class={`badge ${ref.tipoLectura === 'principal' ? 'b-accent' : ''}`}>
                           {ref.tipoLectura}
                         </span>
+                        {refVerifShort && <span class="ref-verif-tag">{refVerifShort}</span>}
                       </td>
                     </tr>
                   );
@@ -533,6 +570,49 @@ const formatPageRange = (start: number | null, end: number | null): string | nul
     display: grid;
     gap: 0.6rem;
     margin: 0.75rem 0 0.9rem;
+  }
+  .ref-summary-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: -0.25rem 0 0.75rem;
+  }
+  .ref-depth-details {
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    padding: 0.55rem 0.85rem;
+    margin: 0 0 0.85rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .ref-depth-details summary {
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text);
+  }
+  .ref-depth-details p {
+    margin: 0.45rem 0 0;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .ref-prof {
+    margin-top: 0.22rem;
+    font-family: var(--font-mono);
+    font-size: 0.69rem;
+    color: var(--subtle);
+  }
+  .ref-role-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+  .ref-verif-tag {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    color: var(--subtle);
   }
   .ref-book-cell {
     display: flex;
