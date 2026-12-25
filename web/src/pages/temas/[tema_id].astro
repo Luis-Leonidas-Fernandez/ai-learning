@@ -4,8 +4,10 @@ import { getCollection, render } from 'astro:content';
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { Aside, Code, Tabs, TabItem } from '@astrojs/starlight/components';
 import BookMeta from '../../components/BookMeta.astro';
+import DificultadMeter from '../../components/DificultadMeter.astro';
 import EditorialFooter from '../../components/EditorialFooter.astro';
 import {
+  formatOrdenGlobal,
   getAreaById,
   getCoberturaBadgeClass,
   getCoberturaLabel,
@@ -19,8 +21,10 @@ import {
   getProgresoAprendizaje,
   getRegistroById,
   getRelacionados,
+  getTemaAnteriorGlobal,
   getTemas,
   getTemasByModulo,
+  getTemaSiguienteGlobal,
   type LibroReferenciado,
   type Tema,
 } from '../../lib/curriculum';
@@ -50,10 +54,20 @@ const relacionados = getRelacionados(tema.id);
 const disponibilidad = getDisponibilidadContenido(tema.id);
 const progreso = getProgresoAprendizaje(tema.id);
 
-// Pedagogical prev/next within module
+// Pedagogical prev/next: consecutive global order for active route (434), intra-module for OD/DEFERRED
 const modIdx = modTemas.findIndex((t) => t.id === tema.id);
-const prevTema = modIdx > 0 ? modTemas[modIdx - 1] : null;
-const nextTema = modIdx < modTemas.length - 1 ? modTemas[modIdx + 1] : null;
+const prevTema = tema.enRutaPrincipal
+  ? getTemaAnteriorGlobal(tema.id)
+  : modIdx > 0
+    ? modTemas[modIdx - 1]
+    : null;
+const nextTema = tema.enRutaPrincipal
+  ? getTemaSiguienteGlobal(tema.id)
+  : modIdx < modTemas.length - 1
+    ? modTemas[modIdx + 1]
+    : null;
+const prevCrossesModule = prevTema !== null && prevTema.moduloId !== tema.moduloId;
+const nextCrossesModule = nextTema !== null && nextTema.moduloId !== tema.moduloId;
 
 // Load external Markdown/MDX only when real educational content exists
 let RenderedContent: Awaited<ReturnType<typeof render>>['Content'] | null = null;
@@ -179,7 +193,7 @@ const formatPageRange = (start: number | null, end: number | null): string | nul
 
     <div class="kicker">
       Tema individual · {tema.ordenGlobal !== null
-        ? `Orden global ${tema.ordenGlobal} / ${metrics.temasRutaPrincipal}`
+        ? `#${formatOrdenGlobal(tema.ordenGlobal)} / ${metrics.temasRutaPrincipal} · Ord. módulo ${tema.ordenTema}`
         : `${etapaLabel} · orden en módulo ${tema.ordenTema}`}
     </div>
     <h1>{displayTitle}</h1>
@@ -209,12 +223,16 @@ const formatPageRange = (start: number | null, end: number | null): string | nul
         <span class="kv-sub">Prioridad {tema.prioridadPedagogica}</span>
       </div>
       <div class="kv-cell">
-        <small>Rol / Referencia</small>
+        <small>Rol / Dificultad</small>
         <div class="kv-val">{tema.rolTema}</div>
         <span class="kv-sub">
-          {tema.universidades.length > 0
-            ? `${tema.universidades.length} ref. universitarias`
-            : 'Programa propio'}
+          {tema.dificultad ? (
+            <DificultadMeter dificultad={tema.dificultad} />
+          ) : tema.universidades.length > 0 ? (
+            `${tema.universidades.length} ref. universitarias`
+          ) : (
+            'Programa propio'
+          )}
         </span>
       </div>
     </div>
@@ -507,26 +525,34 @@ const formatPageRange = (start: number | null, end: number | null): string | nul
     <nav class="pager" aria-label="Navegación entre temas">
       {prevTema ? (
         <a href={prevTema.url}>
-          <small>← Tema anterior ({modulo.id} · ord. {prevTema.ordenTema})</small>
+          <small>
+            ← {prevTema.ordenGlobal !== null ? `#${formatOrdenGlobal(prevTema.ordenGlobal)} · ` : ''}Tema anterior ({prevTema.moduloId}{prevCrossesModule ? ` · ${prevTema.etapaId}` : ` · ord. ${prevTema.ordenTema}`})
+          </small>
           <strong><code>{prevTema.id}</code> — {prevTema.tituloNormalizado}</strong>
-          <span class="kv-sub">{getDisponibilidadContenido(prevTema.id).estado}</span>
+          <span class="kv-sub">
+            {prevCrossesModule ? `Desde ${prevTema.moduloId} · ` : ''}{getDisponibilidadContenido(prevTema.id).estado}
+          </span>
         </a>
       ) : (
-        <a href={materia.url}>
-          <small>← Volver a la materia</small>
-          <strong>{materia.id} — {materia.nombre}</strong>
+        <a href={tema.enRutaPrincipal ? '/itinerario/?mode=global' : materia.url}>
+          <small>← {tema.enRutaPrincipal ? 'Inicio de la ruta global' : 'Volver a la materia'}</small>
+          <strong>{tema.enRutaPrincipal ? `Itinerario · Secuencia global (001–${metrics.temasRutaPrincipal})` : `${materia.id} — ${materia.nombre}`}</strong>
         </a>
       )}
       {nextTema ? (
         <a class="next" href={nextTema.url}>
-          <small>Tema siguiente ({modulo.id} · ord. {nextTema.ordenTema}) →</small>
+          <small>
+            {nextTema.ordenGlobal !== null ? `#${formatOrdenGlobal(nextTema.ordenGlobal)} · ` : ''}Tema siguiente ({nextTema.moduloId}{nextCrossesModule ? ` · ${nextTema.etapaId}` : ` · ord. ${nextTema.ordenTema}`}) →
+          </small>
           <strong><code>{nextTema.id}</code> — {nextTema.tituloNormalizado}</strong>
-          <span class="kv-sub">{getDisponibilidadContenido(nextTema.id).estado}</span>
+          <span class="kv-sub">
+            {nextCrossesModule ? `Continúa en ${nextTema.moduloId} · ` : ''}{getDisponibilidadContenido(nextTema.id).estado}
+          </span>
         </a>
       ) : (
-        <a class="next" href={materia.url}>
-          <small>Fin del módulo →</small>
-          <strong>{materia.id} — {materia.nombre}</strong>
+        <a class="next" href={tema.enRutaPrincipal ? '/itinerario/?mode=global' : materia.url}>
+          <small>{tema.enRutaPrincipal ? 'Fin de la ruta global →' : 'Fin del módulo →'}</small>
+          <strong>{tema.enRutaPrincipal ? `Itinerario · Secuencia global (001–${metrics.temasRutaPrincipal})` : `${materia.id} — ${materia.nombre}`}</strong>
         </a>
       )}
     </nav>

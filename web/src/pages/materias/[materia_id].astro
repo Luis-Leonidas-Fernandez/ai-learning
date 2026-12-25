@@ -2,8 +2,10 @@
 import type { GetStaticPaths } from 'astro';
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import BookMeta from '../../components/BookMeta.astro';
+import DificultadMeter from '../../components/DificultadMeter.astro';
 import EditorialFooter from '../../components/EditorialFooter.astro';
 import {
+  formatOrdenGlobal,
   getAgrupadorById,
   getAreaById,
   getCoberturaBadgeClass,
@@ -202,10 +204,11 @@ const headings = [
               <thead>
                 <tr>
                   <th>Ord.</th>
-                  <th>ID</th>
+                  <th>Global</th>
                   <th>Tema</th>
+                  <th>Dificultad</th>
                   <th>Rol / Prio.</th>
-                  <th>Prerrequisitos</th>
+                  <th>Prerreq.</th>
                   <th>Cobertura</th>
                   <th>Contenido</th>
                 </tr>
@@ -223,14 +226,22 @@ const headings = [
                     >
                       <td><code>{t.ordenTema}</code></td>
                       <td>
-                        <code class={disp.estado === 'disponible' ? 'id' : 'muted-id'}>
-                          {t.id}
-                        </code>
+                        {t.ordenGlobal !== null ? (
+                          <span class="ord-global-pill">{formatOrdenGlobal(t.ordenGlobal)}</span>
+                        ) : (
+                          <span class="t-id">—</span>
+                        )}
                       </td>
                       <td>
                         <a href={t.url}><strong>{t.tituloNormalizado}</strong></a>
+                        <div style="margin-top:0.15rem;">
+                          <code class={disp.estado === 'disponible' ? 'id' : 'muted-id'}>
+                            {t.id}
+                          </code>
+                        </div>
                       </td>
-                      <td>{t.rolTema} · {t.prioridadPedagogica}</td>
+                      <td><DificultadMeter dificultad={t.dificultad} compact /></td>
+                      <td style="font-size:0.78rem; white-space:nowrap;">{t.rolTema}<br /><span class="t-id">{t.prioridadPedagogica}</span></td>
                       <td>
                         {t.prerreqObligatoriosIds.length === 0 && t.prerreqRecomendadosIds.length === 0 ? (
                           '—'

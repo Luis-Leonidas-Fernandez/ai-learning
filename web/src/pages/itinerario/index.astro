@@ -1,24 +1,33 @@
 ---
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import BookMeta from '../../components/BookMeta.astro';
+import DificultadMeter from '../../components/DificultadMeter.astro';
 import EditorialFooter from '../../components/EditorialFooter.astro';
 import {
+  formatOrdenGlobal,
   getCoberturaBadgeClass,
   getCoberturaShortLabel,
   getCurriculumMetrics,
+  getDisponibilidadContenido,
   getEtapas,
   getLibroById,
   getMateriaById,
   getModuloById,
   getModulos,
   getModulosByEtapa,
+  getRutaActiva,
+  getTemasBajoDemanda,
   getTemasByModulo,
+  getTemasDiferidos,
   type Etapa,
 } from '../../lib/curriculum';
 
 const metrics = getCurriculumMetrics();
 const etapas = getEtapas();
 const allModulos = getModulos();
+const rutaActiva = getRutaActiva();
+const temasBajoDemanda = getTemasBajoDemanda();
+const temasDiferidos = getTemasDiferidos();
 
 const stageKind = (etapa: Etapa): 'active' | 'spec' | 'ond' | 'def' => {
   if (etapa.grupo === 'especializacion') return 'spec';
@@ -94,6 +103,9 @@ const defModCount = etapas.find((e) => e.id === 'DEFERRED')?.modulosIds.length ?
         <button class="mode-btn" type="button" role="tab" aria-selected="false" data-mode="table">
           Vista detallada
         </button>
+        <button class="mode-btn" type="button" role="tab" aria-selected="false" data-mode="global">
+          Secuencia global (001–{metrics.temasRutaPrincipal})
+        </button>
       </div>
       <div class="ctrl-right" id="expandControls">
         <button class="btn" type="button" id="expandAll">Expandir todo</button>
@@ -126,6 +138,35 @@ const defModCount = etapas.find((e) => e.id === 'DEFERRED')?.modulosIds.length ?
       <button class="fp-btn cov-fp-btn" type="button" data-cov-filter="sin_cobertura">
         Sin cobertura ({metrics.temasSinCobertura})
       </button>
+    </div>
+
+    <div class="filter-pills global-only hidden" id="globalControls" role="group" aria-label="Controles de secuencia global">
+      <span class="fp-label">Contenido:</span>
+      <button class="fp-btn disp-fp-btn on" type="button" data-disp-filter="ALL">
+        Todos ({metrics.temasEvaluables})
+      </button>
+      <button class="fp-btn disp-fp-btn" type="button" data-disp-filter="disponible">
+        Disponible ({metrics.temasConContenidoDisponible})
+      </button>
+      <button class="fp-btn disp-fp-btn" type="button" data-disp-filter="pendiente">
+        Pendiente ({metrics.temasEvaluables - metrics.temasConContenidoDisponible})
+      </button>
+      <span class="fp-label" style="margin-left:0.5rem;">Dificultad:</span>
+      <select id="globalDiffFilter" class="diff-select" aria-label="Filtrar por dificultad pedagógica">
+        <option value="ALL">Todas</option>
+        <option value="fundamental">1 · Fundamental</option>
+        <option value="basico">2 · Básico</option>
+        <option value="intermedio">3 · Intermedio</option>
+        <option value="avanzado">4 · Avanzado</option>
+        <option value="especializado">5 · Especializado</option>
+      </select>
+      <input
+        id="globalSearch"
+        class="global-search-input"
+        type="search"
+        placeholder="Buscar tema, ID o módulo…"
+        aria-label="Buscar en la secuencia global"
+      />
     </div>
 
     <div class="legend">
@@ -175,7 +216,11 @@ const defModCount = etapas.find((e) => e.id === 'DEFERRED')?.modulosIds.length ?
                         </div>
                         <div class="mod-sub">
                           {book ? (
-                            <span>Libro ancla: <strong>{book.titulo}</strong>{book.anio ? ` (${book.anio})` : ''} · <code class="muted-id">{book.id}</code></span>
+                            <span>
+                              Libro ancla: <strong>{book.titulo}</strong>{book.anio ? ` (${book.anio})` : ''} · <code class="muted-id">{book.id}</code>
+                              {mod.libroAnclaEstado === 'empate_preservado' && ' · empate S2 preservado'}
+                              {(mod.libroAnclaEstado === 'nuevo_b040' || mod.libroAnclaEstado === 'actualizado_b040') && ' · B040'}
+                            </span>
                           ) : (
                             <span>Lectura complementaria / artículos</span>
                           )}
@@ -195,7 +240,14 @@ const defModCount = etapas.find((e) => e.id === 'DEFERRED')?.modulosIds.length ?
                       <div class="mod-scope">
                         {mod.alcanceResumen} · <a href={materia.url}>Ver materia</a>
                       </div>
-                      {book && <BookMeta book={book} compact label="Libro ancla" />}
+                      {book && (
+                        <div>
+                          <BookMeta book={book} compact label="Libro ancla" />
+                          {(mod.libroAnclaEstado === 'empate_preservado' || mod.libroAnclaEstado === 'nuevo_b040' || mod.libroAnclaEstado === 'actualizado_b040') && (
+                            <p class="anchor-meta-note">{mod.libroAnclaNota}</p>
+                          )}
+                        </div>
+                      )}
                       {mod.prerreqModulosObligatoriosIds.length > 0 && (
                         <div class="dep-line">
                           <span class="badge b-oblig">Obligatorio:</span>
@@ -236,11 +288,21 @@ const defModCount = etapas.find((e) => e.id === 'DEFERRED')?.modulosIds.length ?
                           return (
                             <li class="topic-item" data-cov={covState}>
                               <div class="t-left">
+                                {t.ordenGlobal !== null ? (
+                                  <span class="ord-global-pill" title={`Orden global ${formatOrdenGlobal(t.ordenGlobal)} / ${metrics.temasRutaPrincipal}`}>
+                                    #{formatOrdenGlobal(t.ordenGlobal)}
+                                  </span>
+                                ) : (
+                                  <span class="ord-global-pill is-nonactive">
+                                    {t.etapaId === 'ON_DEMAND' ? 'OD' : 'DIF'}
+                                  </span>
+                                )}
                                 <span class="t-ord">{t.ordenTema}</span>
                                 <a href={t.url}>{t.tituloNormalizado}</a>
                                 <span class="t-id">{t.id}</span>
                               </div>
                               <div class="t-right">
+                                {t.dificultad && <DificultadMeter dificultad={t.dificultad} compact />}
                                 {t.prerreqObligatoriosIds.length > 0 && (
                                   <span class="badge b-oblig">OBL {t.prerreqObligatoriosIds.length}</span>
                                 )}
@@ -331,6 +393,223 @@ const defModCount = etapas.find((e) => e.id === 'DEFERRED')?.modulosIds.length ?
       </div>
     </div>
 
+    <div id="globalView" class="hidden">
+      <div class="global-head">
+        <div class="global-head-title">
+          <strong>Ruta activa · {rutaActiva.length} temas (<code>001–{formatOrdenGlobal(rutaActiva.length)}</code>)</strong>
+          <span class="t-id" id="globalVisibleCount">Mostrando {rutaActiva.length} de {rutaActiva.length}</span>
+        </div>
+        <p class="global-head-sub">
+          Secuencia canónica aprobada (<code>orden_global</code> preservado de <code>v1.3</code> en <code>Programa_IA_temas_v1.4.csv</code>). Los temas bajo demanda y diferidos se muestran separados debajo sin numeración <code>435+</code>.
+          {metrics.temasConDificultad > 0 && (
+            <> Dificultad pedagógica: clasificación aprobada en <code>v1.4</code>, independiente de prioridad y cobertura.</>
+          )}
+        </p>
+      </div>
+      <div class="table-wrap">
+        <table class="global-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Etapa</th>
+              <th>Módulo</th>
+              <th>Tema</th>
+              <th>Dificultad</th>
+              <th>Cobertura</th>
+              <th>Contenido</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rutaActiva.map((t, idx) => {
+              const prev = idx > 0 ? rutaActiva[idx - 1] : null;
+              const isNewMod = prev !== null && prev.moduloId !== t.moduloId;
+              const disp = getDisponibilidadContenido(t.id);
+              const stageObj = etapas.find((e) => e.id === t.etapaId)!;
+              const covState = t.cobertura.estadoConsolidado;
+              const diffVal = t.dificultad?.nivel ?? '';
+              const searchBlob = `${formatOrdenGlobal(t.ordenGlobal)} ${t.id} ${t.tituloNormalizado} ${t.moduloId} ${t.materiaNombre} ${t.etapaId} ${t.rolTema}`.toLowerCase();
+              return (
+                <>
+                  {isNewMod && (
+                    <tr
+                      class="mod-break-row"
+                      data-stage={t.etapaId}
+                      data-kind={stageKind(stageObj)}
+                    >
+                      <td colspan="7">
+                        Cambio de módulo · {formatOrdenGlobal(prev!.ordenGlobal)} → {formatOrdenGlobal(t.ordenGlobal)} · {prev!.moduloId} → <strong>{t.moduloId}</strong> ({t.etapaId})
+                      </td>
+                    </tr>
+                  )}
+                  <tr
+                    class={`global-row${disp.estado === 'disponible' ? ' row-disponible' : ''}`}
+                    data-stage={t.etapaId}
+                    data-kind={stageKind(stageObj)}
+                    data-cov={covState}
+                    data-disp={disp.estado}
+                    data-diff={diffVal}
+                    data-search={searchBlob}
+                  >
+                    <td>
+                      <span class="ord-global-pill">{formatOrdenGlobal(t.ordenGlobal)}</span>
+                    </td>
+                    <td>
+                      <span class={`badge ${stageBadgeCls(stageKind(stageObj))}`}>{t.etapaId}</span>
+                    </td>
+                    <td class="global-mod-cell">
+                      <code class="muted-id">{t.ordenModulo} · {t.moduloId}</code>
+                    </td>
+                    <td>
+                      <a href={t.url}><strong>{t.tituloNormalizado}</strong></a>
+                      <div class="global-topic-sub">
+                        <span class="t-id">{t.id}</span>
+                        <span class="t-id">· {t.rolTema}</span>
+                      </div>
+                    </td>
+                    <td>
+                      <DificultadMeter dificultad={t.dificultad} />
+                    </td>
+                    <td>
+                      <span class={`badge ${getCoberturaBadgeClass(covState)}`}>
+                        {getCoberturaShortLabel(covState)}
+                      </span>
+                    </td>
+                    <td>
+                      <span class={`badge ${disp.estado === 'disponible' ? 'b-accent' : ''}`}>
+                        {disp.estado}
+                      </span>
+                    </td>
+                  </tr>
+                </>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <details class="nonactive-block" data-stage="ON_DEMAND" data-kind="ond">
+        <summary>
+          <span><strong>Banco bajo demanda</strong> ({temasBajoDemanda.length} temas · módulos 40–54 · sin orden global)</span>
+          <span class="badge b-rec">ON_DEMAND</span>
+        </summary>
+        <div class="table-wrap" style="border-top:1px solid var(--border); border-radius:0 0 var(--r-lg) var(--r-lg); border-left:0; border-right:0; border-bottom:0;">
+          <table class="global-table">
+            <thead>
+              <tr>
+                <th>Clave</th>
+                <th>Módulo</th>
+                <th>Tema</th>
+                <th>Dificultad</th>
+                <th>Cobertura</th>
+                <th>Contenido</th>
+              </tr>
+            </thead>
+            <tbody>
+              {temasBajoDemanda.map((t) => {
+                const disp = getDisponibilidadContenido(t.id);
+                const covState = t.cobertura.estadoConsolidado;
+                const diffVal = t.dificultad?.nivel ?? '';
+                const searchBlob = `on_demand od m${t.ordenModulo}.${t.ordenTema} ${t.id} ${t.tituloNormalizado} ${t.moduloId} ${t.materiaNombre} ${t.rolTema}`.toLowerCase();
+                return (
+                  <tr
+                    class={`nonactive-row${disp.estado === 'disponible' ? ' row-disponible' : ''}`}
+                    data-stage="ON_DEMAND"
+                    data-kind="ond"
+                    data-cov={covState}
+                    data-disp={disp.estado}
+                    data-diff={diffVal}
+                    data-search={searchBlob}
+                  >
+                    <td><span class="ord-global-pill is-nonactive">OD · M{t.ordenModulo}.{t.ordenTema}</span></td>
+                    <td><code class="muted-id">{t.moduloId}</code></td>
+                    <td>
+                      <a href={t.url}><strong>{t.tituloNormalizado}</strong></a>
+                      <div class="global-topic-sub">
+                        <span class="t-id">{t.id}</span>
+                        <span class="t-id">· {t.rolTema}</span>
+                      </div>
+                    </td>
+                    <td><DificultadMeter dificultad={t.dificultad} /></td>
+                    <td>
+                      <span class={`badge ${getCoberturaBadgeClass(covState)}`}>
+                        {getCoberturaShortLabel(covState)}
+                      </span>
+                    </td>
+                    <td>
+                      <span class={`badge ${disp.estado === 'disponible' ? 'b-accent' : ''}`}>
+                        {disp.estado}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+      <details class="nonactive-block" data-stage="DEFERRED" data-kind="def">
+        <summary>
+          <span><strong>Ampliación diferida</strong> ({temasDiferidos.length} temas · módulos 55–65 · sin orden global)</span>
+          <span class="badge b-def">DEFERRED</span>
+        </summary>
+        <div class="table-wrap" style="border-top:1px solid var(--border); border-radius:0 0 var(--r-lg) var(--r-lg); border-left:0; border-right:0; border-bottom:0;">
+          <table class="global-table">
+            <thead>
+              <tr>
+                <th>Clave</th>
+                <th>Módulo</th>
+                <th>Tema</th>
+                <th>Dificultad</th>
+                <th>Cobertura</th>
+                <th>Contenido</th>
+              </tr>
+            </thead>
+            <tbody>
+              {temasDiferidos.map((t) => {
+                const disp = getDisponibilidadContenido(t.id);
+                const covState = t.cobertura.estadoConsolidado;
+                const diffVal = t.dificultad?.nivel ?? '';
+                const searchBlob = `deferred dif m${t.ordenModulo}.${t.ordenTema} ${t.id} ${t.tituloNormalizado} ${t.moduloId} ${t.materiaNombre} ${t.rolTema}`.toLowerCase();
+                return (
+                  <tr
+                    class={`nonactive-row${disp.estado === 'disponible' ? ' row-disponible' : ''}`}
+                    data-stage="DEFERRED"
+                    data-kind="def"
+                    data-cov={covState}
+                    data-disp={disp.estado}
+                    data-diff={diffVal}
+                    data-search={searchBlob}
+                  >
+                    <td><span class="ord-global-pill is-nonactive">DIF · M{t.ordenModulo}.{t.ordenTema}</span></td>
+                    <td><code class="muted-id">{t.moduloId}</code></td>
+                    <td>
+                      <a href={t.url}><strong>{t.tituloNormalizado}</strong></a>
+                      <div class="global-topic-sub">
+                        <span class="t-id">{t.id}</span>
+                        <span class="t-id">· {t.rolTema}</span>
+                      </div>
+                    </td>
+                    <td><DificultadMeter dificultad={t.dificultad} /></td>
+                    <td>
+                      <span class={`badge ${getCoberturaBadgeClass(covState)}`}>
+                        {getCoberturaShortLabel(covState)}
+                      </span>
+                    </td>
+                    <td>
+                      <span class={`badge ${disp.estado === 'disponible' ? 'b-accent' : ''}`}>
+                        {disp.estado}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+
     <div class="status-foot">
       <span>
         Progreso de aprendizaje: sin iniciar · Contenido publicado: {metrics.temasConContenidoDisponible} de {metrics.temasEvaluables} temas
@@ -348,20 +627,38 @@ const defModCount = etapas.find((e) => e.id === 'DEFERRED')?.modulosIds.length ?
   <script>
     const pathView = document.getElementById('pathView');
     const tableView = document.getElementById('tableView');
+    const globalView = document.getElementById('globalView');
+    const globalControls = document.getElementById('globalControls');
+    const globalVisibleCount = document.getElementById('globalVisibleCount');
+    const globalSearchInput = document.getElementById('globalSearch') as HTMLInputElement | null;
+    const globalDiffSelect = document.getElementById('globalDiffFilter') as HTMLSelectElement | null;
     const expandControls = document.getElementById('expandControls');
     const modeBtns = document.querySelectorAll<HTMLButtonElement>('.mode-btn');
     const filterBtns = document.querySelectorAll<HTMLButtonElement>('.fp-btn[data-filter]');
     const covFilterBtns = document.querySelectorAll<HTMLButtonElement>('.cov-fp-btn');
+    const dispFilterBtns = document.querySelectorAll<HTMLButtonElement>('.disp-fp-btn');
 
     let activeMode = 'path';
     let activeFilter = 'ALL';
     let activeCovFilter = 'ALL';
+    let activeDispFilter = 'ALL';
+    let activeDiffFilter = 'ALL';
+    let searchQuery = '';
 
     const matchesFilter = (stage: string, kind: string): boolean => {
       if (activeFilter === 'ALL') return true;
       if (activeFilter === 'ACTIVE') return kind === 'active' || kind === 'spec';
       if (activeFilter === 'E4') return stage.startsWith('E4-');
       return stage === activeFilter;
+    };
+
+    const matchesGlobalRow = (tr: HTMLElement): boolean => {
+      const stageMatch = matchesFilter(tr.dataset.stage ?? '', tr.dataset.kind ?? '');
+      const covMatch = activeCovFilter === 'ALL' || tr.dataset.cov === activeCovFilter;
+      const dispMatch = activeDispFilter === 'ALL' || tr.dataset.disp === activeDispFilter;
+      const diffMatch = activeDiffFilter === 'ALL' || tr.dataset.diff === activeDiffFilter;
+      const searchMatch = !searchQuery || (tr.dataset.search ?? '').includes(searchQuery);
+      return stageMatch && covMatch && dispMatch && diffMatch && searchMatch;
     };
 
     const applyFilters = () => {
@@ -398,8 +695,45 @@ const defModCount = etapas.find((e) => e.id === 'DEFERRED')?.modulosIds.length ?
         const covMatch = activeCovFilter === 'ALL' || covTokens.includes(activeCovFilter);
         tr.classList.toggle('hidden', !(stageMatch && covMatch));
       });
+
+      // Global sequential table (001-434) + separated ON_DEMAND / DEFERRED blocks
+      const isNarrowed =
+        activeCovFilter !== 'ALL' ||
+        activeDispFilter !== 'ALL' ||
+        activeDiffFilter !== 'ALL' ||
+        searchQuery.length > 0;
+      const globalRows = document.querySelectorAll<HTMLElement>('#globalView tr.global-row');
+      let visibleActive = 0;
+      globalRows.forEach((tr) => {
+        const show = matchesGlobalRow(tr);
+        tr.classList.toggle('hidden', !show);
+        if (show) visibleActive += 1;
+      });
+      document.querySelectorAll<HTMLElement>('#globalView tr.mod-break-row').forEach((tr) => {
+        const stageMatch = matchesFilter(tr.dataset.stage ?? '', tr.dataset.kind ?? '');
+        tr.classList.toggle('hidden', !stageMatch || isNarrowed);
+      });
+      if (globalVisibleCount) {
+        globalVisibleCount.textContent = `Mostrando ${visibleActive} de ${globalRows.length}`;
+      }
+
+      document.querySelectorAll<HTMLDetailsElement>('#globalView details.nonactive-block').forEach((block) => {
+        const stageMatch = matchesFilter(block.dataset.stage ?? '', block.dataset.kind ?? '');
+        let visibleInBlock = 0;
+        block.querySelectorAll<HTMLElement>('tr.nonactive-row').forEach((tr) => {
+          const show = matchesGlobalRow(tr);
+          tr.classList.toggle('hidden', !show);
+          if (show) visibleInBlock += 1;
+        });
+        const showBlock = stageMatch && (!isNarrowed || visibleInBlock > 0);
+        block.classList.toggle('hidden', !showBlock);
+        if (isNarrowed && showBlock && visibleInBlock > 0) block.open = true;
+      });
+
       pathView?.classList.toggle('hidden', activeMode !== 'path');
       tableView?.classList.toggle('hidden', activeMode !== 'table');
+      globalView?.classList.toggle('hidden', activeMode !== 'global');
+      globalControls?.classList.toggle('hidden', activeMode !== 'global');
       expandControls?.classList.toggle('hidden', activeMode !== 'path');
     };
 
@@ -433,6 +767,32 @@ const defModCount = etapas.find((e) => e.id === 'DEFERRED')?.modulosIds.length ?
         applyFilters();
       });
     });
+
+    dispFilterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        dispFilterBtns.forEach((b) => b.classList.remove('on'));
+        btn.classList.add('on');
+        activeDispFilter = btn.dataset.dispFilter ?? 'ALL';
+        applyFilters();
+      });
+    });
+
+    globalDiffSelect?.addEventListener('change', () => {
+      activeDiffFilter = globalDiffSelect.value;
+      applyFilters();
+    });
+
+    globalSearchInput?.addEventListener('input', () => {
+      searchQuery = globalSearchInput.value.trim().toLowerCase();
+      applyFilters();
+    });
+
+    // Support direct ?mode=global link
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('mode') === 'global' || window.location.hash === '#global') {
+      const targetBtn = document.querySelector<HTMLButtonElement>('.mode-btn[data-mode="global"]');
+      targetBtn?.click();
+    }
 
     document.getElementById('expandAll')?.addEventListener('click', () => {
       document.querySelectorAll<HTMLDetailsElement>('#pathView details').forEach((d) => {
@@ -835,6 +1195,76 @@ const defModCount = etapas.find((e) => e.id === 'DEFERRED')?.modulosIds.length ?
     flex-wrap: wrap;
     font-size: 0.8rem;
     color: var(--subtle);
+  }
+
+  .global-only {
+    margin-top: -0.45rem;
+    margin-bottom: 1.15rem;
+  }
+  .diff-select,
+  .global-search-input {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: var(--r-md);
+    padding: 0.3rem 0.65rem;
+    font-size: 0.78rem;
+    font-family: var(--font-sans);
+  }
+  .global-search-input {
+    min-width: 215px;
+    margin-left: auto;
+  }
+  .global-head {
+    margin-bottom: 0.75rem;
+  }
+  .global-head-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    flex-wrap: wrap;
+    font-size: 0.95rem;
+    color: var(--text);
+  }
+  .global-head-sub {
+    margin: 0.25rem 0 0;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .global-mod-cell {
+    white-space: nowrap;
+  }
+  .global-topic-sub {
+    display: flex;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+    margin-top: 0.14rem;
+  }
+  .nonactive-block {
+    margin-top: 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .nonactive-block > summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 0.85rem 1.15rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    font-size: 0.9rem;
+    color: var(--text);
+    user-select: none;
+  }
+  .nonactive-block > summary::-webkit-details-marker {
+    display: none;
+  }
+  .nonactive-block > summary:hover {
+    background: var(--surface-2);
   }
 
   @media (max-width: 820px) {

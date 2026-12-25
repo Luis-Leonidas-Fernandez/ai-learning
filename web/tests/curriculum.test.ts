@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 import {
   areaUrl,
+  formatOrdenGlobal,
   getAgrupadorById,
   getAgrupadores,
   getAreas,
@@ -14,6 +15,7 @@ import {
   getCoberturaLabel,
   getCoberturaShortLabel,
   getDesbloqueos,
+  getDificultadLabel,
   getDisponibilidadContenido,
   getEtapas,
   getLibros,
@@ -29,9 +31,14 @@ import {
   getReferencias,
   getRegistroById,
   getRelacionados,
+  getRutaActiva,
+  getTemaAnteriorGlobal,
   getTemaById,
   getTemas,
+  getTemasBajoDemanda,
   getTemasByModulo,
+  getTemasDiferidos,
+  getTemaSiguienteGlobal,
   isCoberturaCompleta,
   loadCurriculum,
   materiaUrl,
@@ -360,5 +367,150 @@ describe('Curriculum Engine — Content Availability vs Progress Separation', ()
       assert.equal(progress.temaId, temaId);
       assert.equal(typeof progress.estado, 'string');
     }
+  });
+});
+
+describe('Global Sequence (001–434), Option A Derived B040 State & Pedagogical Difficulty', () => {
+  it('provides contiguous 001–434 active route, separate OD/DEFERRED lists, and cross-module navigation', () => {
+    const active = getRutaActiva(curriculum);
+    const od = getTemasBajoDemanda(curriculum);
+    const def = getTemasDiferidos(curriculum);
+
+    assert.equal(active.length, 434);
+    assert.equal(od.length, 72);
+    assert.equal(def.length, 71);
+    assert.equal(active.length + od.length + def.length, 577);
+
+    assert.equal(formatOrdenGlobal(1), '001');
+    assert.equal(formatOrdenGlobal(4), '004');
+    assert.equal(formatOrdenGlobal(434), '434');
+    assert.equal(formatOrdenGlobal(null), '—');
+
+    for (let i = 0; i < active.length; i += 1) {
+      assert.equal(active[i].ordenGlobal, i + 1);
+    }
+
+    // Active boundaries
+    assert.equal(getTemaAnteriorGlobal(active[0].id, curriculum), null);
+    assert.equal(getTemaSiguienteGlobal(active[active.length - 1].id, curriculum), null);
+
+    // Consecutive cross-module navigation (og=10 -> og=11: M-A02-M09 -> M-A01-M02)
+    assert.equal(active[9].id, 'A02-M09-T09');
+    assert.equal(active[10].id, 'A01-M02-T01');
+    assert.equal(getTemaSiguienteGlobal('A02-M09-T09', curriculum)?.id, 'A01-M02-T01');
+    assert.equal(getTemaAnteriorGlobal('A01-M02-T01', curriculum)?.id, 'A02-M09-T09');
+
+    // Non-active topics have no global prev/next
+    assert.equal(getTemaAnteriorGlobal(od[0].id, curriculum), null);
+    assert.equal(getTemaSiguienteGlobal(def[0].id, curriculum), null);
+  });
+
+  it('derives Option A B001–B040 resource state and S2 anchor books with tie preservation', () => {
+    // Zero stale estadoRecurso relative to B001–B040 estadoConsolidado
+    for (const t of getTemas(curriculum)) {
+      const cov = t.cobertura.estadoConsolidado;
+      if (cov === 'completa' || cov === 'completa_combinada') {
+        assert.equal(t.cobertura.estadoRecurso, 'cubierto', `${t.id} should derive cubierto`);
+      } else if (cov === 'parcial') {
+        assert.equal(t.cobertura.estadoRecurso, 'parcial', `${t.id} should derive parcial`);
+      } else {
+        assert.ok(
+          t.cobertura.estadoRecurso !== 'cubierto' && t.cobertura.estadoRecurso !== 'parcial',
+          `${t.id} sin_cobertura must not keep stale cubierto/parcial`
+        );
+      }
+    }
+
+    // Spot-check newly assigned & updated unambiguous anchors under S2
+    assert.equal(getModuloById('M-A01-M04', curriculum)?.libroAnclaId, 'B040');
+    assert.equal(getModuloById('M-A01-M04', curriculum)?.libroAnclaEstado, 'nuevo_b040');
+    assert.equal(getModuloById('M-A02-M17', curriculum)?.libroAnclaId, 'B037');
+    assert.equal(getModuloById('M-A02-M18', curriculum)?.libroAnclaId, 'B039');
+    assert.equal(getModuloById('M-A01-M08-A', curriculum)?.libroAnclaId, 'B009');
+    assert.equal(getModuloById('M-A04-M29-B', curriculum)?.libroAnclaId, 'B032');
+    assert.equal(getModuloById('M-A03-M25-B', curriculum)?.libroAnclaId, 'B040');
+    assert.equal(getModuloById('M-A07-M53-B', curriculum)?.libroAnclaId, 'B012');
+    assert.equal(getModuloById('M-A06-M45', curriculum)?.libroAnclaId, 'B023');
+
+    // Valid ties preserve historical S2 anchor
+    const ties = getModulos(curriculum)
+      .filter((m) => m.libroAnclaEstado === 'empate_preservado')
+      .map((m) => m.id)
+      .sort();
+    assert.deepEqual(ties, [
+      'M-A01-M01',
+      'M-A02-M19',
+      'M-A05-M33',
+      'M-A05-M34',
+      'M-A06-M48',
+      'M-A06-M49',
+      'M-A08-M59',
+    ]);
+    assert.equal(getModuloById('M-A01-M01', curriculum)?.libroAnclaId, 'B002');
+    assert.equal(getModuloById('M-A05-M34', curriculum)?.libroAnclaId, 'B003');
+    assert.equal(getModuloById('M-A06-M49', curriculum)?.libroAnclaId, 'B005');
+
+    // Count modules remaining without anchor (8)
+    const noAnchor = getModulos(curriculum).filter((m) => m.libroAnclaId === null);
+    assert.equal(noAnchor.length, 8);
+  });
+
+  it('validates preliminary 5-level pedagogical difficulty invariants and safeguards', () => {
+    const temas = getTemas(curriculum);
+    const levelToNum = {
+      fundamental: 1,
+      basico: 2,
+      intermedio: 3,
+      avanzado: 4,
+      especializado: 5,
+    } as const;
+
+    let count = 0;
+    for (const t of temas) {
+      assert.ok(t.dificultad, `Missing dificultad for ${t.id}`);
+      const d = t.dificultad;
+      count += 1;
+      assert.equal(d.orden, levelToNum[d.nivel], `Mismatch orden/nivel for ${t.id}`);
+      assert.equal(d.estadoClasificacion, 'aprobada', `Expected aprobada status for ${t.id}`);
+      assert.ok(getDificultadLabel(d.nivel).length > 0);
+      for (const v of [d.cConceptual, d.cMatematica, d.cTecnica, d.cPrerrequisitos]) {
+        assert.ok(v >= 1 && v <= 5, `Axis out of 1..5 in ${t.id}`);
+      }
+      const maxCMT = Math.max(d.cConceptual, d.cMatematica, d.cTecnica);
+      const sHundredths =
+        30 * d.cConceptual + 30 * d.cMatematica + 25 * d.cTecnica + 15 * d.cPrerrequisitos;
+      let expected =
+        sHundredths < 175
+          ? 1
+          : sHundredths < 255
+            ? 2
+            : sHundredths < 335
+              ? 3
+              : sHundredths < 415
+                ? 4
+                : 5;
+      if (maxCMT === 5 && expected < 4) expected = 4;
+      if (maxCMT <= 4 && expected > 4) expected = 4;
+      assert.equal(d.orden, expected, `Safeguard/formula mismatch in ${t.id}`);
+    }
+    assert.equal(count, 577);
+
+    // Spot-check the 3 focused-audit corrections (basico -> intermedio)
+    assert.equal(getTemaById('A02-M18-X01', curriculum)?.dificultad?.nivel, 'intermedio');
+    assert.equal(getTemaById('A06-M47-X01', curriculum)?.dificultad?.nivel, 'intermedio');
+    assert.equal(getTemaById('A02-M14-T04', curriculum)?.dificultad?.nivel, 'intermedio');
+
+    // Verify Programa_IA_temas_v1.4.csv preserves all 21 columns & rows of v1.3 verbatim
+    const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+    const v13Text = readFileSync(join(repoRoot, 'programa', 'Programa_IA_temas_v1.3.csv'), 'utf-8').replace(/^\uFEFF/, '');
+    const v14Text = readFileSync(join(repoRoot, 'programa', 'Programa_IA_temas_v1.4.csv'), 'utf-8').replace(/^\uFEFF/, '');
+    const v13Lines = v13Text.split(/\r?\n/).filter(Boolean);
+    const v14Lines = v14Text.split(/\r?\n/).filter(Boolean);
+    assert.equal(v14Lines.length, v13Lines.length);
+    for (let i = 0; i < v13Lines.length; i += 1) {
+      assert.ok(v14Lines[i].startsWith(v13Lines[i] + ','), `v1.4 row ${i} diverges from v1.3 prefix`);
+    }
+    // No permanent duplicate dificultad_temas.csv
+    assert.equal(existsSync(join(repoRoot, 'programa', 'dificultad_temas.csv')), false);
   });
 });

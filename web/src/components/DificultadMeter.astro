@@ -1,0 +1,28 @@
+---
+import { getDificultadLabel, getDificultadShortLabel, type DificultadTema } from '../lib/curriculum';
+
+interface Props {
+  dificultad: DificultadTema | null;
+  compact?: boolean;
+}
+
+const { dificultad, compact = false } = Astro.props;
+const dots = [1, 2, 3, 4, 5];
+---
+
+{dificultad ? (
+  <span
+    class="diff-chip"
+    title={`Dificultad ${getDificultadLabel(dificultad.nivel)} (${dificultad.orden}/5) · C=${dificultad.cConceptual}, M=${dificultad.cMatematica}, T=${dificultad.cTecnica}, P=${dificultad.cPrerrequisitos}${dificultad.estadoClasificacion && dificultad.estadoClasificacion !== 'aprobada' ? ` · ${dificultad.estadoClasificacion}` : ''}`}
+    aria-label={`Dificultad ${getDificultadLabel(dificultad.nivel)}, nivel ${dificultad.orden} de 5`}
+  >
+    <span class="diff-dots" aria-hidden="true">
+      {dots.map((d) => (
+        <span class={`diff-dot${d <= dificultad.orden ? ' on' : ''}`}></span>
+      ))}
+    </span>
+    <span>{compact ? getDificultadShortLabel(dificultad.nivel) : getDificultadLabel(dificultad.nivel)}</span>
+  </span>
+) : (
+  <span class="t-id">—</span>
+)}

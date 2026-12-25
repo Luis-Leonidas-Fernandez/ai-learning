@@ -132,6 +132,7 @@ const headings = [
           <tr>
             <th>ID</th>
             <th>Materia</th>
+            <th>Ord. mód.</th>
             <th>Módulo(s)</th>
             <th>Temas</th>
             <th>Etapa</th>
@@ -170,6 +171,11 @@ const headings = [
                   {mat.esDividida && (
                     <> <span class="badge b-info">dividida</span></>
                   )}
+                </td>
+                <td>
+                  <code class="muted-id">
+                    {mods.map((mod) => mod.ordenModulo).join(' · ')}
+                  </code>
                 </td>
                 <td>
                   {mods.map((mod) => (

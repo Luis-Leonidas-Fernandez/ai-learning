@@ -25,6 +25,30 @@ export type TipoCobertura =
   | 'sin_cobertura';
 export type DisponibilidadEstado = 'disponible' | 'pendiente';
 export type ProgresoEstado = 'no_registrado';
+export type DificultadNivel =
+  | 'fundamental'
+  | 'basico'
+  | 'intermedio'
+  | 'avanzado'
+  | 'especializado';
+export type LibroAnclaEstado =
+  | 'sin_ancla'
+  | 'vigente'
+  | 'actualizado_b040'
+  | 'nuevo_b040'
+  | 'empate_preservado';
+
+export interface DificultadTema {
+  temaId: string;
+  nivel: DificultadNivel;
+  orden: number;
+  cConceptual: number;
+  cMatematica: number;
+  cTecnica: number;
+  cPrerrequisitos: number;
+  estadoClasificacion: string;
+  justificacionBreve: string;
+}
 
 export interface Area {
   id: string;
@@ -57,6 +81,9 @@ export interface Modulo {
   materiaId: string;
   alcanceResumen: string;
   libroAnclaId: string | null;
+  libroAnclaHistoricoId: string | null;
+  libroAnclaEstado: LibroAnclaEstado;
+  libroAnclaNota: string;
   prerreqModulosObligatoriosIds: string[];
   prerreqModulosRecomendadosIds: string[];
   proyectoHitoId: string | null;
@@ -161,6 +188,7 @@ export interface Tema extends RegistroBase {
   relacionadosIds: string[];
   evidenciaOrden: string;
   justificacionOrden: string;
+  dificultad: DificultadTema | null;
   cobertura: CoberturaTema;
   referencias: ReferenciaBibliografica[];
 }
@@ -213,6 +241,7 @@ export interface CurriculumMetrics {
   temasVerificacionEstructura: number;
   relacionesTematicasValidadas: number;
   temasConContenidoDisponible: number;
+  temasConDificultad: number;
 }
 
 export interface CurriculumValidationResult {
@@ -297,11 +326,11 @@ function resolveDefaultRepoRoot(): string {
     join(process.cwd(), '..'),
   ];
   for (const dir of candidates) {
-    if (existsSync(join(dir, 'programa', 'Programa_IA_temas_v1.3.csv'))) {
+    if (existsSync(join(dir, 'programa', 'Programa_IA_temas_v1.4.csv'))) {
       return dir;
     }
   }
-  throw new Error('Could not locate repo root containing programa/Programa_IA_temas_v1.3.csv.');
+  throw new Error('Could not locate repo root containing programa/Programa_IA_temas_v1.4.csv.');
 }
 
 const DEFAULT_REPO_ROOT = resolveDefaultRepoRoot();
@@ -438,15 +467,153 @@ function refKey(temaId: string, libroId: string, capituloId: string, seccionId: 
   return `${temaId}||${libroId}||${capituloId}||${seccionId}`;
 }
 
+export const formatOrdenGlobal = (orden: number | null): string =>
+  orden === null ? '—' : String(orden).padStart(3, '0');
+
+export const getDificultadLabel = (nivel: DificultadNivel): string => {
+  switch (nivel) {
+    case 'fundamental':
+      return 'Fundamental';
+    case 'basico':
+      return 'Básico';
+    case 'intermedio':
+      return 'Intermedio';
+    case 'avanzado':
+      return 'Avanzado';
+    case 'especializado':
+      return 'Especializado';
+  }
+};
+
+export const getDificultadShortLabel = (nivel: DificultadNivel): string => {
+  switch (nivel) {
+    case 'fundamental':
+      return 'fund.';
+    case 'basico':
+      return 'bás.';
+    case 'intermedio':
+      return 'inter.';
+    case 'avanzado':
+      return 'avanz.';
+    case 'especializado':
+      return 'espec.';
+  }
+};
+
+function parseDificultadNivel(raw: string): DificultadNivel {
+  if (
+    raw === 'fundamental' ||
+    raw === 'basico' ||
+    raw === 'intermedio' ||
+    raw === 'avanzado' ||
+    raw === 'especializado'
+  ) {
+    return raw;
+  }
+  throw new Error(`Unknown dificultad level: "${raw}"`);
+}
+
+function deriveEstadoRecurso(
+  estadoConsolidado: TipoCobertura,
+  estadoHistorico: string,
+  etapaId: EtapaId
+): string {
+  if (estadoConsolidado === 'completa' || estadoConsolidado === 'completa_combinada') {
+    return 'cubierto';
+  }
+  if (estadoConsolidado === 'parcial') {
+    return 'parcial';
+  }
+  if (
+    estadoHistorico === 'hueco_nucleo_por_cubrir' ||
+    estadoHistorico === 'externo_registrado' ||
+    estadoHistorico === 'actividad_investigacion_sin_libro' ||
+    estadoHistorico === 'hueco_bajo_demanda' ||
+    estadoHistorico === 'diferido_ampliacion'
+  ) {
+    return estadoHistorico;
+  }
+  if (etapaId === 'ON_DEMAND') return 'hueco_bajo_demanda';
+  if (etapaId === 'DEFERRED') return 'diferido_ampliacion';
+  return 'hueco_nucleo_por_cubrir';
+}
+
+function resolveAnchorBookS2(
+  moduleTopicCount: number,
+  oldAnchor: string | null,
+  principalCounts: Map<string, number>,
+  completeCounts: Map<string, number>
+): { id: string | null; estado: LibroAnclaEstado; nota: string } {
+  const entries = [...principalCounts.entries()];
+  let eligible: Array<[string, number]> = [];
+  if (moduleTopicCount <= 2) {
+    eligible = entries.filter(([lid]) => (completeCounts.get(lid) ?? 0) >= 1);
+  }
+  if (eligible.length === 0) {
+    eligible = entries.filter(([, count]) => count >= 2);
+  }
+  if (eligible.length === 0) {
+    return {
+      id: null,
+      estado: 'sin_ancla',
+      nota: 'Sin libro con ≥2 lecturas principales bajo regla S2 (B001–B040).',
+    };
+  }
+  const maxPrin = Math.max(...eligible.map(([, count]) => count));
+  const leaders = eligible
+    .filter(([, count]) => count === maxPrin)
+    .map(([lid]) => lid)
+    .sort((a, b) => a.localeCompare(b));
+
+  if (leaders.length === 1) {
+    const winner = leaders[0];
+    if (!oldAnchor) {
+      return {
+        id: winner,
+        estado: 'nuevo_b040',
+        nota: `Asignado desde B001–B040 bajo regla S2 (${maxPrin} lecturas principales).`,
+      };
+    }
+    if (oldAnchor === winner) {
+      return {
+        id: winner,
+        estado: 'vigente',
+        nota: `Confirmado en B001–B040 (${maxPrin} lecturas principales).`,
+      };
+    }
+    return {
+      id: winner,
+      estado: 'actualizado_b040',
+      nota: `Actualizado desde ${oldAnchor} a ${winner} en B001–B040 (${maxPrin} lecturas principales vs. ${principalCounts.get(oldAnchor) ?? 0}).`,
+    };
+  }
+
+  // Valid tie: preserve previous anchor when present among leaders
+  if (oldAnchor && leaders.includes(oldAnchor)) {
+    return {
+      id: oldAnchor,
+      estado: 'empate_preservado',
+      nota: `Empate S2 en ${maxPrin} lecturas principales (${leaders.join(', ')}); se preserva ancla histórica ${oldAnchor}.`,
+    };
+  }
+  return {
+    id: null,
+    estado: 'empate_preservado',
+    nota: `Empate sin resolución inequívoca en ${maxPrin} lecturas principales (${leaders.join(', ')}).`,
+  };
+}
+
 /**
  * Loads the five core curriculum, coverage, and itinerary CSV artifacts directly
- * from `programa/`, plus optionally `catalogo_bibliografico.csv` for book metadata
- * and `profundidad_referencias_b030_b040.csv` for B030–B040 reference depth notes.
+ * from `programa/` (using `Programa_IA_temas_v1.4.csv` as the primary curriculum
+ * source with embedded pedagogical difficulty and preserved v1.3 ordering), plus
+ * optionally `catalogo_bibliografico.csv` for book metadata and
+ * `profundidad_referencias_b030_b040.csv` for B030–B040 reference depth notes.
  * Does not persist a second curriculum source.
  */
 export function loadCurriculum(repoRoot: string = DEFAULT_REPO_ROOT): CurriculumData {
   const programaDir = join(repoRoot, 'programa');
-  const v13Rows = readCsv(join(programaDir, 'Programa_IA_temas_v1.3.csv'));
+  const v14Rows = readCsv(join(programaDir, 'Programa_IA_temas_v1.4.csv'));
   const corrRows = readCsv(join(programaDir, 'correspondencias_curriculo_biblioteca.csv'));
   const covRows = readCsv(join(programaDir, 'resumen_cobertura_temas.csv'));
   const modRows = readCsv(join(programaDir, 'itinerario', 'etapas_y_modulos.csv'));
@@ -541,10 +708,41 @@ export function loadCurriculum(repoRoot: string = DEFAULT_REPO_ROOT): Curriculum
     }
   }
 
-  // Modules
+  // Precompute per-module B001–B040 principal/complete counts for S2 anchor derivation
+  const modTopicCounts = new Map<string, number>();
+  const modPrincipalCounts = new Map<string, Map<string, number>>();
+  const modCompleteCounts = new Map<string, Map<string, number>>();
+  for (const sRow of seqRows) {
+    if (sRow.tipo !== 'tema') continue;
+    const mid = sRow.modulo_id;
+    modTopicCounts.set(mid, (modTopicCounts.get(mid) ?? 0) + 1);
+    const refs = refsByTema.get(sRow.tema_id) ?? [];
+    for (const ref of refs) {
+      if (!ref.libroId) continue;
+      if (ref.tipoLectura === 'principal') {
+        const pMap = modPrincipalCounts.get(mid) ?? new Map<string, number>();
+        pMap.set(ref.libroId, (pMap.get(ref.libroId) ?? 0) + 1);
+        modPrincipalCounts.set(mid, pMap);
+      }
+      if (ref.tipoCobertura === 'completa' || ref.tipoCobertura === 'completa_combinada') {
+        const cMap = modCompleteCounts.get(mid) ?? new Map<string, number>();
+        cMap.set(ref.libroId, (cMap.get(ref.libroId) ?? 0) + 1);
+        modCompleteCounts.set(mid, cMap);
+      }
+    }
+  }
+
+  // Modules (Option A: derive effective anchor book from B001–B040 under S2 rule, preserving CSV)
   const modIdsSeen = new Set<string>();
   const modulos: Modulo[] = modRows.map((row) => {
     assertUniqueKey(modIdsSeen, row.modulo_id, 'modulo_id');
+    const oldAnchor = row.libro_ancla_id || null;
+    const anchor = resolveAnchorBookS2(
+      modTopicCounts.get(row.modulo_id) ?? 0,
+      oldAnchor,
+      modPrincipalCounts.get(row.modulo_id) ?? new Map<string, number>(),
+      modCompleteCounts.get(row.modulo_id) ?? new Map<string, number>()
+    );
     return {
       id: row.modulo_id,
       ordenModulo: Number.parseInt(row.orden_modulo, 10),
@@ -553,7 +751,10 @@ export function loadCurriculum(repoRoot: string = DEFAULT_REPO_ROOT): Curriculum
       prioridadPedagogica: row.prioridad_pedagogica,
       materiaId: row.materia_id,
       alcanceResumen: row.alcance_resumen,
-      libroAnclaId: row.libro_ancla_id || null,
+      libroAnclaId: anchor.id,
+      libroAnclaHistoricoId: oldAnchor,
+      libroAnclaEstado: anchor.estado,
+      libroAnclaNota: anchor.nota,
       prerreqModulosObligatoriosIds: splitPipeList(row.prerreq_modulos_obligatorios),
       prerreqModulosRecomendadosIds: splitPipeList(row.prerreq_modulos_recomendados),
       proyectoHitoId: row.proyecto_hito_id || null,
@@ -572,7 +773,7 @@ export function loadCurriculum(repoRoot: string = DEFAULT_REPO_ROOT): Curriculum
   const registros: RegistroCurricular[] = [];
   const registrosById = new Map<string, RegistroCurricular>();
 
-  for (const row of v13Rows) {
+  for (const row of v14Rows) {
     assertUniqueKey(recordIdsSeen, row.tema_id, 'tema_id');
     const base: RegistroBase = {
       id: row.tema_id,
@@ -611,11 +812,26 @@ export function loadCurriculum(repoRoot: string = DEFAULT_REPO_ROOT): Curriculum
     }
 
     const ordenGlobal = parseOptionalInt(row.orden_global);
+    const etapaId = parseEtapaId(row.etapa_id);
+    const estadoConsolidado = parseTipoCobertura(cov.estado_cobertura_consolidado);
+    const dificultad: DificultadTema | null = row.dificultad
+      ? {
+          temaId: row.tema_id,
+          nivel: parseDificultadNivel(row.dificultad),
+          orden: Number.parseInt(row.dificultad_orden, 10),
+          cConceptual: Number.parseInt(row.c_conceptual, 10),
+          cMatematica: Number.parseInt(row.c_matematica, 10),
+          cTecnica: Number.parseInt(row.c_tecnica, 10),
+          cPrerrequisitos: Number.parseInt(row.c_prerrequisitos, 10),
+          estadoClasificacion: row.estado_clasificacion || '',
+          justificacionBreve: row.justificacion_dificultad || '',
+        }
+      : null;
     const tema: Tema = {
       ...base,
       tipo: 'tema',
       url: temaUrl(row.tema_id),
-      etapaId: parseEtapaId(row.etapa_id),
+      etapaId,
       moduloId: row.modulo_id,
       ordenModulo: Number.parseInt(row.orden_modulo, 10),
       ordenTema: Number.parseInt(row.orden_tema, 10),
@@ -631,9 +847,10 @@ export function loadCurriculum(repoRoot: string = DEFAULT_REPO_ROOT): Curriculum
       relacionadosIds: splitPipeList(seq.relacionados_validados_ids),
       evidenciaOrden: seq.evidencia_orden,
       justificacionOrden: seq.justificacion_breve,
+      dificultad,
       cobertura: {
         temaId: row.tema_id,
-        estadoConsolidado: parseTipoCobertura(cov.estado_cobertura_consolidado),
+        estadoConsolidado,
         librosIds: splitPipeList(cov.libros_ids),
         cantidadCorrespondencias: Number.parseInt(cov.cantidad_correspondencias || '0', 10),
         lecturaPrincipal: cov.lectura_principal || '',
@@ -641,7 +858,8 @@ export function loadCurriculum(repoRoot: string = DEFAULT_REPO_ROOT): Curriculum
         profundidadBibliografica: cov.profundidad_bibliografica || '',
         detalleProfundidad: cov.detalle_profundidad || '',
         deltaVsT64: cov.delta_vs_t64 || '',
-        estadoRecurso: seq.estado_recurso || '',
+        // Option A: derive current resource state from B001–B040 coverage, leaving secuencia_temas.csv untouched
+        estadoRecurso: deriveEstadoRecurso(estadoConsolidado, seq.estado_recurso || '', etapaId),
       },
       referencias: refsByTema.get(row.tema_id) ?? [],
     };
@@ -706,7 +924,7 @@ export function loadCurriculum(repoRoot: string = DEFAULT_REPO_ROOT): Curriculum
     }
   >();
 
-  for (const row of v13Rows) {
+  for (const row of v14Rows) {
     const acc = materiasAcc.get(row.materia_id) ?? {
       id: row.materia_id,
       nombre: row.materia,
@@ -917,6 +1135,37 @@ export const getTemasByModulo = (moduloId: string, c: CurriculumData = getCurric
   return mod.temasIds.map((id) => c.temasById.get(id)!);
 };
 
+export const getRutaActiva = (c: CurriculumData = getCurriculum()): Tema[] =>
+  c.temas.filter((t) => t.enRutaPrincipal && t.ordenGlobal !== null);
+
+export const getTemasBajoDemanda = (c: CurriculumData = getCurriculum()): Tema[] =>
+  c.temas.filter((t) => t.etapaId === 'ON_DEMAND');
+
+export const getTemasDiferidos = (c: CurriculumData = getCurriculum()): Tema[] =>
+  c.temas.filter((t) => t.etapaId === 'DEFERRED');
+
+export const getTemaAnteriorGlobal = (
+  temaId: string,
+  c: CurriculumData = getCurriculum()
+): Tema | null => {
+  const tema = c.temasById.get(temaId);
+  if (!tema || tema.ordenGlobal === null) return null;
+  const active = getRutaActiva(c);
+  const idx = active.findIndex((t) => t.id === temaId);
+  return idx > 0 ? active[idx - 1] : null;
+};
+
+export const getTemaSiguienteGlobal = (
+  temaId: string,
+  c: CurriculumData = getCurriculum()
+): Tema | null => {
+  const tema = c.temasById.get(temaId);
+  if (!tema || tema.ordenGlobal === null) return null;
+  const active = getRutaActiva(c);
+  const idx = active.findIndex((t) => t.id === temaId);
+  return idx >= 0 && idx < active.length - 1 ? active[idx + 1] : null;
+};
+
 export const getPrerrequisitos = (
   temaId: string,
   c: CurriculumData = getCurriculum()
@@ -1008,6 +1257,7 @@ export function getCurriculumMetrics(c: CurriculumData = getCurriculum()): Curri
   let temasVerificacionEstructura = 0;
   let relacionesTematicasValidadas = 0;
   let temasConContenidoDisponible = 0;
+  let temasConDificultad = 0;
 
   for (const t of c.temas) {
     if (t.enRutaPrincipal) temasRutaPrincipal += 1;
@@ -1027,6 +1277,7 @@ export function getCurriculumMetrics(c: CurriculumData = getCurriculum()): Curri
       temasVerificacionEstructura += 1;
     }
     if (c.contenidoIndex.has(t.id)) temasConContenidoDisponible += 1;
+    if (t.dificultad !== null) temasConDificultad += 1;
   }
 
   const temasCoberturaCompletaTotal = temasCoberturaCompleta + temasCoberturaCompletaCombinada;
@@ -1063,6 +1314,7 @@ export function getCurriculumMetrics(c: CurriculumData = getCurriculum()): Curri
     temasVerificacionEstructura,
     relacionesTematicasValidadas,
     temasConContenidoDisponible,
+    temasConDificultad,
   };
 }
 

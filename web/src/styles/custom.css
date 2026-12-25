@@ -727,6 +727,68 @@ code.muted-id {
   white-space: nowrap;
 }
 
+/* Global numbering pill & neutral 5-dot pedagogical difficulty meter */
+.ord-global-pill {
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 0.08rem 0.38rem;
+  white-space: nowrap;
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+}
+.ord-global-pill.is-nonactive {
+  color: var(--subtle);
+  font-weight: 500;
+}
+
+.diff-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.diff-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.diff-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--border-strong);
+  display: inline-block;
+}
+.diff-dot.on {
+  background: var(--text);
+}
+
+.table-wrap tr.mod-break-row td {
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--muted);
+  padding: 0.42rem 0.85rem;
+  letter-spacing: 0.01em;
+}
+.table-wrap tr.row-disponible td {
+  background: var(--accent-soft);
+}
+.anchor-meta-note {
+  font-size: 0.74rem;
+  color: var(--subtle);
+  margin-top: 0.25rem;
+  line-height: 1.4;
+}
+
 /* Responsive adjustments */
 @media (max-width: 900px) {
   .kv-strip {
